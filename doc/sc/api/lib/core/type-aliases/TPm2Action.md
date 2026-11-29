@@ -8,6 +8,6 @@
 
 > **TPm2Action** = `"start"` \| `"stop"` \| `"restart"`
 
-Defined in: [lib/core.ts:859](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L859)
+Defined in: [lib/core.ts:900](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L900)
 
 PM2 操作类型

@@ -723,6 +723,44 @@ export function exec(command: string, options: {
 }
 
 /**
+ * --- 组合 HTTP RPC 使用的目标地址及端口 ---
+ * @param host 目标主机，IPv6 地址在 URL 中需要方括号
+ * @returns 适用于请求 URL 和结果键的地址
+ */
+function getRpcAddress(host: string): string {
+    const hostname = net.isIPv6(host) ? `[${host}]` : host;
+    return `${hostname}:${globalConfig.rpcPort}`;
+}
+
+/**
+ * --- 区分 RPC 连接失败、等待超时和空响应 ---
+ * @param response 未能读到响应正文的 HTTP 结果
+ * @returns 可返回给调用方的错误说明
+ */
+function getRpcResponseError(response: lUndiciResponse.Response): string {
+    // --- 读取正文失败时，错误可能只留在原始响应流上 ---
+    const error = response.error ?? response.getRawStream()?.errored;
+    if (!error) {
+        return 'Empty response';
+    }
+    const code = 'code' in error ? error.code : undefined;
+    switch (code) {
+        case 'ECONNREFUSED':
+            return 'Connection refused (ECONNREFUSED)';
+        case 'ETIMEDOUT':
+            return 'Connection timeout (ETIMEDOUT)';
+        case 'UND_ERR_CONNECT_TIMEOUT':
+            return 'Connection timeout (UND_ERR_CONNECT_TIMEOUT)';
+        case 'UND_ERR_HEADERS_TIMEOUT':
+            return 'Response headers timeout (UND_ERR_HEADERS_TIMEOUT)';
+        case 'UND_ERR_BODY_TIMEOUT':
+            return 'Response body timeout (UND_ERR_BODY_TIMEOUT)';
+        default:
+            return 'Network error';
+    }
+}
+
+/**
  * --- 向主进程（或局域网同代码机子）发送广播将进行 reload 操作，等待回传 ---
  * --- 主要作用除代码热更新以外的其他情况 ---
  */
@@ -750,18 +788,19 @@ export async function sendReload(hosts?: string[] | 'config'): Promise<Record<st
     }
     /** --- 并行发送，各主机独立等待，结果保持输入顺序 --- */
     const results = await Promise.all(hosts.map(async (host) => {
-        const res = await lUndici.get('http://' + host + ':' + globalConfig.rpcPort.toString() + '/' + rpc.sign({
+        const address = getRpcAddress(host);
+        const res = await lUndici.get(`http://${address}/` + rpc.sign({
             'action': 'reload',
             'time': lTime.stamp()
         }, globalConfig.rpcSecret), {
             'timeout': 5
         });
         const content = await res.getContent();
-        if (!content) {
-            return [host, { 'result': false, 'return': 'Timeout' }] as const;
+        if (!content?.length) {
+            return [address, { 'result': false, 'return': getRpcResponseError(res) }] as const;
         }
         const str = content.toString();
-        return [host, { 'result': str === 'Done', 'return': str }] as const;
+        return [address, { 'result': str === 'Done', 'return': str }] as const;
     }));
     return Object.fromEntries(results);
 }
@@ -794,18 +833,19 @@ export async function sendRestart(hosts?: string[] | 'config'): Promise<Record<s
     }
     /** --- 并行发送，各主机独立等待，结果保持输入顺序 --- */
     const results = await Promise.all(hosts.map(async (host) => {
-        const res = await lUndici.get('http://' + host + ':' + globalConfig.rpcPort.toString() + '/' + rpc.sign({
+        const address = getRpcAddress(host);
+        const res = await lUndici.get(`http://${address}/` + rpc.sign({
             'action': 'restart',
             'time': lTime.stamp()
         }, globalConfig.rpcSecret), {
             'timeout': 5
         });
         const content = await res.getContent();
-        if (!content) {
-            return [host, { 'result': false, 'return': 'Timeout' }] as const;
+        if (!content?.length) {
+            return [address, { 'result': false, 'return': getRpcResponseError(res) }] as const;
         }
         const str = content.toString();
-        return [host, { 'result': str === 'Done', 'return': str }] as const;
+        return [address, { 'result': str === 'Done', 'return': str }] as const;
     }));
     return Object.fromEntries(results);
 }
@@ -839,18 +879,19 @@ export async function sendStop(hosts?: string[] | 'config'): Promise<Record<stri
     }
     /** --- 并行发送，各主机独立等待，结果保持输入顺序 --- */
     const results = await Promise.all(hosts.map(async (host) => {
-        const res = await lUndici.get('http://' + host + ':' + globalConfig.rpcPort.toString() + '/' + rpc.sign({
+        const address = getRpcAddress(host);
+        const res = await lUndici.get(`http://${address}/` + rpc.sign({
             'action': 'stop',
             'time': lTime.stamp()
         }, globalConfig.rpcSecret), {
             'timeout': 5
         });
         const content = await res.getContent();
-        if (!content) {
-            return [host, { 'result': false, 'return': 'Timeout' }] as const;
+        if (!content?.length) {
+            return [address, { 'result': false, 'return': getRpcResponseError(res) }] as const;
         }
         const str = content.toString();
-        return [host, { 'result': str === 'Done', 'return': str }] as const;
+        return [address, { 'result': str === 'Done', 'return': str }] as const;
     }));
     return Object.fromEntries(results);
 }
@@ -880,7 +921,8 @@ export async function sendPm2(
     }
     /** --- 并行发送，各主机独立等待，结果保持输入顺序 --- */
     const results = await Promise.all(hosts.map(async (host) => {
-        const res = await lUndici.get('http://' + host + ':' + globalConfig.rpcPort.toString() + '/' + rpc.sign({
+        const address = getRpcAddress(host);
+        const res = await lUndici.get(`http://${address}/` + rpc.sign({
             'action': 'pm2',
             'time': lTime.stamp(),
             'name': name,
@@ -889,14 +931,14 @@ export async function sendPm2(
             'timeout': 5
         });
         const content = await res.getContent();
-        if (!content) {
-            return [host, { 'result': false, 'return': 'Timeout' }] as const;
+        if (!content?.length) {
+            return [address, { 'result': false, 'return': getRpcResponseError(res) }] as const;
         }
         const str = content.toString();
         if (str !== 'Done') {
             debug('[CORE][sendPm2] rpc server content error:', str);
         }
-        return [host, { 'result': str === 'Done', 'return': str }] as const;
+        return [address, { 'result': str === 'Done', 'return': str }] as const;
     }));
     return Object.fromEntries(results);
 }
@@ -921,7 +963,8 @@ export async function sendNpm(
     }
     /** --- 并行发送，各主机独立等待，结果保持输入顺序 --- */
     const results = await Promise.all(hosts.map(async (host) => {
-        const res = await lUndici.get('http://' + host + ':' + globalConfig.rpcPort.toString() + '/' + rpc.sign({
+        const address = getRpcAddress(host);
+        const res = await lUndici.get(`http://${address}/` + rpc.sign({
             'action': 'npm',
             'time': lTime.stamp(),
             'path': path
@@ -929,14 +972,14 @@ export async function sendNpm(
             'timeout': 330,
         });
         const content = await res.getContent();
-        if (!content) {
-            return [host, { 'result': false, 'return': 'Timeout' }] as const;
+        if (!content?.length) {
+            return [address, { 'result': false, 'return': getRpcResponseError(res) }] as const;
         }
         const str = content.toString();
         if (str !== 'Done') {
             debug('[CORE][sendNpmInstall] rpc server content error:', str);
         }
-        return [host, { 'result': str === 'Done', 'return': str }] as const;
+        return [address, { 'result': str === 'Done', 'return': str }] as const;
     }));
     return Object.fromEntries(results);
 }
@@ -970,7 +1013,8 @@ export async function setGlobal(key: string, data: any, hosts?: string[] | 'conf
     }
     /** --- 并行发送，各主机独立等待，结果保持输入顺序 --- */
     const results = await Promise.all(hosts.map(async (host) => {
-        const res = await lUndici.get('http://' + host + ':' + globalConfig.rpcPort.toString() + '/' + rpc.sign({
+        const address = getRpcAddress(host);
+        const res = await lUndici.get(`http://${address}/` + rpc.sign({
             'action': 'global',
             'time': lTime.stamp(),
             'key': key,
@@ -979,11 +1023,11 @@ export async function setGlobal(key: string, data: any, hosts?: string[] | 'conf
             'timeout': 5
         });
         const content = await res.getContent();
-        if (!content) {
-            return [host, { 'result': false, 'return': 'Timeout' }] as const;
+        if (!content?.length) {
+            return [address, { 'result': false, 'return': getRpcResponseError(res) }] as const;
         }
         const str = content.toString();
-        return [host, { 'result': str === 'Done', 'return': str }] as const;
+        return [address, { 'result': str === 'Done', 'return': str }] as const;
     }));
     return Object.fromEntries(results);
 }
@@ -1027,28 +1071,29 @@ export async function updateCode(
     }
     const bodyHash = await rpc.hashFile(sourcePath);
     if (bodyHash === false) {
-        return Object.fromEntries(hosts.map(host => [host, {
+        return Object.fromEntries(hosts.map(host => [getRpcAddress(host), {
             'result': false,
             'return': 'Failed to read deployment archive',
         }]));
     }
     /** --- 各主机使用独立上传流并行部署，结果保持输入顺序 --- */
     const results = await Promise.all(hosts.map(async (host) => {
+        const address = getRpcAddress(host);
         const command = rpc.sign({
             'action': 'code',
             'path': path,
             'config': config,
             'strict': strict ? '1' : '0',
         }, globalConfig.rpcSecret, 'POST', bodyHash);
-        const res = await lUndici.post(`http://${host}:${globalConfig.rpcPort}/${command}`, nodeFs.createReadStream(sourcePath), {
+        const res = await lUndici.post(`http://${address}/${command}`, nodeFs.createReadStream(sourcePath), {
             'timeout': 180,
         });
         const content = await res.getContent();
-        if (!content) {
-            return [host, { 'result': false, 'return': 'Network error' }] as const;
+        if (!content?.length) {
+            return [address, { 'result': false, 'return': getRpcResponseError(res) }] as const;
         }
         const str = content.toString();
-        return [host, { 'result': str === 'Done', 'return': str }] as const;
+        return [address, { 'result': str === 'Done', 'return': str }] as const;
     }));
     return Object.fromEntries(results.filter(result => result !== undefined));
 }
@@ -1075,7 +1120,8 @@ export async function sendProject(
     }
     /** --- 并行发送，各主机独立等待，结果保持输入顺序 --- */
     const results = await Promise.all(hosts.map(async (host) => {
-        const res = await lUndici.get('http://' + host + ':' + globalConfig.rpcPort.toString() + '/' + rpc.sign({
+        const address = getRpcAddress(host);
+        const res = await lUndici.get(`http://${address}/` + rpc.sign({
             'action': 'project',
             'time': lTime.stamp(),
             'path': path,
@@ -1084,14 +1130,14 @@ export async function sendProject(
             'timeout': 5
         });
         const content = await res.getContent();
-        if (!content) {
-            return [host, { 'result': false, 'return': 'Timeout' }] as const;
+        if (!content?.length) {
+            return [address, { 'result': false, 'return': getRpcResponseError(res) }] as const;
         }
         const str = content.toString();
         if (str !== 'Done') {
             debug('[CORE][sendProject] rpc server content error:', str);
         }
-        return [host, { 'result': str === 'Done', 'return': str }] as const;
+        return [address, { 'result': str === 'Done', 'return': str }] as const;
     }));
     return Object.fromEntries(results);
 }
@@ -1116,7 +1162,8 @@ export async function sendPackage(
     }
     /** --- 并行发送，各主机独立等待，结果保持输入顺序 --- */
     const results = await Promise.all(hosts.map(async (host) => {
-        const res = await lUndici.get('http://' + host + ':' + globalConfig.rpcPort.toString() + '/' + rpc.sign({
+        const address = getRpcAddress(host);
+        const res = await lUndici.get(`http://${address}/` + rpc.sign({
             'action': 'package',
             'time': lTime.stamp(),
             'content': content
@@ -1124,14 +1171,14 @@ export async function sendPackage(
             'timeout': 5
         });
         const resContent = await res.getContent();
-        if (!resContent) {
-            return [host, { 'result': false, 'return': 'Timeout' }] as const;
+        if (!resContent?.length) {
+            return [address, { 'result': false, 'return': getRpcResponseError(res) }] as const;
         }
         const str = resContent.toString();
         if (str !== 'Done') {
             debug('[CORE][sendPackage] rpc server content error:', str);
         }
-        return [host, { 'result': str === 'Done', 'return': str }] as const;
+        return [address, { 'result': str === 'Done', 'return': str }] as const;
     }));
     return Object.fromEntries(results);
 }
@@ -1156,21 +1203,22 @@ export async function sendVhost(
     }
     // --- 每个节点独立发送和返回，失败节点可单独重试 ---
     const results = await Promise.all(hosts.map(async (host) => {
+        const address = getRpcAddress(host);
         try {
             const body = lText.stringifyJson(files);
             const command = rpc.sign({ 'action': 'vhost' }, globalConfig.rpcSecret, 'POST', rpc.hash(body));
-            const res = await lUndici.post(`http://${host}:${globalConfig.rpcPort}/${command}`, body, {
+            const res = await lUndici.post(`http://${address}/${command}`, body, {
                 'timeout': 30,
             });
             const content = await res.getContent();
-            if (!content) {
-                return [host, { 'result': false, 'return': 'Network error' }] as const;
+            if (!content?.length) {
+                return [address, { 'result': false, 'return': getRpcResponseError(res) }] as const;
             }
             const str = content.toString();
-            return [host, { 'result': str === 'Done', 'return': str }] as const;
+            return [address, { 'result': str === 'Done', 'return': str }] as const;
         }
         catch {
-            return [host, { 'result': false, 'return': 'Network error' }] as const;
+            return [address, { 'result': false, 'return': 'Network error' }] as const;
         }
     }));
     return Object.fromEntries(results);

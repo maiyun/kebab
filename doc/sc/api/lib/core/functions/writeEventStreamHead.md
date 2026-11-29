@@ -8,7 +8,7 @@
 
 > **writeEventStreamHead**(`res`): `void`
 
-Defined in: [lib/core.ts:1644](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1644)
+Defined in: [lib/core.ts:1692](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1692)
 
 提交服务器发送事件（SSE）响应头
 

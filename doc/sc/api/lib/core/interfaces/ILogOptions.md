@@ -6,7 +6,7 @@
 
 # Interface: ILogOptions
 
-Defined in: [lib/core.ts:1180](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1180)
+Defined in: [lib/core.ts:1228](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1228)
 
 log 设置的选项
 
@@ -16,7 +16,7 @@ log 设置的选项
 
 > `optional` **get?**: `Record`\<`string`, `any`\>
 
-Defined in: [lib/core.ts:1190](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1190)
+Defined in: [lib/core.ts:1238](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1238)
 
 GET 查询参数
 
@@ -26,7 +26,7 @@ GET 查询参数
 
 > `optional` **headers?**: `IncomingHttpHeaders`
 
-Defined in: [lib/core.ts:1192](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1192)
+Defined in: [lib/core.ts:1240](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1240)
 
 请求头
 
@@ -36,7 +36,7 @@ Defined in: [lib/core.ts:1192](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **hostname?**: `string`
 
-Defined in: [lib/core.ts:1186](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1186)
+Defined in: [lib/core.ts:1234](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1234)
 
 主机名，用于日志分目录，默认 system
 
@@ -46,7 +46,7 @@ Defined in: [lib/core.ts:1186](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **path?**: `string`
 
-Defined in: [lib/core.ts:1182](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1182)
+Defined in: [lib/core.ts:1230](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1230)
 
 当前请求路径
 
@@ -56,7 +56,7 @@ Defined in: [lib/core.ts:1182](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **req?**: `IncomingMessage` \| `Http2ServerRequest` \| `null`
 
-Defined in: [lib/core.ts:1188](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1188)
+Defined in: [lib/core.ts:1236](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1236)
 
 原始 HTTP 请求对象
 
@@ -66,6 +66,6 @@ Defined in: [lib/core.ts:1188](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **urlFull?**: `string`
 
-Defined in: [lib/core.ts:1184](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1184)
+Defined in: [lib/core.ts:1232](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1232)
 
 站点完整基础 URL

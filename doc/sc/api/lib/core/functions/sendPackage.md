@@ -8,7 +8,7 @@
 
 > **sendPackage**(`content`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1104](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1104)
+Defined in: [lib/core.ts:1150](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1150)
 
 向本机或局域网 RPC 发送 package.json 更新操作
 

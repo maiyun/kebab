@@ -8,7 +8,7 @@
 
 > **ls**(`opt`): `Promise`\<`object`[]\>
 
-Defined in: [lib/core.ts:1505](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1505)
+Defined in: [lib/core.ts:1553](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1553)
 
 获取目录内文件/文件夹列表
 
