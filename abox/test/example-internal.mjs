@@ -103,7 +103,7 @@ try {
         for (const publicHost of [hostname, `${hostname}:8443`]) {
             const cfg = config(publicHost, secure);
             const original = structuredClone(cfg);
-            const demo = controller(Demo, cfg, { url: '/', socket: { localAddress: '127.0.0.1', localPort: port } });
+            const demo = controller(Demo, cfg, { url: '/', socket: { localAddress: '127.0.0.1', localPort: port, remoteAddress: '127.0.0.1' } });
             assert.equal(demo.onLoad(), true);
             assert.deepEqual(cfg, original);
             const internal = new URL(demo._internalUrl);
@@ -119,7 +119,7 @@ try {
             }
             checks++;
         }
-        const demo = controller(Demo, config(hostname, secure), { url: '/', socket: { localAddress: '127.0.0.1', localPort: port } });
+        const demo = controller(Demo, config(hostname, secure), { url: '/', socket: { localAddress: '127.0.0.1', localPort: port, remoteAddress: '127.0.0.1' } });
         assert.equal(demo.onLoad(), true);
         assert.ok((await demo.undiciRetry()).includes('self-request-ok')); checks++;
         for (const ac of ['', 'hosts', 'mproxy']) {

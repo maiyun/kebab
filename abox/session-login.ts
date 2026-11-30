@@ -34,8 +34,16 @@ local function expiry(hash, r, ttl)
     redis.call('ZADD', idx, score, hash)
     indexExpiry(idx)
 end
+local function effectiveTtl(now, timeAdd, ttl, maxTtl)
+    if maxTtl <= 0 then return ttl end
+    local rem = (timeAdd + maxTtl) - now
+    if rem <= 0 then return -1 end
+    if ttl > 0 and ttl < rem then return ttl end
+    return rem
+end
 if op == 'create' then
     local hash, uid, data, idx, ttl = ARGV[2], ARGV[3], ARGV[4], ARGV[5], tonumber(ARGV[6])
+    local maxTtl = tonumber(ARGV[8]) or 0
     local old = read(hash)
     if old and old.uid == uid then return nil end
     local members = redis.call('ZRANGE', index(idx), 0, -1)
@@ -53,11 +61,12 @@ if op == 'create' then
         elseif ARGV[7] == '1' then erase(member, r) end
     end
     local r = cjson.decode(data)
-    r.timeAdd = tonumber(redis.call('TIME')[1])
-    r.timeLast = r.timeAdd
+    local now = tonumber(redis.call('TIME')[1])
+    r.timeAdd = now
+    r.timeLast = now
     r.index = idx
     redis.call('SET', record(hash), cjson.encode(r))
-    expiry(hash, r, ttl)
+    expiry(hash, r, effectiveTtl(now, r.timeAdd, ttl, maxTtl))
     r.index = nil
     return cjson.encode(r)
 end
@@ -65,14 +74,32 @@ local hash = ARGV[2]
 local me = read(hash)
 if not me then return nil end
 if op == 'get' then
+    local maxTtl = tonumber(ARGV[3]) or 0
+    if maxTtl > 0 then
+        local now = tonumber(redis.call('TIME')[1])
+        if effectiveTtl(now, me.timeAdd or 0, 0, maxTtl) <= 0 then
+            erase(hash, me)
+            indexExpiry(index(me.index))
+            return nil
+        end
+    end
     me.index = nil
     return cjson.encode(me)
 end
 if me.uid ~= ARGV[3] then return nil end
 if op == 'touch' then
-    me.timeLast = tonumber(redis.call('TIME')[1])
+    local now = tonumber(redis.call('TIME')[1])
+    local ttl = tonumber(ARGV[4])
+    local maxTtl = tonumber(ARGV[5]) or 0
+    local eff = effectiveTtl(now, me.timeAdd or 0, ttl, maxTtl)
+    if maxTtl > 0 and eff <= 0 then
+        erase(hash, me)
+        indexExpiry(index(me.index))
+        return nil
+    end
+    me.timeLast = now
     redis.call('SET', record(hash), cjson.encode(me))
-    expiry(hash, me, tonumber(ARGV[4]))
+    expiry(hash, me, eff)
     return 1
 end
 if op == 'remove' then
@@ -145,13 +172,17 @@ export class Store {
 
     private readonly _ttl: number;
 
+    private readonly _maxTtl: number;
+
     private readonly _valid: boolean;
 
     public constructor(private readonly _kv: lKv.Kv, options: ILoginOptions) {
         this._pre = this._kv.getPre() + options.name + ':' + (options.pre ?? 'login:');
         this._ttl = options.ttl ?? 172800;
+        this._maxTtl = options.maxTtl ?? 0;
         this._valid = typeof options.name === 'string' && options.name.length > 0 &&
             Number.isInteger(this._ttl) && this._ttl >= 0 && this._ttl <= 2147483647 &&
+            Number.isInteger(this._maxTtl) && this._maxTtl >= 0 && this._maxTtl <= 2147483647 &&
             (options.pre === undefined || typeof options.pre === 'string') && this._pre.length <= 1024;
     }
 
@@ -182,7 +213,9 @@ export class Store {
             for (let attempt = 0; attempt < 3; ++attempt) {
                 const uid = randomBytes(16).toString('hex');
                 const input = JSON.stringify({ uid, subject, scope, version, data: encoded });
-                const result = parse(await this._run(['create', hash(token), uid, input, index, String(this._ttl), options.single === true ? '1' : '0']));
+                const args = ['create', hash(token), uid, input, index, String(this._ttl), options.single === true ? '1' : '0'];
+                if (this._maxTtl > 0) args.push(String(this._maxTtl));
+                const result = parse(await this._run(args));
                 if (result !== null) return result as ILoginRecord | false;
             }
             return false;
@@ -194,7 +227,9 @@ export class Store {
 
     public async get(token: string): Promise<ILoginRecord | null | false> {
         if (!tokenValid(token)) return false;
-        return parse(await this._run(['get', hash(token)])) as ILoginRecord | null | false;
+        const args = ['get', hash(token)];
+        if (this._maxTtl > 0) args.push(String(this._maxTtl));
+        return parse(await this._run(args)) as ILoginRecord | null | false;
     }
 
     private async _change(op: string, token: string, uid: string, extra: string = ''): Promise<true | null | false> {
@@ -203,8 +238,12 @@ export class Store {
         return result === 1 ? true : result === null ? null : false;
     }
 
-    public touch(token: string, uid: string): Promise<true | null | false> {
-        return this._change('touch', token, uid, String(this._ttl));
+    public async touch(token: string, uid: string): Promise<true | null | false> {
+        if (!tokenValid(token) || !uidValid(uid)) return false;
+        const args = ['touch', hash(token), uid, String(this._ttl)];
+        if (this._maxTtl > 0) args.push(String(this._maxTtl));
+        const result = await this._run(args);
+        return result === 1 ? true : result === null ? null : false;
     }
 
     public remove(token: string, uid: string): Promise<true | null | false> {

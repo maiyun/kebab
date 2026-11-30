@@ -150,6 +150,32 @@ test('legacy login timestamps default to zero in get and list', async () => {
     assert.equal(list[0].timeLast, 0);
 });
 
+test('maxTtl option validates bounds and passes absolute lifetime to create/get/touch', async () => {
+    const calls = [];
+    const kv = { getPre: () => 'project:', eval: async (_script, _keys, args) => {
+        calls.push(args);
+        return false;
+    } };
+    for (const bad of [-1, 1.5, 2147483648, Number.NaN, '60']) {
+        const invalid = new Login(kv, token(), { name: 'TEST', maxTtl: bad });
+        assert.equal(await invalid.get(), false);
+        assert.equal(await invalid.create({ subject: 'alice' }), false);
+    }
+    assert.equal(calls.length, 0, 'invalid maxTtl must not call Redis');
+
+    const capped = new Login(kv, token(), { name: 'TEST', ttl: 3600, maxTtl: 86400 });
+    await capped.create({ subject: 'alice' });
+    await capped.get();
+    await capped.touch(uid);
+    assert.equal(calls[0][0], 'create');
+    assert.equal(calls[0][5], '3600');
+    assert.equal(calls[0][7], '86400');
+    assert.deepEqual(calls[1].slice(0, 1).concat(calls[1][2]), ['get', '86400']);
+    assert.equal(calls[2][0], 'touch');
+    assert.equal(calls[2][3], '3600');
+    assert.equal(calls[2][4], '86400');
+});
+
 const host = process.env.KEBAB_LOGIN_REDIS_HOST;
 test('isolated Redis login lifecycle', { skip: !host && 'set KEBAB_LOGIN_REDIS_HOST to run integration tests' }, async () => {
     const pre = `${process.env.KEBAB_LOGIN_REDIS_PRE ?? ''}kebab-login-test:${randomBytes(12).toString('hex')}:`;

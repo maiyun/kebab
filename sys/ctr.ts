@@ -969,8 +969,8 @@ export class Ctr {
         input: Record<string, kebab.Json>,
         rule: Record<string, kebab.Json[]>, rtn: kebab.Json[], ignore: boolean = false
     ): boolean {
-        if (!ignore && !Object.hasOwn(rule, '_xsrf')) {
-            // --- 直接严格比对 XSRF Token，不把 Cookie 值塞入规则引擎，避免关键字/正则绕过与 ReDoS ---
+        if (!ignore) {
+            // --- 直接严格比对 XSRF Token，不把 Cookie 值塞入规则引擎，避免关键字/正则/空规则绕过与 ReDoS ---
             const expected = this._cookie['XSRF-TOKEN'];
             const submitted = input['_xsrf'];
             if (typeof expected !== 'string' || !expected || typeof submitted !== 'string' || !safeEqualString(submitted, expected)) {
@@ -1271,7 +1271,6 @@ export class Ctr {
      * @param key
      * @param data 要替换的数据
      */
-    // eslint-disable-next-line @typescript-eslint/naming-convention
     public _l(key: string, data?: string[]): string {
         if (!this._localeData[this._locale]) {
             return '[LocaleError]' + key;

@@ -77,16 +77,24 @@ export default class extends sCtr.Ctr {
     private _internalAddress: string = '';
 
     public onLoad(): Array<string | number> | boolean {
+        const socket = this._req.socket;
+        if (!socket.localAddress || !socket.localPort) {
+            return [0, 'Request socket is unavailable.'];
+        }
+        const rawRemote = socket.remoteAddress ?? '';
+        const remote = rawRemote.startsWith('::ffff:') ? rawRemote.slice(7) : rawRemote;
+        const isLocalClient =
+            remote === '127.0.0.1' || remote === '::1' || remote === '172.17.0.1' ||
+            remote.startsWith('192.168.') || remote.startsWith('10.');
+        if (!isLocalClient) {
+            return [0, 'Please access from a local or private network address.'];
+        }
         if (
             this._config.const.hostname !== '127.0.0.1' && this._config.const.hostname !== '172.17.0.1' &&
             this._config.const.hostname !== 'localhost' && !this._config.const.hostname.endsWith('.local.brc-app.com') &&
             !this._config.const.hostname.startsWith('192.168.')
         ) {
             return [0, 'Please use 127.0.0.1 or local to access the file (' + this._config.const.host + ').'];
-        }
-        const socket = this._req.socket;
-        if (!socket.localAddress || !socket.localPort) {
-            return [0, 'Request socket is unavailable.'];
         }
         const url = new URL(this._config.const.urlBase,
             `http${this._config.const.https ? 's' : ''}://${this._config.const.host}`);
@@ -3391,12 +3399,13 @@ function confirm() {
             '<a href="' + this._config.const.urlBase + 'test">Return</a><br><br>',
             'This page simulates three clients in your own test namespace. Login TTL: 60 seconds. Reading does not renew it.',
             '<pre>import * as lSession from \'@maiyunnet/kebab/lib/session.js\';\n' +
-                'const logins = new lSession.Login(kv, token, { name: this._sess.getName(), pre: examplePrefix, ttl: 60 });\n' +
-                '// In a controller, pass this instead of the simulated token.</pre>',
+                'const logins = new lSession.Login(kv, this, { pre: examplePrefix, ttl: 60 });\n' +
+                '// Passing this automatically rotates the Session ID on create() and remove().</pre>',
             '<p>Create A and B as alice/shop-1/version 1, then list A. Revoke others from A to remove B. ' +
                 'Create A again as bob, then try touch or remove with the previous UID: the result is null.</p>',
-            '<p>Scope separates accounts; version filters the list. In real applications, verify the password before create, ' +
-                'use a server-issued Session token, and check current account state, version and permissions before touch.</p>',
+            '<p>Scope separates accounts; version filters the list. In real applications, verify the password before create; ' +
+                'passing the controller rotates the Session ID automatically on create/remove. Check current account state, ' +
+                'version and permissions before touch.</p>',
             '<form method="post" action="' + this._config.const.urlBase + 'test/session-login">',
             '<input type="hidden" name="_xsrf" value="' + lText.htmlescape(this._xsrf) + '">',
         ];

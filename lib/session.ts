@@ -54,7 +54,7 @@ export interface IOptions {
     'token'?: string;
     /** --- auth 开启时读取的专用头名，值为原始 Session ID；未设置则读取 Authorization / _auth --- */
     'header'?: string;
-    /** --- 是否读取和写入 Cookie，默认 true；false 时也不会发送 Set-Cookie --- */
+    /** --- 是否读取和写入 Cookie；省略时仅在未提供外部凭据时写入，true 强制写入，false 不读不写 --- */
     'cookie'?: boolean;
 }
 
@@ -74,6 +74,15 @@ export class Session {
 
     /** --- Session 有效期 --- */
     private _ttl: number = 0;
+
+    /** --- Cookie 是否仅 HTTPS 发送 --- */
+    private _ssl: boolean = false;
+
+    /** --- Cookie 生效域名 --- */
+    private _domain?: string;
+
+    /** --- 本次会话是否需要写入 Cookie --- */
+    private _writeCookie: boolean = false;
 
     /** --- ctr 对象 --- */
     private _ctr!: sCtr.Ctr;
@@ -96,13 +105,15 @@ export class Session {
         opt: IOptions = {}
     ): Promise<boolean> {
         const config = ctr.getPrototype('_config');
-        const ssl = opt.ssl ?? config.session.ssl ?? false;
+        this._ssl = opt.ssl ?? config.session.ssl ?? false;
+        this._domain = opt.domain;
         this._name = opt.name ?? config.session.name;
         this._ttl = opt.ttl ?? config.session.ttl ?? 172800;
         const tim: number = lTime.stamp();
         this._ctr = ctr;
         this._token = '';
         this._ready = false;
+        this._writeCookie = false;
 
         /** --- 用户是否已明确提供了凭据，空值或格式错误也禁止回退 Cookie --- */
         let supplied = false;
@@ -206,58 +217,121 @@ export class Session {
         // --- 数据库的 Session 已经过期加新 Session ---
         // --- 如果不存在不允许加新则返回错误 ---
         if (needInsert) {
-            if (this._link instanceof lKv.Kv) {
-                let count = 0;
-                do {
-                    if (count === 5) {
-                        this._token = '';
-                        return false;
-                    }
-                    this._token = lCore.random(32, lCore.RANDOM_LUN);
-                    ++count;
-                } while (!await this._link.set(this._name + '_' + this._token, {}, this._ttl, 'nx'));
+            const created = await this._createRecord({}, tim);
+            if (created === false) {
+                this._token = '';
+                return false;
             }
-            else {
-                let count = 0;
-                while (true) {
-                    if (count === 5) {
-                        this._token = '';
-                        return false;
-                    }
-                    this._token = lCore.random(32, lCore.RANDOM_LUN);
-                    this._sql.insert('session').values({
-                        'token': this._token,
-                        'data': '{}',
-                        'time_update': tim,
-                        'time_add': tim
-                    });
-                    ++count;
-                    const r = await this._link.execute(this._sql.getSql(), this._sql.getData());
-                    if (r.error) {
-                        if (r.error.errno !== 1062) {
-                            this._token = '';
-                            return false;
-                        }
-                    }
-                    else {
-                        break;
-                    }
-                }
-            }
+            this._token = created;
         }
 
-        if (opt.cookie !== false) {
-            lCore.setCookie(ctr, this._name, this._token, {
-                'ttl': this._ttl,
-                'domain': opt.domain,
-                'ssl': ssl,
-                'httponly': true,
-                'samesite': 'Lax',
-            });
+        // --- 客户端通过 Authorization/_auth/header/token 提供凭据时默认不写回 Cookie，防止会话固定 ---
+        this._writeCookie = opt.cookie === true || (opt.cookie !== false && !supplied);
+        if (this._writeCookie) {
+            this._setSessionCookie();
         }
 
         this._ready = true;
         return true;
+    }
+
+    /**
+     * --- 轮换当前 Session ID，写入新存储并作废旧 token；用于登录、提权、改密后防会话固定 ---
+     * @param opt.keepData 是否保留当前会话数据，默认 true
+     * @returns 是否轮换成功；未初始化或写入失败返回 false
+     */
+    public async regenerate(opt: { 'keepData'?: boolean; } = {}): Promise<boolean> {
+        if (!this._ready || !this._token) {
+            return false;
+        }
+        const oldToken = this._token;
+        const nextData: Record<string, unknown> = opt.keepData === false
+            ? {}
+            : (this._ctr.getPrototype('_session') ?? {});
+        const newToken = await this._createRecord(nextData, lTime.stamp());
+        if (newToken === false) {
+            return false;
+        }
+        if (this._link instanceof lKv.Kv) {
+            await this._link.del(`${this._name}_${oldToken}`);
+        }
+        else {
+            this._sql.delete('session').where([{ 'token': oldToken }]);
+            await this._link.execute(this._sql.getSql(), this._sql.getData());
+        }
+
+        this._token = newToken;
+        this._ctr.setPrototype('_session', nextData);
+        if (this._writeCookie) {
+            this._setSessionCookie();
+        }
+        return true;
+    }
+
+    /**
+     * --- 生成不冲突的新 token 并写入 KV 或数据库，最多重试 5 次 ---
+     * @param data 初始会话数据
+     * @param tim 当前秒级时间戳
+     * @returns 新生成的 token；写入失败或重试耗尽返回 false
+     */
+    private async _createRecord(data: Record<string, unknown>, tim: number): Promise<string | false> {
+        if (this._link instanceof lKv.Kv) {
+            for (let count = 0; count < 5; ++count) {
+                const token = lCore.random(32, lCore.RANDOM_LUN);
+                if (await this._link.set(`${this._name}_${token}`, data, this._ttl, 'nx')) {
+                    return token;
+                }
+            }
+            return false;
+        }
+        const jsonData = lText.stringifyJson(data);
+        for (let count = 0; count < 5; ++count) {
+            const token = lCore.random(32, lCore.RANDOM_LUN);
+            this._sql.insert('session').values({
+                'token': token,
+                'data': jsonData,
+                'time_update': tim,
+                'time_add': tim,
+            });
+            const r = await this._link.execute(this._sql.getSql(), this._sql.getData());
+            if (!r.error) {
+                return token;
+            }
+            if (r.error.errno !== 1062) {
+                return false;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * --- 向响应写入当前 Session Cookie，并替换同响应中已存在的同名 Cookie ---
+     * @returns void
+     */
+    private _setSessionCookie(): void {
+        const res = this._ctr.getPrototype('_res');
+        if (res) {
+            const existing = res.getHeader('set-cookie');
+            let list: string[] = [];
+            if (Array.isArray(existing)) {
+                list = existing.map(String);
+            }
+            else if (existing !== undefined) {
+                list = [String(existing)];
+            }
+            const prefix = `${this._name}=`;
+            const filtered = list.filter(item => !item.startsWith(prefix));
+            if (filtered.length !== list.length) {
+                res.setHeader('set-cookie', filtered);
+            }
+        }
+        lCore.setCookie(this._ctr, this._name, this._token, {
+            'ttl': this._ttl,
+            'domain': this._domain,
+            'ssl': this._ssl,
+            'httponly': true,
+            'samesite': 'Lax',
+        });
     }
 
     /**

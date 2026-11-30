@@ -34,6 +34,15 @@ export type IItem = {
     'path': Buffer;
 };
 
+/**
+ * --- 转义 Content-Disposition 参数中的回车、换行与引号，防止 multipart 头部注入 ---
+ * @param value 原始字段名或文件名
+ * @returns 安全编码后的参数值
+ */
+function escapeDispositionParam(value: string): string {
+    return value.replace(/\r/g, '%0D').replace(/\n/g, '%0A').replace(/"/g, '%22');
+}
+
 export class FormData extends stream.Readable {
 
     /** --- read 调用次数 --- */
@@ -63,13 +72,14 @@ export class FormData extends stream.Readable {
      * @param val 值
      */
     public putString(key: string, val: string): void {
+        const safeKey = escapeDispositionParam(key);
         this._data.push({
-            'key': key,
+            'key': safeKey,
             'type': 'string',
             'value': val,
             'path': ''
         });
-        this._length += this._boundary.length + 49 + Buffer.byteLength(key) + Buffer.byteLength(val);
+        this._length += this._boundary.length + 49 + Buffer.byteLength(safeKey) + Buffer.byteLength(val);
     }
 
     /**
@@ -88,15 +98,17 @@ export class FormData extends stream.Readable {
             const lio = path.lastIndexOf('/');
             fname = lio === -1 ? path : path.slice(lio + 1);
         }
+        const safeKey = escapeDispositionParam(key);
+        const safeName = escapeDispositionParam(fname);
         this._data.push({
-            'key': key,
+            'key': safeKey,
             'type': 'file',
-            'value': fname,
+            'value': safeName,
             'path': path
         });
         this._length += this._boundary.length +
-            76 + Buffer.byteLength(key) + Buffer.byteLength(fname) +
-            mime.getMime(fname).length + stat.size + 2;
+            76 + Buffer.byteLength(safeKey) + Buffer.byteLength(safeName) +
+            mime.getMime(safeName).length + stat.size + 2;
         return true;
     }
 
@@ -107,15 +119,17 @@ export class FormData extends stream.Readable {
      * @param fname 文件名
      */
     public putBuffer(key: string, buffer: Buffer, fname: string): void {
+        const safeKey = escapeDispositionParam(key);
+        const safeName = escapeDispositionParam(fname);
         this._data.push({
-            'key': key,
+            'key': safeKey,
             'type': 'buffer',
-            'value': fname,
+            'value': safeName,
             'path': buffer
         });
         this._length += this._boundary.length +
-            76 + Buffer.byteLength(key) + Buffer.byteLength(fname) +
-            mime.getMime(fname).length + buffer.byteLength + 2;
+            76 + Buffer.byteLength(safeKey) + Buffer.byteLength(safeName) +
+            mime.getMime(safeName).length + buffer.byteLength + 2;
     }
 
     /**
@@ -142,7 +156,6 @@ export class FormData extends stream.Readable {
     /**
      * --- 间隔读取（on data 或 pipe 触发）---
      */
-    // eslint-disable-next-line @typescript-eslint/naming-convention
     public _read(): void {
         if (this._close) {
             // --- 结束了 ---

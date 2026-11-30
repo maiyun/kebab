@@ -130,6 +130,9 @@ export default class Mod {
     /** --- 模型获取的属性 --- */
     protected _data: Record<string, any> = {};
 
+    /** --- 加载或落库时捕获的主键与分区字段快照，防止 set() 改写后定位到其他记录 --- */
+    private _identity: Record<string, unknown> = {};
+
     /** --- 当前选择的分表 _ 后缀，多个代表联查 --- */
     protected _index: string[] | null = null;
 
@@ -209,6 +212,7 @@ export default class Mod {
                 this._data[k] = v;
                 (this as any)[k] = v;
             }
+            this._captureIdentity();
         }
         /** --- 是否有 select --- */
         const select = opt.select ?? (opt.where ? '*' : '');
@@ -363,10 +367,11 @@ export default class Mod {
     }
 
     /**
-     * --- 根据条件移除条目 ---
+     * --- 根据条件移除条目，禁止无 WHERE 条件的全表删除 ---
      * @param db 数据库对象
      * @param where 筛选条件
      * @param opt 选项（opt.pre: MySQL 表前缀/PostgreSQL Schema 名）
+     * @returns 受影响行数，0 行返回 null，构建失败、缺少 WHERE 或执行错误返回 false
      */
     public static async removeByWhere(
         db: lDb.Pool | lDb.Transaction,
@@ -442,11 +447,12 @@ export default class Mod {
     }
 
     /**
-     * --- 根据条件更新数据 ---
+     * --- 根据条件更新数据，禁止无 WHERE 条件的全表更新 ---
      * @param db 数据库对象
      * @param data 要更新的数据
      * @param where 筛选条件
      * @param opt 选项（opt.pre: MySQL 表前缀/PostgreSQL Schema 名）
+     * @returns 受影响行数，0 行返回 null，构建失败、缺少 WHERE 或执行错误返回 false
      */
     public static async updateByWhere(
         db: lDb.Pool | lDb.Transaction,
@@ -890,17 +896,37 @@ export default class Mod {
     // --- 动态方法 ---
 
     /**
-     * --- 构造包含主键和分区字段的 WHERE 条件 ---
-     * @returns 主键及分区字段条件，缺少字段时返回 false
+     * --- 捕获当前实体已加载或已落库的主键和分区字段快照 ---
+     * @returns void
+     */
+    private _captureIdentity(): void {
+        const cstr = this.constructor as typeof Mod;
+        const fields = new Set([cstr._$primary, ...cstr._$partition]);
+        for (const field of fields) {
+            if (Object.hasOwn(this._data, field)) {
+                this._identity[field] = this._data[field];
+            }
+        }
+    }
+
+    /**
+     * --- 构造包含主键和分区字段的 WHERE 条件，仅使用已加载或已落库时捕获的原始快照 ---
+     * @returns 主键及分区字段条件，未加载身份或缺少字段时返回 false
      */
     private _getIdentityWhere(): Record<string, unknown> | false {
         const cstr = this.constructor as typeof Mod;
         if (!cstr._$partition.length) {
-            return this._data[cstr._$primary] ? { [cstr._$primary]: this._data[cstr._$primary] } : false;
+            const val = Object.hasOwn(this._identity, cstr._$primary)
+                ? this._identity[cstr._$primary]
+                : undefined;
+            return val ? { [cstr._$primary]: val } : false;
         }
         const where: Record<string, unknown> = {};
         for (const field of new Set([cstr._$primary, ...cstr._$partition])) {
-            const value = this._data[field];
+            if (!Object.hasOwn(this._identity, field)) {
+                return false;
+            }
+            const value = this._identity[field];
             if (value === undefined || (field === cstr._$primary && value === null)) {
                 return false;
             }
@@ -1079,6 +1105,7 @@ export default class Mod {
                 this._data[cstr._$primary] = r.packet.insert;
             }
             (this as kebab.Json)[cstr._$primary] = this._data[cstr._$primary];
+            this._captureIdentity();
             return true;
         }
         else {
@@ -1172,6 +1199,7 @@ export default class Mod {
         }
         this._updates = {};
         this._jsonUpdates = {};
+        this._captureIdentity();
         return true;
     }
 
@@ -1204,6 +1232,7 @@ export default class Mod {
             this._data[k] = v;
             (this as kebab.Json)[k] = v;
         }
+        this._captureIdentity();
         return true;
     }
 
@@ -1237,6 +1266,7 @@ export default class Mod {
         if (r.packet.affected) {
             this._updates = {};
             this._jsonUpdates = {};
+            this._captureIdentity();
             return true;
         }
         else {
@@ -1329,6 +1359,7 @@ export default class Mod {
             this._data[k] = v;
             (this as unknown as Record<string, any>)[k] = v;
         }
+        this._captureIdentity();
         // --- 返回实体后清除只读查询标记，避免后续实例操作沿用 ---
         this._read = false;
         return this;

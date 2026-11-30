@@ -30,10 +30,14 @@ function fixture({ headers = {}, get = {}, post = {}, cookie = { sid: 'cookie-id
         records.set(key, structuredClone(value));
         return true;
     };
+    kv.del = async key => {
+        records.delete(key);
+        return true;
+    };
     return { ctr, kv, records, reads, writes, responseHeaders };
 }
 
-async function check(name, request, auth, options, expectedId) {
+async function check(name, request, auth, options, expectedId, expectCookie) {
     const f = fixture(request);
     assert.equal(await f.ctr._startSession(f.kv, auth, options), true, name);
     const session = f.ctr.getPrototype('_sess');
@@ -47,7 +51,8 @@ async function check(name, request, auth, options, expectedId) {
         assert.ok(!f.reads.includes('sid_cookie-id'), `${name}: must not read cookie session`);
     }
     const cookies = f.responseHeaders.get('set-cookie');
-    if (options.cookie === false) {
+    const shouldWriteCookie = expectCookie ?? (options.cookie !== false);
+    if (!shouldWriteCookie) {
         assert.equal(cookies, undefined, name);
     }
     else {
@@ -64,52 +69,70 @@ async function check(name, request, auth, options, expectedId) {
 }
 
 try {
-    await check('default cookie mode', {}, false, {}, 'cookie-id');
+    await check('default cookie mode', {}, false, {}, 'cookie-id', true);
     await check('auth disabled ignores header options', { headers: { 'x-session': 'header-id' } }, false,
-        { header: 'x-session' }, 'cookie-id');
-    await check('legacy absent credentials use cookie', {}, true, {}, 'cookie-id');
+        { header: 'x-session' }, 'cookie-id', true);
+    await check('legacy absent credentials use cookie', {}, true, {}, 'cookie-id', true);
     for (const value of ['Bearer header-id', basic('header-id')]) {
-        await check('legacy Authorization', { headers: { authorization: value } }, true, {}, 'header-id');
-        await check('legacy GET _auth', { get: { _auth: value } }, true, {}, 'header-id');
-        await check('legacy POST _auth', { post: { _auth: value } }, true, {}, 'header-id');
+        await check('legacy Authorization does not set cookie by default', { headers: { authorization: value } }, true, {}, 'header-id', false);
+        await check('legacy GET _auth does not set cookie by default', { get: { _auth: value } }, true, {}, 'header-id', false);
+        await check('legacy POST _auth does not set cookie by default', { post: { _auth: value } }, true, {}, 'header-id', false);
     }
     for (const value of ['', 'abc', 'Bearer ', basic(''), 'Bearer missing-id',
         `Basic ${Buffer.from('other:header-id').toString('base64')}`,
         `Unknown ${Buffer.from('token:header-id').toString('base64')}`]) {
         await check('invalid legacy header cannot use cookie or POST', {
             headers: { authorization: value }, post: { _auth: basic('header-id') },
-        }, true, {}, null);
+        }, true, {}, null, false);
         await check('invalid legacy GET cannot use cookie or POST', {
             get: { _auth: value }, post: { _auth: basic('header-id') },
-        }, true, {}, null);
-        await check('invalid legacy POST cannot use cookie', { post: { _auth: value } }, true, {}, null);
+        }, true, {}, null, false);
+        await check('invalid legacy POST cannot use cookie', { post: { _auth: value } }, true, {}, null, false);
     }
     const conflicting = { authorization: 'Bearer explicit-id', 'x-session': 'header-id' };
     await check('dedicated header ignores API token and _auth', {
         headers: conflicting, get: { _auth: basic('cookie-id') },
-    }, true, { header: 'X-Session', cookie: false }, 'header-id');
-    await check('dedicated header can synchronize cookie', { headers: conflicting }, true,
-        { header: 'x-session' }, 'header-id');
+    }, true, { header: 'X-Session', cookie: false }, 'header-id', false);
+    await check('dedicated header does not set cookie unless explicitly enabled', { headers: conflicting }, true,
+        { header: 'x-session' }, 'header-id', false);
+    await check('dedicated header can synchronize cookie when cookie: true', { headers: conflicting }, true,
+        { header: 'x-session', cookie: true }, 'header-id', true);
     await check('dedicated header absent can fall back to cookie', {
         headers: { authorization: 'Bearer explicit-id' },
-    }, true, { header: 'x-session' }, 'cookie-id');
+    }, true, { header: 'x-session' }, 'cookie-id', true);
     for (const value of [undefined, '', '   ', 'missing-id', ['header-id', 'cookie-id']]) {
         await check('header-only invalid or missing credential remains anonymous', {
             headers: { 'x-session': value, authorization: 'Bearer explicit-id' },
             post: { _auth: basic('header-id') },
-        }, true, { header: 'x-session', cookie: false }, null);
+        }, true, { header: 'x-session', cookie: false }, null, false);
         if (value !== undefined) {
             await check('invalid dedicated header cannot fall back to cookie', {
                 headers: { 'x-session': value },
-            }, true, { header: 'x-session' }, null);
+            }, true, { header: 'x-session' }, null, false);
         }
     }
-    await check('cookie disabled in default mode', {}, false, { cookie: false }, null);
-    await check('cookie disabled in legacy mode', {}, true, { cookie: false }, null);
+    await check('cookie disabled in default mode', {}, false, { cookie: false }, null, false);
+    await check('cookie disabled in legacy mode', {}, true, { cookie: false }, null, false);
     await check('explicit token overrides headers and cookie', { headers: conflicting }, true,
-        { token: 'explicit-id', header: 'x-session', cookie: false }, 'explicit-id');
-    await check('explicit empty token creates anonymous session', { headers: conflicting }, true,
-        { token: '' }, null);
+        { token: 'explicit-id', header: 'x-session', cookie: false }, 'explicit-id', false);
+    await check('explicit empty token creates anonymous session without writing cookie by default', { headers: conflicting }, true,
+        { token: '' }, null, false);
+
+    // regenerate() rotates token, deletes old record, and replaces Set-Cookie
+    const rotated = fixture();
+    assert.equal(await rotated.ctr._startSession(rotated.kv), true);
+    const rotSess = rotated.ctr.getPrototype('_sess');
+    const oldToken = rotSess.getToken();
+    rotated.ctr.getPrototype('_session').uid = 'u1';
+    assert.equal(await rotSess.regenerate(), true);
+    const newToken = rotSess.getToken();
+    assert.notEqual(newToken, oldToken);
+    assert.equal(rotated.records.has(`sid_${oldToken}`), false);
+    assert.deepEqual(rotated.records.get(`sid_${newToken}`), { identity: 'cookie-id', uid: 'u1' });
+    const rotCookies = rotated.responseHeaders.get('set-cookie');
+    assert.equal(rotCookies.length, 1);
+    assert.ok(rotCookies[0].startsWith(`sid=${newToken};`));
+    ++checks;
 
     const repeated = fixture();
     const session = new Session();

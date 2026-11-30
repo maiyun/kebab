@@ -500,6 +500,44 @@ function buildDnsLookup(hosts?: Record<string, string> | string) {
 }
 
 /**
+ * --- 使用 WHATWG URL 解析请求地址，确保 Cookie 与 hosts 判定与实际连接主机一致 ---
+ * @param raw 原始 URL
+ * @returns 兼容 IUrlParse 的解析结果，无效 URL 返回 null
+ */
+function parseRequestUrl(raw: string): kebab.IUrlParse | null {
+    let parsed: URL;
+    try {
+        parsed = new URL(raw);
+    }
+    catch {
+        return null;
+    }
+    const hostname = parsed.hostname.startsWith('[') && parsed.hostname.endsWith(']')
+        ? parsed.hostname.slice(1, -1).toLowerCase()
+        : parsed.hostname.toLowerCase();
+    const user = parsed.username || null;
+    const pass = parsed.password || null;
+    let auth: string | null = null;
+    if (user !== null) {
+        auth = pass !== null ? `${user}:${pass}` : user;
+    }
+    const query = parsed.search ? parsed.search.slice(1) : null;
+    return {
+        'protocol': parsed.protocol.toLowerCase(),
+        'auth': auth,
+        'user': user,
+        'pass': pass,
+        'host': parsed.host || null,
+        'hostname': hostname || null,
+        'port': parsed.port || null,
+        'pathname': parsed.pathname || '/',
+        'path': (parsed.pathname || '/') + (parsed.search || ''),
+        'query': query,
+        'hash': parsed.hash ? parsed.hash.slice(1) : null,
+    };
+}
+
+/**
  * --- 发起一个请求 ---
  * @param opt 配置项
  */
@@ -508,9 +546,9 @@ export async function request(
     data?: Record<string, kebab.Json> | Buffer | string | stream.Readable,
     opt: IRequestOptions = {}
 ): Promise<lResponse.Response> {
-    const uri = lText.parseUrl(u);
+    const uri = parseRequestUrl(u) ?? lText.parseUrl(u);
     /** --- 正向代理的地址 --- */
-    const puri = opt.mproxy ? lText.parseUrl(opt.mproxy.url) : null;
+    const puri = opt.mproxy ? (parseRequestUrl(opt.mproxy.url) ?? lText.parseUrl(opt.mproxy.url)) : null;
     const method = opt.method ?? 'GET';
     const type = opt.type ?? 'form';
     const timeout = opt.timeout ?? 300;
@@ -774,10 +812,10 @@ export async function mproxy(
     /** --- 传来的 hosts --- */
     const hosts = typeof get['hosts'] === 'string' ? lText.parseJson<any>(get['hosts']) : null;
     const headers = lProxy.getProxyHeaders(req, opt);
-    // --- 发起请求 ---
+    // --- 发起请求（服务端传入的 opt.hosts 优先，防止客户端参数覆盖固定上游） ---
     const rres = await request(targetUrl, req, {
         ...proxyOpt,
-        'hosts': lText.logicalOr(hosts, opt.hosts),
+        'hosts': lText.logicalOr(opt.hosts, hosts),
         'headers': headers,
     });
     const stream = rres.getRawStream();

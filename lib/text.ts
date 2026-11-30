@@ -164,9 +164,14 @@ export function parseUrl(url: string): kebab.IUrlParse {
         if (url.startsWith('//')) {
             url = url.slice(2);
         }
-        let path = url.indexOf('/');
-        if (path === -1) {
-            path = url.indexOf('\\');
+        const slash = url.indexOf('/');
+        const backslash = url.indexOf('\\');
+        let path = -1;
+        if (slash !== -1 && backslash !== -1) {
+            path = Math.min(slash, backslash);
+        }
+        else {
+            path = slash !== -1 ? slash : backslash;
         }
         if (path > -1) {
             rtn['pathname'] = url.slice(path);

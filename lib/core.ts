@@ -1288,10 +1288,49 @@ export function log(opt: sCtr.Ctr | ILogOptions, msg: string, fend: string = '')
         const now = new Date();
         const [y, m, d, h] = lTime.format(null, 'Y-m-d-H', now).split('-');
         let path = kebab.LOG_CWD + hostname + fend + '/' + y + '/' + m + '/' + d + '/';
-        const rtn = await lFs.mkdir(path, 0o777);
+        const rtn = await lFs.mkdir(path, 0o750);
         if (!rtn) {
             return;
         }
+
+        // --- 拼接日志 URL 并对 URL 及消息中的敏感查询参数脱敏，避免凭据明文落盘 ---
+        const sensitive = new RegExp(
+            '^(_auth|auth|token|access_token|refresh_token|password|passwd|pwd|secret|' +
+            'rpcsecret|api_key|apikey|skey|akey|private_key|code|sid|session|jwt|ticket)$',
+            'i'
+        );
+        const redactQuery = (queryStr: string): string => queryStr.split('&').map(part => {
+            const eq = part.indexOf('=');
+            if (eq === -1) {
+                return part;
+            }
+            const key = part.slice(0, eq);
+            let decodedKey = key;
+            try {
+                decodedKey = decodeURIComponent(key);
+            }
+            catch {
+                // --- 非法编码保留原键名判断 ---
+            }
+            return sensitive.test(decodedKey) ? `${key}=[REDACTED]` : part;
+        }).join('&');
+        const rawUrl = urlFull + wpath + (Object.keys(get).length ? '?' + lText.queryStringify(get) : '');
+        const qIndex = rawUrl.indexOf('?');
+        const safeUrl = qIndex === -1
+            ? rawUrl
+            : rawUrl.slice(0, qIndex + 1) + redactQuery(rawUrl.slice(qIndex + 1));
+        const safeMsg = msg.includes('?')
+            ? msg.replace(/https?:\/\/[^\s"'<>]+/gi, (matched) => {
+                const idx = matched.indexOf('?');
+                if (idx === -1) {
+                    return matched;
+                }
+                const hashIdx = matched.indexOf('#', idx + 1);
+                const queryPart = hashIdx === -1 ? matched.slice(idx + 1) : matched.slice(idx + 1, hashIdx);
+                const hashPart = hashIdx === -1 ? '' : matched.slice(hashIdx);
+                return matched.slice(0, idx + 1) + redactQuery(queryPart) + hashPart;
+            })
+            : msg;
 
         // --- 按配置的日志格式追加写入 ---
         const format = globalConfig.logFormat ?? 'jsonl';
@@ -1301,18 +1340,18 @@ export function log(opt: sCtr.Ctr | ILogOptions, msg: string, fend: string = '')
             const entry = lText.stringifyJson({
                 'time': lTime.format(null, 'H:i:s', now),
                 'unix': lTime.stamp(now),
-                'url': urlFull + wpath + (Object.keys(get).length ? '?' + lText.queryStringify(get) : ''),
+                'url': safeUrl,
                 'userAgent': headers['user-agent'] ?? '',
                 'realIp': realIp,
                 'cfIp': ipss.cf,
                 'xIp': ipss.x,
                 'osMem': lText.sizeFormat(os.totalmem() - os.freemem(), ''),
                 'procMem': lText.sizeFormat(process.memoryUsage().rss, ''),
-                'message': msg,
+                'message': safeMsg,
             }) + '\n';
             await lFs.putContent(path, entry, {
                 'encoding': 'utf8',
-                'mode': 0o777,
+                'mode': 0o640,
                 'flag': 'a'
             });
         }
@@ -1321,7 +1360,7 @@ export function log(opt: sCtr.Ctr | ILogOptions, msg: string, fend: string = '')
             if (!await lFs.isFile(path)) {
                 if (!await lFs.putContent(path, 'TIME,UNIX,URL,USER_AGENT,REALIP,CFIP,XIP,OS,PROCESS,MESSAGE\n', {
                     'encoding': 'utf8',
-                    'mode': 0o777
+                    'mode': 0o640
                 })) {
                     return;
                 }
@@ -1329,16 +1368,16 @@ export function log(opt: sCtr.Ctr | ILogOptions, msg: string, fend: string = '')
             await lFs.putContent(path, '"' +
                 lText.csvescape(lTime.format(null, 'H:i:s', now)) + '","' +
                 lText.csvescape(lTime.stamp(now).toString()) + '","' +
-                lText.csvescape(urlFull + wpath + (Object.keys(get).length ? '?' + lText.queryStringify(get) : '')) + '","' +
+                lText.csvescape(safeUrl) + '","' +
                 lText.csvescape(headers['user-agent'] ?? 'No HTTP_USER_AGENT') + '","' +
                 lText.csvescape(realIp) + '","' +
                 lText.csvescape(ipss.cf) + '","' +
                 lText.csvescape(ipss.x) + '","' +
                 lText.csvescape(lText.sizeFormat(os.totalmem() - os.freemem(), '')) + '","' +
                 lText.csvescape(lText.sizeFormat(process.memoryUsage().rss, '')) + '","' +
-                lText.csvescape(msg) + '"\n', {
+                lText.csvescape(safeMsg) + '"\n', {
                 'encoding': 'utf8',
-                'mode': 0o777,
+                'mode': 0o640,
                 'flag': 'a'
             });
         }

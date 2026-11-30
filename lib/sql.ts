@@ -771,33 +771,35 @@ export class Sql {
      */
     public where(s: string | kebab.Json): this {
         this._whereDataPosition[0] = this._data.length;
+        let added = false;
         if (typeof s === 'string') {
             // --- string ---
             if (s !== '') {
                 this._sql.push(' WHERE ' + s);
                 this._whereDataPosition[1] = this._data.length;
+                added = true;
             }
         }
-        else {
-            // --- array ---
-            let go: boolean = false;
-            if (Array.isArray(s)) {
-                if (s.length) {
-                    go = true;
-                }
-            }
-            else {
-                if (Object.keys(s).length) {
-                    go = true;
-                }
-            }
-            if (go) {
+        else if (s && typeof s === 'object') {
+            // --- 数组或条件对象 ---
+            const hasCondition = Array.isArray(s) ? s.length > 0 : Object.keys(s).length > 0;
+            if (hasCondition) {
                 const whereSub = this._whereSub(s);
                 if (whereSub !== '') {
                     this._sql.push(' WHERE ' + whereSub);
+                    added = true;
                 }
             }
             this._whereDataPosition[1] = this._data.length;
+        }
+        else {
+            this._setError('Invalid SQL WHERE condition');
+        }
+        if (!added && !this._error) {
+            const head = this._sql[0] ?? '';
+            if (head.startsWith('DELETE FROM ') || head.startsWith('UPDATE ')) {
+                this._setError('Empty WHERE condition is not allowed for UPDATE/DELETE');
+            }
         }
         return this;
     }
@@ -927,21 +929,31 @@ export class Sql {
     private _whereObjectEntry(key: string, val: kebab.Json, data: kebab.DbValue[]): string {
         if (key.startsWith('$')) {
             // --- 逻辑条件分组，仅允许 $or / $and（可带 - 后缀区分多组） ---
-            if (!Array.isArray(val) || val.length === 0) {
-                return '';
-            }
             const logic = key.slice(1).split('-')[0].toUpperCase();
             if (logic !== 'OR' && logic !== 'AND') {
                 this._setError(`Invalid SQL logical operator: ${key}`);
                 return '';
             }
+            if (!Array.isArray(val)) {
+                this._setError(`Invalid SQL logical group: ${key}`);
+                return '';
+            }
+            if (val.length === 0) {
+                return '';
+            }
             const sep = ` ${logic} `;
-            let sql = '(';
+            const parts: string[] = [];
             for (const sub of val) {
                 const subSql = this._whereSub(sub, data);
-                sql += this._countConditions(sub) > 1 ? `(${subSql})${sep}` : `${subSql}${sep}`;
+                if (subSql === '') {
+                    continue;
+                }
+                parts.push(this._countConditions(sub) > 1 ? `(${subSql})` : subSql);
             }
-            return `${sql.slice(0, -sep.length)}) AND `;
+            if (parts.length === 0) {
+                return '';
+            }
+            return `(${parts.join(sep)}) AND `;
         }
         // --- 单字段条件 ---
         if (val === null) {
