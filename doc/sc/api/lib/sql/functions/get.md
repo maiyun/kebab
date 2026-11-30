@@ -8,7 +8,7 @@
 
 > **get**(`opt`): [`Sql`](../classes/Sql.md)
 
-Defined in: [lib/sql.ts:1738](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1738)
+Defined in: [lib/sql.ts:1750](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1750)
 
 创建 sql 对象
 

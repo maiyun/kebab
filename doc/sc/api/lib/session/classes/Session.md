@@ -24,7 +24,7 @@ Defined in: [lib/session.ts:61](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **getName**(): `string`
 
-Defined in: [lib/session.ts:273](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L273)
+Defined in: [lib/session.ts:347](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L347)
 
 获取当前的 cookie 的 name 值
 
@@ -38,7 +38,7 @@ Defined in: [lib/session.ts:273](https://github.com/maiyunnet/kebab/blob/master/
 
 > **getToken**(): `string`
 
-Defined in: [lib/session.ts:266](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L266)
+Defined in: [lib/session.ts:340](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L340)
 
 获取当前的 token 值
 
@@ -52,7 +52,7 @@ Defined in: [lib/session.ts:266](https://github.com/maiyunnet/kebab/blob/master/
 
 > **init**(`ctr`, `link`, `auth?`, `opt?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/session.ts:92](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L92)
+Defined in: [lib/session.ts:101](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L101)
 
 初始化函数，相当于 construct
 
@@ -90,11 +90,37 @@ false 表示系统错误
 
 ***
 
+### regenerate()
+
+> **regenerate**(`opt?`): `Promise`\<`boolean`\>
+
+Defined in: [lib/session.ts:243](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L243)
+
+轮换当前 Session ID，写入新存储并作废旧 token；用于登录、提权、改密后防会话固定
+
+#### Parameters
+
+##### opt?
+
+###### keepData?
+
+`boolean`
+
+是否保留当前会话数据，默认 true
+
+#### Returns
+
+`Promise`\<`boolean`\>
+
+是否轮换成功；未初始化或写入失败返回 false
+
+***
+
 ### update()
 
 > **update**(): `Promise`\<`void`\>
 
-Defined in: [lib/session.ts:280](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L280)
+Defined in: [lib/session.ts:354](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L354)
 
 页面整体结束时，要写入到 Kv 或 数据库
 

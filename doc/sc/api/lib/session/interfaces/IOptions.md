@@ -16,7 +16,7 @@ Defined in: [lib/session.ts:42](https://github.com/maiyunnet/kebab/blob/master/l
 
 Defined in: [lib/session.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L58)
 
-是否读取和写入 Cookie，默认 true；false 时也不会发送 Set-Cookie
+是否读取和写入 Cookie；省略时仅在未提供外部凭据时写入，true 强制写入，false 不读不写
 
 ***
 

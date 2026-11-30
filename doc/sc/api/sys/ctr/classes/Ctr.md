@@ -498,7 +498,7 @@ Defined in: [sys/ctr.ts:988](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_end**(`code?`, `reason?`): `void`
 
-Defined in: [sys/ctr.ts:1342](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1342)
+Defined in: [sys/ctr.ts:1341](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1341)
 
 主动关闭当前 socket 连接
 
@@ -620,7 +620,7 @@ Defined in: [sys/ctr.ts:458](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_handleFormData**(`events?`, `limits?`): `Promise`\<`boolean`\>
 
-Defined in: [sys/ctr.ts:1352](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1352)
+Defined in: [sys/ctr.ts:1351](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1351)
 
 获取 formdata 的信息
 
@@ -650,7 +650,7 @@ Defined in: [sys/ctr.ts:1352](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **\_l**(`key`, `data?`): `string`
 
-Defined in: [sys/ctr.ts:1275](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1275)
+Defined in: [sys/ctr.ts:1274](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1274)
 
 获取语言包值
 
@@ -823,7 +823,7 @@ HTTP 重定向状态码，默认 302
 
 > `protected` **\_ping**(`data?`): `boolean`
 
-Defined in: [sys/ctr.ts:1325](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1325)
+Defined in: [sys/ctr.ts:1324](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1324)
 
 发送 socket ping
 
@@ -845,7 +845,7 @@ Defined in: [sys/ctr.ts:1325](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_pong**(`data?`): `boolean`
 
-Defined in: [sys/ctr.ts:1333](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1333)
+Defined in: [sys/ctr.ts:1332](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1332)
 
 发送 socket pong
 
@@ -987,7 +987,7 @@ Valibot 配置、自定义客户端返回值和 XSRF 选项
 
 > `protected` **\_writeBinary**(`data`): `boolean`
 
-Defined in: [sys/ctr.ts:1317](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1317)
+Defined in: [sys/ctr.ts:1316](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1316)
 
 发送 socket 二进制
 
@@ -1009,7 +1009,7 @@ Defined in: [sys/ctr.ts:1317](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_writeResult**(`data`): `boolean`
 
-Defined in: [sys/ctr.ts:1309](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1309)
+Defined in: [sys/ctr.ts:1308](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1308)
 
 发送结果对象文本
 
@@ -1031,7 +1031,7 @@ Defined in: [sys/ctr.ts:1309](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_writeText**(`data`): `boolean`
 
-Defined in: [sys/ctr.ts:1301](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1301)
+Defined in: [sys/ctr.ts:1300](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1300)
 
 发送 socket 文本
 

@@ -6,7 +6,7 @@
 
 # Interface: IModUnionItem
 
-Defined in: [sys/mod.ts:2291](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2291)
+Defined in: [sys/mod.ts:2322](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2322)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [sys/mod.ts:2291](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **field**: `string`
 
-Defined in: [sys/mod.ts:2292](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2292)
+Defined in: [sys/mod.ts:2323](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2323)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [sys/mod.ts:2292](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `optional` **where?**: `any`
 
-Defined in: [sys/mod.ts:2293](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2293)
+Defined in: [sys/mod.ts:2324](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2324)

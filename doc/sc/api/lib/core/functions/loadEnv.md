@@ -8,7 +8,7 @@
 
 > **loadEnv**(`dir`): `Promise`\<`void`\>
 
-Defined in: [lib/core.ts:1722](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1722)
+Defined in: [lib/core.ts:1761](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1761)
 
 加载 .env 文件到 process.env，若文件不存在则跳过
 

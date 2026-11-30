@@ -8,7 +8,7 @@
 
 > **urlResolve**(`from`, `to`, `limit?`): `string`
 
-Defined in: [lib/text.ts:258](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L258)
+Defined in: [lib/text.ts:263](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L263)
 
 将相对路径根据基准路径进行转换
 

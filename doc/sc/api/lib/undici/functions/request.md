@@ -8,7 +8,7 @@
 
 > **request**(`u`, `data?`, `opt?`): `Promise`\<[`Response`](../response/classes/Response.md)\>
 
-Defined in: [lib/undici.ts:506](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L506)
+Defined in: [lib/undici.ts:544](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L544)
 
 发起一个请求
 

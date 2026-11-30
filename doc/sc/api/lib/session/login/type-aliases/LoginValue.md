@@ -8,6 +8,6 @@
 
 > **LoginValue** = `string` \| `number` \| `boolean` \| `null` \| `LoginValue`[] \| \{\[`key`: `string`\]: `LoginValue`; \}
 
-Defined in: [lib/session/login.ts:6](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L6)
+Defined in: [lib/session/login.ts:7](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L7)
 
 登录附加信息支持的 JSON 值

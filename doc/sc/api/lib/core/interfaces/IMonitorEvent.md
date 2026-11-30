@@ -6,7 +6,7 @@
 
 # Interface: IMonitorEvent
 
-Defined in: [lib/core.ts:1430](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1430)
+Defined in: [lib/core.ts:1469](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1469)
 
 事件原始数据与可读取的文件；data 为 null 时可下载原始记录复盘
 
@@ -16,7 +16,7 @@ Defined in: [lib/core.ts:1430](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **data**: `Record`\<`string`, `unknown`\> \| `null`
 
-Defined in: [lib/core.ts:1434](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1434)
+Defined in: [lib/core.ts:1473](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1473)
 
 事件记录 JSON 数据，未成功加载时为 null
 
@@ -26,7 +26,7 @@ Defined in: [lib/core.ts:1434](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **files**: [`IMonitorFile`](IMonitorFile.md)[]
 
-Defined in: [lib/core.ts:1438](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1438)
+Defined in: [lib/core.ts:1477](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1477)
 
 关联的可下载诊断文件清单
 
@@ -36,7 +36,7 @@ Defined in: [lib/core.ts:1438](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **recordStatus**: `"loaded"` \| `"invalid"` \| `"missing"` \| `"too-large"` \| `"unreadable"`
 
-Defined in: [lib/core.ts:1436](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1436)
+Defined in: [lib/core.ts:1475](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1475)
 
 事件记录文件的读取状态
 
@@ -46,6 +46,6 @@ Defined in: [lib/core.ts:1436](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **summary**: [`IMonitorEventSummary`](IMonitorEventSummary.md)
 
-Defined in: [lib/core.ts:1432](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1432)
+Defined in: [lib/core.ts:1471](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1471)
 
 事件摘要

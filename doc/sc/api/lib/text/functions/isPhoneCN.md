@@ -8,7 +8,7 @@
 
 > **isPhoneCN**(`p`): `boolean`
 
-Defined in: [lib/text.ts:485](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L485)
+Defined in: [lib/text.ts:490](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L490)
 
 判断手机号是否是 11 位，不做真实性校验
 

@@ -8,7 +8,7 @@
 
 > **isIdCardCN**(`idcard`): `boolean`
 
-Defined in: [lib/text.ts:493](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L493)
+Defined in: [lib/text.ts:498](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L498)
 
 是否是中国大陆身份证号码
 

@@ -8,7 +8,7 @@
 
 > **debug**(`message?`, ...`optionalParams`): `void`
 
-Defined in: [lib/core.ts:1638](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1638)
+Defined in: [lib/core.ts:1677](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1677)
 
 打印调试信息，线上环境不会打印
 

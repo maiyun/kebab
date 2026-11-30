@@ -56,7 +56,7 @@ Defined in: [lib/sql.ts:217](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **append**(`sql`): `this`
 
-Defined in: [lib/sql.ts:1391](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1391)
+Defined in: [lib/sql.ts:1403](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1403)
 
 在 sql 最后追加字符串
 
@@ -76,7 +76,7 @@ Defined in: [lib/sql.ts:1391](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **by**(`c`, `d?`): `this`
 
-Defined in: [lib/sql.ts:1040](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1040)
+Defined in: [lib/sql.ts:1052](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1052)
 
 ORDER BY
 
@@ -104,7 +104,7 @@ ORDER BY
 
 > **copy**(`f?`, `opt?`): `Sql`
 
-Defined in: [lib/sql.ts:1182](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1182)
+Defined in: [lib/sql.ts:1194](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1194)
 
 创建一个本对象的一个新的 sql 对象拷贝
 
@@ -206,7 +206,7 @@ Defined in: [lib/sql.ts:594](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **field**(`str`, `pre?`, `suf?`): `string`
 
-Defined in: [lib/sql.ts:1402](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1402)
+Defined in: [lib/sql.ts:1414](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1414)
 
 对字段进行包裹
 
@@ -238,7 +238,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅请在 field 表名时
 
 > **format**(`sql?`, `data?`): `string`
 
-Defined in: [lib/sql.ts:1381](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1381)
+Defined in: [lib/sql.ts:1393](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1393)
 
 获取带 data 的 sql 语句
 
@@ -302,7 +302,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅在 join 非默认前�
 
 > **getData**(): [`DbValue`](../../../index/type-aliases/DbValue.md)[]
 
-Defined in: [lib/sql.ts:1362](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1362)
+Defined in: [lib/sql.ts:1374](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1374)
 
 获取全部 data；存在构建错误时返回空数组
 
@@ -330,7 +330,7 @@ Defined in: [lib/sql.ts:250](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **getPre**(): `string`
 
-Defined in: [lib/sql.ts:1372](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1372)
+Defined in: [lib/sql.ts:1384](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1384)
 
 获取定义的 pre
 
@@ -344,7 +344,7 @@ Defined in: [lib/sql.ts:1372](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **getSql**(): `string`
 
-Defined in: [lib/sql.ts:1339](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1339)
+Defined in: [lib/sql.ts:1351](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1351)
 
 获取 sql 语句；存在构建错误时返回空字符串
 
@@ -358,7 +358,7 @@ Defined in: [lib/sql.ts:1339](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **group**(`c`): `this`
 
-Defined in: [lib/sql.ts:1132](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1132)
+Defined in: [lib/sql.ts:1144](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1144)
 
 GROUP BY
 
@@ -599,7 +599,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅在 join 非默认前�
 
 > **limit**(`a`, `b?`): `this`
 
-Defined in: [lib/sql.ts:1152](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1152)
+Defined in: [lib/sql.ts:1164](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1164)
 
 LIMIT（limit、offset, limit）
 
@@ -627,7 +627,7 @@ LIMIT（limit、offset, limit）
 
 > **lock**(): `this`
 
-Defined in: [lib/sql.ts:1173](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1173)
+Defined in: [lib/sql.ts:1185](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1185)
 
 追加消极锁，通常不建议使用
 
@@ -681,7 +681,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅在 join 非默认前�
 
 > **seek**(`c`, `values?`, `d?`): `this`
 
-Defined in: [lib/sql.ts:1078](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1078)
+Defined in: [lib/sql.ts:1090](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1090)
 
 按非空、同向排序字段定位游标并设置排序；字段组合须唯一且有匹配索引
 使用行比较，让 PostgreSQL 可以从复合索引边界开始扫描

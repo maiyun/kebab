@@ -6,7 +6,7 @@
 
 # Interface: IRows\<T\>
 
-Defined in: [sys/mod.ts:2285](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2285)
+Defined in: [sys/mod.ts:2316](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2316)
 
 模型记录集合接口
 
@@ -26,7 +26,7 @@ Defined in: [sys/mod.ts:2285](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `readonly` **length**: `number`
 
-Defined in: [sys/mod.ts:2286](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2286)
+Defined in: [sys/mod.ts:2317](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2317)
 
 ## Methods
 
@@ -34,7 +34,7 @@ Defined in: [sys/mod.ts:2286](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **item**(`index`): `T`
 
-Defined in: [sys/mod.ts:2287](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2287)
+Defined in: [sys/mod.ts:2318](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2318)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [sys/mod.ts:2287](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **toArray**(): `Record`\<`string`, `any`\>[]
 
-Defined in: [sys/mod.ts:2288](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2288)
+Defined in: [sys/mod.ts:2319](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2319)
 
 #### Returns
 

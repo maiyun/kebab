@@ -6,7 +6,7 @@
 
 # Class: FormData
 
-Defined in: [lib/undici/formdata.ts:37](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L37)
+Defined in: [lib/undici/formdata.ts:46](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L46)
 
 ## Extends
 
@@ -40,7 +40,7 @@ Defined in: node\_modules/@types/node/stream.d.ts:81
 
 > **\_read**(): `void`
 
-Defined in: [lib/undici/formdata.ts:146](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L146)
+Defined in: [lib/undici/formdata.ts:159](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L159)
 
 间隔读取（on data 或 pipe 触发）
 
@@ -58,7 +58,7 @@ Defined in: [lib/undici/formdata.ts:146](https://github.com/maiyunnet/kebab/blob
 
 > **getBoundary**(): `string`
 
-Defined in: [lib/undici/formdata.ts:124](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L124)
+Defined in: [lib/undici/formdata.ts:138](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L138)
 
 获取 boundary
 
@@ -72,7 +72,7 @@ Defined in: [lib/undici/formdata.ts:124](https://github.com/maiyunnet/kebab/blob
 
 > **getLength**(): `number`
 
-Defined in: [lib/undici/formdata.ts:131](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L131)
+Defined in: [lib/undici/formdata.ts:145](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L145)
 
 获取总字节长度
 
@@ -86,7 +86,7 @@ Defined in: [lib/undici/formdata.ts:131](https://github.com/maiyunnet/kebab/blob
 
 > **getSent**(): `number`
 
-Defined in: [lib/undici/formdata.ts:138](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L138)
+Defined in: [lib/undici/formdata.ts:152](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L152)
 
 获取已发送的字节长度
 
@@ -100,7 +100,7 @@ Defined in: [lib/undici/formdata.ts:138](https://github.com/maiyunnet/kebab/blob
 
 > **putBuffer**(`key`, `buffer`, `fname`): `void`
 
-Defined in: [lib/undici/formdata.ts:109](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L109)
+Defined in: [lib/undici/formdata.ts:121](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L121)
 
 添加 Buffer 数据
 
@@ -134,7 +134,7 @@ Buffer 数据
 
 > **putFile**(`key`, `path`, `fname?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/undici/formdata.ts:81](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L81)
+Defined in: [lib/undici/formdata.ts:91](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L91)
 
 添加文件
 
@@ -168,7 +168,7 @@ Defined in: [lib/undici/formdata.ts:81](https://github.com/maiyunnet/kebab/blob/
 
 > **putString**(`key`, `val`): `void`
 
-Defined in: [lib/undici/formdata.ts:65](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L65)
+Defined in: [lib/undici/formdata.ts:74](https://github.com/maiyunnet/kebab/blob/master/lib/undici/formdata.ts#L74)
 
 添加字符串
 
