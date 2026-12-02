@@ -16,6 +16,7 @@
 
 ## Interfaces
 
+- [IError](interfaces/IError.md)
 - [IOptions](interfaces/IOptions.md)
 
 ## Functions
