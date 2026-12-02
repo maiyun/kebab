@@ -66,6 +66,30 @@ export interface IOptions {
     'timeout'?: number;
 }
 
+/** --- AI 调用错误详情 --- */
+export interface IError {
+    /** --- 触发错误的方法 --- */
+    'action': 'chat' | 'response' | 'embedding' | 'image' | 'video' | 'poll';
+    /** --- 服务商 --- */
+    'service': ESERVICE;
+    /** --- 请求模型名（如可用） --- */
+    'model'?: string;
+    /** --- HTTP 状态码，无 HTTP 响应时为 0 --- */
+    'status': number;
+    /** --- 上游错误码（如 model_not_found、DataInspectionFailed） --- */
+    'code': string;
+    /** --- 上游错误类型（如 invalid_request_error） --- */
+    'type': string;
+    /** --- 上游请求追踪 ID（x-request-id / request_id） --- */
+    'requestId': string;
+    /** --- 错误消息摘要 --- */
+    'message': string;
+    /** --- 是否为模型服务商内容安全/审核拦截（属于已知业务拦截，不写服务端错误日志） --- */
+    'moderated': boolean;
+    /** --- 上游原始错误体（如有） --- */
+    'raw'?: unknown;
+}
+
 /** --- openai 的连接对象 --- */
 const links: Array<{
     'token': string;
@@ -84,6 +108,9 @@ export class Ai {
     private readonly _endpoint: string;
 
     private readonly _ctr?: sCtr.Ctr;
+
+    /** --- 最近一次调用的错误详情 --- */
+    private _error: IError | null = null;
 
     public constructor(ctrEtc: sCtr.Ctr | kebab.IConfigAi, opt: IOptions) {
         let configAi: kebab.IConfigAi | null = null;
@@ -182,6 +209,142 @@ export class Ai {
         return this._service;
     }
 
+    /**
+     * --- 获取最近一次 AI 调用失败的错误详情 ---
+     * 每次发起新调用前会自动清空；仅当最近一次调用返回 false 时有值。
+     * @returns 错误详情对象，未发生错误时返回 null
+     */
+    public getError(): IError | null {
+        return this._error;
+    }
+
+    /** --- 清空最近一次错误 --- */
+    private _clearError(): void {
+        this._error = null;
+    }
+
+    /**
+     * --- 记录最近一次调用错误并提取上游状态码、错误码与 requestId ---
+     * @param action 调用方法名
+     * @param err 捕获的异常、上游 JSON 响应或错误文本
+     * @param model 请求模型名
+     * @param httpStatus 可选 HTTP 状态码
+     * @param headerRequestId 可选 HTTP 响应头中的 x-request-id
+     * @returns 归一化后的错误详情
+     */
+    private _setError(
+        action: IError['action'],
+        err: unknown,
+        model?: string,
+        httpStatus?: number,
+        headerRequestId?: string
+    ): IError {
+        let status = httpStatus ?? 0;
+        let code = '';
+        let type = '';
+        let requestId = headerRequestId ?? '';
+        let message = '';
+        let raw: unknown;
+
+        if (typeof err === 'string') {
+            message = err;
+        }
+        else if (err && typeof err === 'object') {
+            const obj = err as Record<string, any>;
+            if (typeof obj['status'] === 'number') {
+                status = obj['status'];
+            }
+            const nested = obj['error'] && typeof obj['error'] === 'object'
+                ? obj['error'] as Record<string, any>
+                : null;
+            code = String(obj['code'] ?? nested?.['code'] ?? '');
+            type = String(obj['type'] ?? nested?.['type'] ?? '');
+            let hdrReqId = '';
+            const headers = obj['headers'];
+            if (headers) {
+                if (typeof headers.get === 'function') {
+                    hdrReqId = String(headers.get('x-request-id') ?? headers.get('request-id') ?? '');
+                }
+                else if (typeof headers === 'object') {
+                    hdrReqId = String(headers['x-request-id'] ?? headers['request-id'] ?? '');
+                }
+            }
+            requestId = String(
+                obj['requestID'] ?? obj['request_id'] ?? nested?.['request_id'] ?? hdrReqId ?? requestId
+            );
+            message = String(obj['message'] ?? nested?.['message'] ?? '');
+            raw = nested ?? (err instanceof Error ? undefined : obj);
+        }
+
+        if (!message) {
+            message = 'Unknown AI error';
+        }
+        const info: IError = {
+            'action': action,
+            'service': this._service,
+            ...(model ? { 'model': model } : {}),
+            'status': status,
+            'code': code,
+            'type': type,
+            'requestId': requestId,
+            'message': message,
+            'moderated': this._isModerated(code, type, message, raw),
+            ...(raw !== undefined ? { 'raw': raw } : {}),
+        };
+        this._error = info;
+        return info;
+    }
+
+    /**
+     * --- 判断错误是否属于各主流模型服务商的内容安全/审核拦截 ---
+     * 覆盖阿里云百炼、OpenAI/Azure、火山方舟、Gemini 等常见返回结构。
+     */
+    private _isModerated(code: string, type: string, message: string, raw?: unknown): boolean {
+        const c = code.toLowerCase();
+        const t = type.toLowerCase();
+        const m = message.toLowerCase();
+        if (
+            c === 'datainspectionfailed' ||
+            c === 'data_inspection_failed' ||
+            c === 'content_filter' ||
+            c === 'content_policy_violation' ||
+            c === 'responsibleaipolicyviolation' ||
+            c === 'prohibited_content' ||
+            c.includes('sensitivecontentdetected')
+        ) {
+            return true;
+        }
+        if (t === 'content_policy_violation') {
+            return true;
+        }
+        if (raw && typeof raw === 'object') {
+            const inner = (raw as Record<string, any>)['innererror'];
+            if (inner && typeof inner === 'object' && String(inner['code'] ?? '').toLowerCase() === 'responsibleaipolicyviolation') {
+                return true;
+            }
+        }
+        if (m.includes('inappropriate content') || m.includes('content management policy')) {
+            return true;
+        }
+        return false;
+    }
+
+    /** --- 格式化错误日志摘要 --- */
+    private _formatErrorLog(info: IError): string {
+        const parts: string[] = [];
+        if (info.status) {
+            parts.push(`status=${info.status}`);
+        }
+        if (info.code) {
+            parts.push(`code=${info.code}`);
+        }
+        if (info.requestId) {
+            parts.push(`req=${info.requestId}`);
+        }
+        const prefix = parts.length ? `[${parts.join(' ')}] ` : '';
+        return `[AI][${info.action.toUpperCase()}] ${prefix}${info.message}`;
+    }
+
     /** --- 获取阿里云 DashScope 对应区域的域名 --- */
     private _getDashScopeOrigin(): string {
         if (this._service === ESERVICE.ALIAS) {
@@ -207,14 +370,15 @@ export class Ai {
     ): Promise<openai.APIPromise<openai.default.Chat.ChatCompletion> |
         openai.APIPromise<streaming.Stream<openai.default.Chat.ChatCompletionChunk>> |
         false> {
+        this._clearError();
         try {
             return await this.link.chat.completions.create(body);
         }
-        catch (e: any) {
-            // --- https://www.alibabacloud.com/help/en/model-studio/error-code#inappropriate-content ---
-            if (!e.message.includes('Input data may contain inappropriate content')) {
+        catch (e: unknown) {
+            const info = this._setError('chat', e, typeof body.model === 'string' ? body.model : undefined);
+            if (!info.moderated) {
                 lCore.debug('[AI][CHAT]', e);
-                lCore.log(this._ctr ?? {}, `[AI][CHAT] ${e.message}`, '-error');
+                lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
             }
             return false;
         }
@@ -234,13 +398,15 @@ export class Ai {
     ): Promise<openai.APIPromise<openai.default.Responses.Response> |
         openai.APIPromise<streaming.Stream<openai.default.Responses.ResponseStreamEvent>> |
         false> {
+        this._clearError();
         try {
             return await this.link.responses.create(body as openai.default.Responses.ResponseCreateParamsNonStreaming);
         }
-        catch (e: any) {
-            if (!e.message.includes('Input data may contain inappropriate content')) {
+        catch (e: unknown) {
+            const info = this._setError('response', e, typeof body.model === 'string' ? body.model : undefined);
+            if (!info.moderated) {
                 lCore.debug('[AI][RESPONSE]', e);
-                lCore.log(this._ctr ?? {}, `[AI][RESPONSE] ${e.message}`, '-error');
+                lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
             }
             return false;
         }
@@ -250,13 +416,15 @@ export class Ai {
     public async embedding(
         body: openai.default.EmbeddingCreateParams
     ): Promise<openai.APIPromise<openai.default.CreateEmbeddingResponse> | false> {
+        this._clearError();
         try {
             return await this.link.embeddings.create(body);
         }
-        catch (e: any) {
-            if (!e.message.includes('Input data may contain inappropriate content')) {
+        catch (e: unknown) {
+            const info = this._setError('embedding', e, typeof body.model === 'string' ? body.model : undefined);
+            if (!info.moderated) {
                 lCore.debug('[AI][EMBEDDING]', e);
-                lCore.log(this._ctr ?? {}, `[AI][EMBEDDING] ${e.message}`, '-error');
+                lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
             }
             return false;
         }
@@ -291,7 +459,9 @@ export class Ai {
         /** --- 请求编号 --- */
         'request': string;
     } | false> {
+        this._clearError();
         if (!this.link.apiKey) {
+            this._setError('image', 'Missing API key', opt.model);
             return false;
         }
         const seed = opt.seed ?? lCore.rand(0, 2147483647);
@@ -336,8 +506,11 @@ export class Ai {
                     });
                     const json = await res.json();
                     if (!json.output?.choices?.[0]) {
-                        lCore.debug('[AI][IMAGE]', json);
-                        lCore.log(this._ctr ?? {}, `[AI][IMAGE] ${lText.stringifyJson(json)}`, '-error');
+                        const info = this._setError('image', json, opt.model, res.status, res.headers.get('x-request-id') ?? '');
+                        if (!info.moderated) {
+                            lCore.debug('[AI][IMAGE]', json);
+                            lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
+                        }
                         return false;
                     }
                     return {
@@ -353,9 +526,10 @@ export class Ai {
                         'request': json.request_id,
                     };
                 }
-                catch (e: any) {
+                catch (e: unknown) {
+                    const info = this._setError('image', e, opt.model);
                     lCore.debug('[AI][IMAGE]', e);
-                    lCore.log(this._ctr ?? {}, `[AI][IMAGE] ${e.message}`, '-error');
+                    lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
                     return false;
                 }
             }
@@ -370,8 +544,9 @@ export class Ai {
                         'n': opt.n ?? 1,
                     });
                     if (!json.data?.[0]) {
+                        const info = this._setError('image', json, opt.model);
                         lCore.debug('[AI][IMAGE]', json);
-                        lCore.log(this._ctr ?? {}, `[AI][IMAGE] ${lText.stringifyJson(json)}`, '-error');
+                        lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
                         return false;
                     }
                     return {
@@ -383,16 +558,19 @@ export class Ai {
                         'request': json.created.toString(),
                     };
                 }
-                catch (e: any) {
+                catch (e: unknown) {
+                    const info = this._setError('image', e, opt.model);
                     lCore.debug('[AI][IMAGE]', e);
-                    lCore.log(this._ctr ?? {}, `[AI][IMAGE] ${e.message}`, '-error');
+                    lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
                     return false;
                 }
             }
             case ESERVICE.GEMINI: {
+                this._setError('image', 'Unsupported service', opt.model);
                 return false;
             }
             case ESERVICE.GROK: {
+                this._setError('image', 'Unsupported service', opt.model);
                 return false;
             }
             case ESERVICE.VOLCN:
@@ -425,8 +603,11 @@ export class Ai {
                     });
                     const json = await res.json();
                     if (!json.data?.[0]) {
-                        lCore.debug('[AI][IMAGE]', json);
-                        lCore.log(this._ctr ?? {}, `[AI][IMAGE] ${lText.stringifyJson(json)}`, '-error');
+                        const info = this._setError('image', json, opt.model, res.status, res.headers.get('x-request-id') ?? '');
+                        if (!info.moderated) {
+                            lCore.debug('[AI][IMAGE]', json);
+                            lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
+                        }
                         return false;
                     }
                     return {
@@ -438,9 +619,10 @@ export class Ai {
                         'request': json.created.toString(),
                     };
                 }
-                catch (e: any) {
+                catch (e: unknown) {
+                    const info = this._setError('image', e, opt.model);
                     lCore.debug('[AI][IMAGE]', e);
-                    lCore.log(this._ctr ?? {}, `[AI][IMAGE] ${e.message}`, '-error');
+                    lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
                     return false;
                 }
             }
@@ -448,6 +630,7 @@ export class Ai {
             case ESERVICE.MIMO:
             case ESERVICE.OPENROUTER:
             case ESERVICE.OFOX: {
+                this._setError('image', 'Unsupported service', opt.model);
                 return false;
             }
         }
@@ -484,10 +667,13 @@ export class Ai {
         'seed': number;
         'request': string;
     } | false> {
+        this._clearError();
         if (this._service !== ESERVICE.ALICN && this._service !== ESERVICE.ALIAS && this._service !== ESERVICE.ALINE) {
+            this._setError('video', 'Unsupported service', opt.model);
             return false;
         }
         if (!this.link.apiKey) {
+            this._setError('video', 'Missing API key', opt.model);
             return false;
         }
         const mode = opt.mode ?? 'text';
@@ -608,8 +794,11 @@ export class Ai {
             });
             const json = await res.json();
             if (!json.output?.task_id) {
-                lCore.debug('[AI][VIDEO]', json);
-                lCore.log(this._ctr ?? {}, `[AI][VIDEO] ${lText.stringifyJson(json)}`, '-error');
+                const info = this._setError('video', json, opt.model, res.status, res.headers.get('x-request-id') ?? '');
+                if (!info.moderated) {
+                    lCore.debug('[AI][VIDEO]', json);
+                    lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
+                }
                 return false;
             }
             const task = json.output.task_id;
@@ -620,9 +809,10 @@ export class Ai {
                 'request': json.request_id,
             };
         }
-        catch (e: any) {
+        catch (e: unknown) {
+            const info = this._setError('video', e, opt.model);
             lCore.debug('[AI][VIDEO]', e);
-            lCore.log(this._ctr ?? {}, `[AI][VIDEO] ${e.message}`, '-error');
+            lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
             return false;
         }
     }
@@ -645,10 +835,13 @@ export class Ai {
         /** --- 错误信息，成功时不返回 --- */
         'error'?: string;
     } | false> {
+        this._clearError();
         if (this._service !== ESERVICE.ALICN && this._service !== ESERVICE.ALIAS && this._service !== ESERVICE.ALINE) {
+            this._setError('poll', 'Unsupported service');
             return false;
         }
         if (!this.link.apiKey) {
+            this._setError('poll', 'Missing API key');
             return false;
         }
         try {
@@ -660,8 +853,9 @@ export class Ai {
             });
             const json = await res.json();
             if (!json.output?.task_status) {
+                const info = this._setError('poll', json, undefined, res.status, res.headers.get('x-request-id') ?? '');
                 lCore.debug('[AI][POLL]', json);
-                lCore.log(this._ctr ?? {}, `[AI][POLL] ${lText.stringifyJson(json)}`, '-error');
+                lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
                 return false;
             }
             return {
@@ -674,9 +868,10 @@ export class Ai {
                 'error': json.output.message ? `(${json.output.code})${json.output.message}` : undefined,
             };
         }
-        catch (e: any) {
+        catch (e: unknown) {
+            const info = this._setError('poll', e);
             lCore.debug('[AI][POLL]', e);
-            lCore.log(this._ctr ?? {}, `[AI][POLL] ${e.message}`, '-error');
+            lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
             return false;
         }
     }
