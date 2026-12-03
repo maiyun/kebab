@@ -649,7 +649,7 @@ AI
 
 Defined in: [index.ts:123](https://github.com/maiyunnet/kebab/blob/master/index.ts#L123)
 
-目前只有微软 Azure 有
+Azure 填 API Base URL。百炼只填控制台的 API Host（域名）
 
 ***
 
@@ -1994,7 +1994,7 @@ lib/ai/classes/Ai.md
 
 # Class: Ai
 
-Defined in: [lib/ai.ts:99](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L99)
+Defined in: [lib/ai.ts:102](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L102)
 
 ## Constructors
 
@@ -2002,7 +2002,7 @@ Defined in: [lib/ai.ts:99](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **new Ai**(`ctrEtc`, `opt`): `Ai`
 
-Defined in: [lib/ai.ts:115](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L115)
+Defined in: [lib/ai.ts:125](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L125)
 
 #### Parameters
 
@@ -2018,17 +2018,23 @@ Defined in: [lib/ai.ts:115](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 `Ai`
 
-## Properties
+## Accessors
 
 ### link
 
-> `readonly` **link**: `OpenAI`
+#### Get Signature
 
-Defined in: [lib/ai.ts:102](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L102)
+> **get** **link**(): `OpenAI`
 
-openai 原生对象
+Defined in: [lib/ai.ts:209](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L209)
 
-## Accessors
+首次访问时获取或创建 OpenAI SDK 客户端
+
+##### Returns
+
+`OpenAI`
+
+***
 
 ### service
 
@@ -2036,7 +2042,7 @@ openai 原生对象
 
 > **get** **service**(): [`ESERVICE`](../enumerations/ESERVICE.md)
 
-Defined in: [lib/ai.ts:208](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L208)
+Defined in: [lib/ai.ts:240](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L240)
 
 获取当前服务商
 
@@ -2054,7 +2060,7 @@ Defined in: [lib/ai.ts:208](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **chat**(`body`): `Promise`\<`false` \| `APIPromise`\<`ChatCompletion`\>\>
 
-Defined in: [lib/ai.ts:360](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L360)
+Defined in: [lib/ai.ts:391](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L391)
 
 创建非流式对话
 
@@ -2072,7 +2078,7 @@ Defined in: [lib/ai.ts:360](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **chat**(`body`): `Promise`\<`false` \| `APIPromise`\<`Stream`\<`ChatCompletionChunk`\>\>\>
 
-Defined in: [lib/ai.ts:364](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L364)
+Defined in: [lib/ai.ts:395](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L395)
 
 创建流式对话
 
@@ -2092,7 +2098,7 @@ Defined in: [lib/ai.ts:364](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **embedding**(`body`): `Promise`\<`false` \| `APIPromise`\<`CreateEmbeddingResponse`\>\>
 
-Defined in: [lib/ai.ts:416](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L416)
+Defined in: [lib/ai.ts:451](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L451)
 
 创建向量
 
@@ -2112,7 +2118,7 @@ Defined in: [lib/ai.ts:416](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **getError**(): [`IError`](../interfaces/IError.md) \| `null`
 
-Defined in: [lib/ai.ts:217](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L217)
+Defined in: [lib/ai.ts:249](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L249)
 
 获取最近一次 AI 调用失败的错误详情
 每次发起新调用前会自动清空；仅当最近一次调用返回 false 时有值。
@@ -2129,7 +2135,7 @@ Defined in: [lib/ai.ts:217](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **image**(`opt`): `Promise`\<`false` \| \{ `list`: `object`[]; `request`: `string`; `seed`: `number`; \}\>
 
-Defined in: [lib/ai.ts:434](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L434)
+Defined in: [lib/ai.ts:471](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L471)
 
 生成图像，不支持 GEMINI、GROK 服务商
 
@@ -2193,7 +2199,7 @@ Defined in: [lib/ai.ts:434](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **poll**(`opt`): `Promise`\<`false` \| \{ `add?`: `number`; `end?`: `number`; `error?`: `string`; `start?`: `number`; `status`: `"FAILED"` \| `"PENDING"` \| `"RUNNING"` \| `"SUCCEEDED"` \| `"CANCELED"` \| `"UNKNOWN"`; `task`: `string`; `url?`: `string`; \}\>
 
-Defined in: [lib/ai.ts:821](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L821)
+Defined in: [lib/ai.ts:862](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L862)
 
 轮询任务
 
@@ -2223,7 +2229,7 @@ Defined in: [lib/ai.ts:821](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **response**(`body`): `Promise`\<`false` \| `APIPromise`\<`Response`\>\>
 
-Defined in: [lib/ai.ts:388](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L388)
+Defined in: [lib/ai.ts:421](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L421)
 
 创建非流式 Response
 
@@ -2241,7 +2247,7 @@ Defined in: [lib/ai.ts:388](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **response**(`body`): `Promise`\<`false` \| `APIPromise`\<`Stream`\<`ResponseStreamEvent`\>\>\>
 
-Defined in: [lib/ai.ts:392](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L392)
+Defined in: [lib/ai.ts:425](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L425)
 
 创建流式 Response
 
@@ -2261,7 +2267,7 @@ Defined in: [lib/ai.ts:392](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **video**(`opt`): `Promise`\<`false` \| \{ `request`: `string`; `seed`: `number`; `status`: `"FAILED"` \| `"PENDING"` \| `"RUNNING"` \| `"SUCCEEDED"` \| `"CANCELED"` \| `"UNKNOWN"`; `task`: `string`; \}\>
 
-Defined in: [lib/ai.ts:640](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L640)
+Defined in: [lib/ai.ts:679](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L679)
 
 异步生成视频，仅支持 ALICN、ALIAS、ALINE
 
@@ -2511,7 +2517,7 @@ lib/ai/functions/get.md
 
 > **get**(`ctrEtc`, `opt`): [`Ai`](../classes/Ai.md)
 
-Defined in: [lib/ai.ts:884](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L884)
+Defined in: [lib/ai.ts:929](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L929)
 
 创建一个 AI 对象
 
@@ -2521,15 +2527,19 @@ Defined in: [lib/ai.ts:884](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 [`IConfigAi`](../../../index/interfaces/IConfigAi.md) \| [`Ctr`](../../../sys/ctr/classes/Ctr.md)
 
+控制器或服务商配置
+
 ### opt
 
 [`IOptions`](../interfaces/IOptions.md)
 
-选项
+选项，其中 endpoint 优先于服务商配置
 
 ## Returns
 
 [`Ai`](../classes/Ai.md)
+
+AI 对象，百炼配置有误时调用方法返回 false，详情见 getError()
 
 lib/ai/index.md
 ---
@@ -2697,7 +2707,7 @@ Defined in: [lib/ai.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 Defined in: [lib/ai.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L60)
 
-接入点
+覆盖配置的接入点。百炼只填 API Host（域名）
 
 ***
 

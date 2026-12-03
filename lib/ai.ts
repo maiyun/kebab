@@ -56,7 +56,7 @@ export enum ESERVICE {
 export interface IOptions {
     /** --- 服务商 ---- */
     'service': ESERVICE;
-    /** --- 接入点 --- */
+    /** --- 覆盖配置的接入点。百炼只填 API Host（域名） --- */
     'endpoint'?: string;
     /** --- 密钥 --- */
     'secretKey'?: string;
@@ -93,19 +93,29 @@ export interface IError {
 /** --- openai 的连接对象 --- */
 const links: Array<{
     'token': string;
+    'endpoint': string;
+    'fetch': NonNullable<IOptions['fetch']>;
+    'timeout': IOptions['timeout'];
     'link': openai.OpenAI;
 }> = [];
 
 export class Ai {
 
-    /** --- openai 原生对象 --- */
-    public readonly link: openai.OpenAI;
+    private _link?: openai.OpenAI;
 
-    private readonly _fetch: (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+    private readonly _fetch: NonNullable<IOptions['fetch']>;
+
+    private readonly _timeout?: number;
+
+    private readonly _secretKey: string;
 
     private readonly _service: ESERVICE;
 
     private readonly _endpoint: string;
+
+    private readonly _dashScopeBaseURL: string = '';
+
+    private readonly _configError: string = '';
 
     private readonly _ctr?: sCtr.Ctr;
 
@@ -113,37 +123,42 @@ export class Ai {
     private _error: IError | null = null;
 
     public constructor(ctrEtc: sCtr.Ctr | kebab.IConfigAi, opt: IOptions) {
-        let configAi: kebab.IConfigAi | null = null;
+        const service = ESERVICE[opt.service];
+        let configAi: kebab.IConfigAi | undefined;
         if (ctrEtc instanceof sCtr.Ctr) {
             this._ctr = ctrEtc;
             const config = ctrEtc.getPrototype('_config');
-            configAi = config.ai[ESERVICE[opt.service]];
+            configAi = config.ai?.[service];
         }
         else {
             configAi = ctrEtc;
         }
-        const secretKey = opt.secretKey ?? configAi.skey ?? '';
-        const token = `${opt.service}-${secretKey}`;
-        let endpoint: string | undefined;
+        const secretKey = opt.secretKey ?? configAi?.skey ?? '';
+        let endpoint: string;
         switch (opt.service) {
-            case ESERVICE.ALICN: {
-                endpoint = opt.endpoint ?? `https://dashscope.aliyuncs.com/compatible-mode/v1`;
-                break;
-            }
-            case ESERVICE.ALIAS: {
-                endpoint = opt.endpoint ?? `https://dashscope-intl.aliyuncs.com/compatible-mode/v1`;
-                break;
-            }
+            case ESERVICE.ALICN:
+            case ESERVICE.ALIAS:
             case ESERVICE.ALINE: {
-                endpoint = opt.endpoint ?? `https://dashscope-us.aliyuncs.com/compatible-mode/v1`;
+                const configured = opt.endpoint ?? configAi?.endpoint;
+                const host = typeof configured === 'string' ? configured.trim() : '';
+                const url = URL.parse(`https://${host}`);
+                const origin = url?.hostname === host.toLowerCase() ? url.origin : '';
+                endpoint = `${origin}/compatible-mode/v1`;
+                this._dashScopeBaseURL = `${origin}/api/v1`;
+                if (!origin) {
+                    this._configError = `Configure ai.${service}.endpoint with the API Host`;
+                }
+                else if (!secretKey) {
+                    this._configError = 'Missing API key';
+                }
                 break;
             }
             case ESERVICE.AZURE: {
-                endpoint = opt.endpoint ?? configAi.endpoint ?? '';
+                endpoint = opt.endpoint ?? configAi?.endpoint ?? '';
                 break;
             }
             case ESERVICE.AZURE2: {
-                endpoint = opt.endpoint ?? configAi.endpoint ?? '';
+                endpoint = opt.endpoint ?? configAi?.endpoint ?? '';
                 break;
             }
             case ESERVICE.GEMINI: {
@@ -180,28 +195,45 @@ export class Ai {
             }
             default: {
                 // --- ESERVICE.AZURE3 ---
-                endpoint = opt.endpoint ?? configAi.endpoint ?? '';
+                endpoint = opt.endpoint ?? configAi?.endpoint ?? '';
             }
         }
         this._fetch = opt.fetch ?? fetch;
+        this._timeout = opt.timeout;
+        this._secretKey = secretKey;
         this._service = opt.service;
         this._endpoint = endpoint;
-        // --- 处理连接 ---
-        const link = links.find(item => item.token === token);
-        if (link) {
-            this.link = link.link;
-            return;
+    }
+
+    /** --- 首次访问时获取或创建 OpenAI SDK 客户端 --- */
+    public get link(): openai.OpenAI {
+        if (this._link) {
+            return this._link;
         }
-        this.link = new openai.OpenAI({
-            'apiKey': secretKey,
-            'baseURL': endpoint,
-            'fetch': opt.fetch,
-            'timeout': opt.timeout,
+        const token = `${this._service}-${this._secretKey}`;
+        const cached = links.find(item =>
+            item.token === token && item.endpoint === this._endpoint &&
+            item.fetch === this._fetch && item.timeout === this._timeout
+        );
+        if (cached) {
+            this._link = cached.link;
+            return this._link;
+        }
+        // --- 百炼缺少密钥时，仍允许读取 SDK 对象 ---
+        this._link = new openai.OpenAI({
+            'apiKey': this._configError && !this._secretKey ? () => Promise.resolve('') : this._secretKey,
+            'baseURL': this._endpoint,
+            'fetch': this._fetch,
+            'timeout': this._timeout,
         });
         links.push({
             'token': token,
-            'link': this.link,
+            'endpoint': this._endpoint,
+            'fetch': this._fetch,
+            'timeout': this._timeout,
+            'link': this._link,
         });
+        return this._link;
     }
 
     /** --- 获取当前服务商 --- */
@@ -218,9 +250,19 @@ export class Ai {
         return this._error;
     }
 
-    /** --- 清空最近一次错误 --- */
-    private _clearError(): void {
+    /**
+     * --- 清空上次错误并检查百炼配置 ---
+     * @param action 本次调用的方法
+     * @param model 请求的模型
+     * @returns 配置错误时记录错误并返回 false
+     */
+    private _startRequest(action: IError['action'], model?: string): boolean {
         this._error = null;
+        if (this._configError) {
+            this._setError(action, this._configError, model);
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -345,17 +387,6 @@ export class Ai {
         return `[AI][${info.action.toUpperCase()}] ${prefix}${info.message}`;
     }
 
-    /** --- 获取阿里云 DashScope 对应区域的域名 --- */
-    private _getDashScopeOrigin(): string {
-        if (this._service === ESERVICE.ALIAS) {
-            return 'https://dashscope-intl.aliyuncs.com';
-        }
-        if (this._service === ESERVICE.ALINE) {
-            return 'https://dashscope-us.aliyuncs.com';
-        }
-        return 'https://dashscope.aliyuncs.com';
-    }
-
     /** --- 创建非流式对话 --- */
     public async chat(
         body: openai.default.Chat.Completions.ChatCompletionCreateParamsNonStreaming
@@ -370,7 +401,9 @@ export class Ai {
     ): Promise<openai.APIPromise<openai.default.Chat.ChatCompletion> |
         openai.APIPromise<streaming.Stream<openai.default.Chat.ChatCompletionChunk>> |
         false> {
-        this._clearError();
+        if (!this._startRequest('chat', body.model)) {
+            return false;
+        }
         try {
             return await this.link.chat.completions.create(body);
         }
@@ -398,7 +431,9 @@ export class Ai {
     ): Promise<openai.APIPromise<openai.default.Responses.Response> |
         openai.APIPromise<streaming.Stream<openai.default.Responses.ResponseStreamEvent>> |
         false> {
-        this._clearError();
+        if (!this._startRequest('response', body.model)) {
+            return false;
+        }
         try {
             return await this.link.responses.create(body as openai.default.Responses.ResponseCreateParamsNonStreaming);
         }
@@ -416,7 +451,9 @@ export class Ai {
     public async embedding(
         body: openai.default.EmbeddingCreateParams
     ): Promise<openai.APIPromise<openai.default.CreateEmbeddingResponse> | false> {
-        this._clearError();
+        if (!this._startRequest('embedding', body.model)) {
+            return false;
+        }
         try {
             return await this.link.embeddings.create(body);
         }
@@ -459,8 +496,10 @@ export class Ai {
         /** --- 请求编号 --- */
         'request': string;
     } | false> {
-        this._clearError();
-        if (!this.link.apiKey) {
+        if (!this._startRequest('image', opt.model)) {
+            return false;
+        }
+        if (!this._secretKey) {
             this._setError('image', 'Missing API key', opt.model);
             return false;
         }
@@ -471,10 +510,10 @@ export class Ai {
             case ESERVICE.ALINE: {
                 // --- 阿里云 DashScope 图像生成 ---
                 try {
-                    const res = await this._fetch(`${this._getDashScopeOrigin()}/api/v1/services/aigc/multimodal-generation/generation`, {
+                    const res = await this._fetch(`${this._dashScopeBaseURL}/services/aigc/multimodal-generation/generation`, {
                         'method': 'POST',
                         'headers': {
-                            'authorization': `Bearer ${this.link.apiKey}`,
+                            'authorization': `Bearer ${this._secretKey}`,
                             'content-type': 'application/json',
                         },
                         'body': lText.stringifyJson({
@@ -579,7 +618,7 @@ export class Ai {
                     const res = await this._fetch(`${this._endpoint}/images/generations`, {
                         'method': 'POST',
                         'headers': {
-                            'authorization': `Bearer ${this.link.apiKey}`,
+                            'authorization': `Bearer ${this._secretKey}`,
                             'content-type': 'application/json',
                         },
                         'body': lText.stringifyJson({
@@ -667,12 +706,14 @@ export class Ai {
         'seed': number;
         'request': string;
     } | false> {
-        this._clearError();
+        if (!this._startRequest('video', opt.model)) {
+            return false;
+        }
         if (this._service !== ESERVICE.ALICN && this._service !== ESERVICE.ALIAS && this._service !== ESERVICE.ALINE) {
             this._setError('video', 'Unsupported service', opt.model);
             return false;
         }
-        if (!this.link.apiKey) {
+        if (!this._secretKey) {
             this._setError('video', 'Missing API key', opt.model);
             return false;
         }
@@ -766,10 +807,10 @@ export class Ai {
 
         // --- 提交异步视频生成任务 ---
         try {
-            const res = await this._fetch(`${this._getDashScopeOrigin()}/api/v1/services/aigc/video-generation/video-synthesis`, {
+            const res = await this._fetch(`${this._dashScopeBaseURL}/services/aigc/video-generation/video-synthesis`, {
                 'method': 'POST',
                 'headers': {
-                    'authorization': `Bearer ${this.link.apiKey}`,
+                    'authorization': `Bearer ${this._secretKey}`,
                     'content-type': 'application/json',
                     'X-DashScope-Async': 'enable',
                 },
@@ -835,20 +876,22 @@ export class Ai {
         /** --- 错误信息，成功时不返回 --- */
         'error'?: string;
     } | false> {
-        this._clearError();
+        if (!this._startRequest('poll')) {
+            return false;
+        }
         if (this._service !== ESERVICE.ALICN && this._service !== ESERVICE.ALIAS && this._service !== ESERVICE.ALINE) {
             this._setError('poll', 'Unsupported service');
             return false;
         }
-        if (!this.link.apiKey) {
+        if (!this._secretKey) {
             this._setError('poll', 'Missing API key');
             return false;
         }
         try {
-            const res = await this._fetch(`${this._getDashScopeOrigin()}/api/v1/tasks/${opt.task}`, {
+            const res = await this._fetch(`${this._dashScopeBaseURL}/tasks/${opt.task}`, {
                 'method': 'GET',
                 'headers': {
-                    'authorization': `Bearer ${this.link.apiKey}`,
+                    'authorization': `Bearer ${this._secretKey}`,
                 },
             });
             const json = await res.json();
@@ -879,7 +922,9 @@ export class Ai {
 
 /**
  * --- 创建一个 AI 对象 ---
- * @param opt 选项
+ * @param ctrEtc 控制器或服务商配置
+ * @param opt 选项，其中 endpoint 优先于服务商配置
+ * @returns AI 对象，百炼配置有误时调用方法返回 false，详情见 getError()
  */
 export function get(ctrEtc: sCtr.Ctr | kebab.IConfigAi, opt: IOptions): Ai {
     return new Ai(ctrEtc, opt);

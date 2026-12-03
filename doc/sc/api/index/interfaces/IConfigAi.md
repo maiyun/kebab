@@ -18,7 +18,7 @@ AI
 
 Defined in: [index.ts:123](https://github.com/maiyunnet/kebab/blob/master/index.ts#L123)
 
-目前只有微软 Azure 有
+Azure 填 API Base URL。百炼只填控制台的 API Host（域名）
 
 ***
 

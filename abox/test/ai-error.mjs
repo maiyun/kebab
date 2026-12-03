@@ -35,7 +35,7 @@ test('Ai.response records structured OpenAI APIError and clears on next success'
         });
     };
 
-    const ai = lAi.get({ 'skey': 'test-key-err-1' }, {
+    const ai = lAi.get({ 'skey': 'test-key-err-1', 'endpoint': 'workspace.example' }, {
         'service': lAi.ESERVICE.ALICN,
         'secretKey': 'test-key-err-1',
         'fetch': mockFetch,
@@ -81,7 +81,7 @@ test('Ai.image records DashScope JSON error with request_id', async () => {
         },
     });
 
-    const ai = lAi.get({ 'skey': 'test-key-err-2' }, {
+    const ai = lAi.get({ 'skey': 'test-key-err-2', 'endpoint': 'workspace.example' }, {
         'service': lAi.ESERVICE.ALICN,
         'secretKey': 'test-key-err-2',
         'fetch': mockFetch,

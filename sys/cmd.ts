@@ -372,10 +372,13 @@ async function run(): Promise<void> {
         // --- config - ai ---
         config.ai ??= {};
         config.ai['ALICN'] ??= {};
+        config.ai['ALICN'].endpoint ??= '';
         config.ai['ALICN'].skey ??= '';
         config.ai['ALIAS'] ??= {};
+        config.ai['ALIAS'].endpoint ??= '';
         config.ai['ALIAS'].skey ??= '';
         config.ai['ALINE'] ??= {};
+        config.ai['ALINE'].endpoint ??= '';
         config.ai['ALINE'].skey ??= '';
         config.ai['AZURE'] ??= {};
         config.ai['AZURE'].endpoint ??= '';

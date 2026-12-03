@@ -119,7 +119,7 @@ export interface IConfigS3 {
 
 /** --- AI --- */
 export interface IConfigAi {
-    /** --- 目前只有微软 Azure 有 --- */
+    /** --- Azure 填 API Base URL。百炼只填控制台的 API Host（域名） --- */
     'endpoint'?: string;
     'skey': string;
 }

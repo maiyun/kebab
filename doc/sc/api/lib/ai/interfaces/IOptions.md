@@ -18,7 +18,7 @@ Defined in: [lib/ai.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 Defined in: [lib/ai.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L60)
 
-接入点
+覆盖配置的接入点。百炼只填 API Host（域名）
 
 ***
 
