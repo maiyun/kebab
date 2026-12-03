@@ -8,7 +8,7 @@
 
 > **verify**(`ctr`, `opt`): `Promise`\<`boolean`\>
 
-Defined in: [lib/turnstile.ts:29](https://github.com/maiyunnet/kebab/blob/master/lib/turnstile.ts#L29)
+Defined in: [lib/turnstile.ts:31](https://github.com/maiyunnet/kebab/blob/master/lib/turnstile.ts#L31)
 
 校验人机验证令牌
 

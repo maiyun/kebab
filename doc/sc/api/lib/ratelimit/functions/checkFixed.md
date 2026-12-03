@@ -8,7 +8,7 @@
 
 > **checkFixed**(`kv`, `key`, `opt?`): `Promise`\<[`ICheckResult`](../interfaces/ICheckResult.md)\>
 
-Defined in: [lib/ratelimit.ts:27](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L27)
+Defined in: [lib/ratelimit.ts:127](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L127)
 
 检查指定 key 是否超出固定窗口限额，窗口从首次请求开始且超限请求同样计入次数
 
@@ -24,7 +24,7 @@ KV 实例
 
 `string`
 
-限速标识
+限速标识（如 IP、用户 UID 等）
 
 ### opt?
 

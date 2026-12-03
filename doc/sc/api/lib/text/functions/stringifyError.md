@@ -8,7 +8,7 @@
 
 > **stringifyError**(`error`): `string`
 
-Defined in: [lib/text.ts:759](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L759)
+Defined in: [lib/text.ts:791](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L791)
 
 将未知异常转换为适合单行日志的文本，Error 优先返回完整堆栈
 

@@ -6,7 +6,7 @@
 
 # Class: Login
 
-Defined in: [lib/session/login.ts:70](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L70)
+Defined in: [lib/session/login.ts:222](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L222)
 
 管理一个账号在多个客户端的登录授权
 基于单节点 Redis；业务每次请求须验证账号、权限和授权版本。
@@ -20,7 +20,7 @@ Defined in: [lib/session/login.ts:70](https://github.com/maiyunnet/kebab/blob/ma
 
 > **new Login**(`kv`, `ctrToken`, `options?`): `Login`
 
-Defined in: [lib/session/login.ts:87](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L87)
+Defined in: [lib/session/login.ts:251](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L251)
 
 创建可复用的登录管理器
 
@@ -54,7 +54,7 @@ Defined in: [lib/session/login.ts:87](https://github.com/maiyunnet/kebab/blob/ma
 
 > **create**(`identity`, `options?`): `Promise`\<`false` \| [`ILoginRecord`](../interfaces/ILoginRecord.md)\>
 
-Defined in: [lib/session/login.ts:108](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L108)
+Defined in: [lib/session/login.ts:280](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L280)
 
 创建登录授权；通过控制器构造时自动清理旧绑定并轮换 Session ID，防会话固定
 每次创建生成新 UID，包括同一账号在同一 Session 重复登录；旧 UID 随即失效。
@@ -86,7 +86,7 @@ single 开启时，同账号同作用域以最后执行成功的创建为准；�
 
 > **get**(): `Promise`\<`false` \| [`ILoginRecord`](../interfaces/ILoginRecord.md) \| `null`\>
 
-Defined in: [lib/session/login.ts:132](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L132)
+Defined in: [lib/session/login.ts:304](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L304)
 
 读取凭据当前绑定的登录授权，不延长有效期
 
@@ -102,7 +102,7 @@ Defined in: [lib/session/login.ts:132](https://github.com/maiyunnet/kebab/blob/m
 
 > **list**(`uid`): `Promise`\<`false` \| [`IListLogin`](../interfaces/IListLogin.md)[] \| `null`\>
 
-Defined in: [lib/session/login.ts:167](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L167)
+Defined in: [lib/session/login.ts:350](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L350)
 
 列出当前账号、作用域及授权版本一致的有效登录
 返回登录附加信息，业务响应前须筛选可展示字段；适合交互式账号的登录列表，不用于全站会话统计。
@@ -127,7 +127,7 @@ get 返回的当前登录 UID
 
 > **remove**(`uid`): `Promise`\<`boolean` \| `null`\>
 
-Defined in: [lib/session/login.ts:150](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L150)
+Defined in: [lib/session/login.ts:333](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L333)
 
 退出凭据仍绑定的指定登录；通过控制器构造且退出成功时自动清空并轮换 Session ID
 
@@ -151,7 +151,7 @@ true 已退出，null 已失效或被替换，false 输入无效、轮换失败�
 
 > **revoke**(`uid`, `target?`): `Promise`\<`boolean` \| `null`\>
 
-Defined in: [lib/session/login.ts:178](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L178)
+Defined in: [lib/session/login.ts:364](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L364)
 
 清退当前账号和作用域内的指定登录或其他全部登录
 清退覆盖所有授权版本；可指定当前登录，不能撤销其他账号或作用域的登录。
@@ -182,7 +182,7 @@ true 已清退，null 当前或目标登录失效，false 输入无效或存储�
 
 > **touch**(`uid`): `Promise`\<`boolean` \| `null`\>
 
-Defined in: [lib/session/login.ts:141](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L141)
+Defined in: [lib/session/login.ts:313](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L313)
 
 更新仍与本次请求读取的登录 UID 匹配的授权访问时间，并延长有效期
 

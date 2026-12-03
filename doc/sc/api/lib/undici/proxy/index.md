@@ -10,7 +10,7 @@
 
 - [IProxyHeaderOptions](interfaces/IProxyHeaderOptions.md)
 
-## Variables
+## Functions
 
-- [filterProxyHeaders](variables/filterProxyHeaders.md)
-- [getProxyHeaders](variables/getProxyHeaders.md)
+- [filterProxyHeaders](functions/filterProxyHeaders.md)
+- [getProxyHeaders](functions/getProxyHeaders.md)

@@ -4,11 +4,11 @@
 
 [Documents for @maiyunnet/kebab](../../../../index.md) / [lib/core/rpc](../index.md) / reject
 
-# Variable: reject
+# Function: reject()
 
-> `const` **reject**: (`req`) => `boolean` = `implementation.reject`
+> **reject**(`req`): `boolean`
 
-Defined in: [lib/core/rpc.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L60)
+Defined in: [lib/core/rpc.ts:162](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L162)
 
 记录 socket IP 的失败次数
 
@@ -16,7 +16,7 @@ Defined in: [lib/core/rpc.ts:60](https://github.com/maiyunnet/kebab/blob/master/
 
 ### req
 
-`http.IncomingMessage`
+`IncomingMessage`
 
 被拒绝的请求
 

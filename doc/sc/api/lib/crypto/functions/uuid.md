@@ -8,7 +8,7 @@
 
 > **uuid**(`options?`): `string`
 
-Defined in: [lib/crypto.ts:480](https://github.com/maiyunnet/kebab/blob/master/lib/crypto.ts#L480)
+Defined in: [lib/crypto.ts:478](https://github.com/maiyunnet/kebab/blob/master/lib/crypto.ts#L478)
 
 生成 uuid
 

@@ -4,11 +4,11 @@
 
 [Documents for @maiyunnet/kebab](../../../../index.md) / [lib/core/rpc](../index.md) / sign
 
-# Variable: sign
+# Function: sign()
 
-> `const` **sign**: (`message`, `secret`, `method?`, `bodyHash?`) => `string` = `implementation.sign`
+> **sign**(`message`, `secret`, `method?`, `bodyHash?`): `string`
 
-Defined in: [lib/core/rpc.ts:41](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L41)
+Defined in: [lib/core/rpc.ts:83](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L83)
 
 加密认证命令、HTTP 方法和请求体摘要；自动生成时间与 nonce
 
@@ -28,13 +28,13 @@ RPC 密钥
 
 ### method?
 
-`string`
+`string` = `'GET'`
 
 HTTP 方法，默认 GET
 
 ### bodyHash?
 
-`string`
+`string` = `EMPTY_HASH`
 
 请求体的 SHA-256，默认空内容摘要
 

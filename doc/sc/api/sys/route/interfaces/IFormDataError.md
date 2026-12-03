@@ -6,7 +6,7 @@
 
 # Interface: IFormDataError
 
-Defined in: [sys/route.ts:1101](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1101)
+Defined in: [sys/route.ts:1104](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1104)
 
 解析上传数据时的失败原因，只提供错误码和限制值，不带临时路径或异常对象
 
@@ -16,7 +16,7 @@ Defined in: [sys/route.ts:1101](https://github.com/maiyunnet/kebab/blob/master/s
 
 > **code**: `"TIMEOUT"` \| `"INVALID_BOUNDARY"` \| `"FILE_TOO_LARGE"` \| `"TOTAL_TOO_LARGE"` \| `"FIELD_TOO_LARGE"` \| `"HEADER_TOO_LARGE"` \| `"TOO_MANY_PARTS"` \| `"FILE_TYPE"` \| `"TEMP_FILE_ERROR"` \| `"REQUEST_ERROR"` \| `"REQUEST_ABORTED"`
 
-Defined in: [sys/route.ts:1102](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1102)
+Defined in: [sys/route.ts:1105](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1105)
 
 ***
 
@@ -24,6 +24,6 @@ Defined in: [sys/route.ts:1102](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **limit?**: `number`
 
-Defined in: [sys/route.ts:1106](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1106)
+Defined in: [sys/route.ts:1109](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1109)
 
 超出的限制值：大小用字节，超时用毫秒，字段和文件数量用个

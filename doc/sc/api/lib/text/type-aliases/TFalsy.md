@@ -8,6 +8,6 @@
 
 > **TFalsy** = `false` \| `""` \| `0` \| `null` \| `undefined` \| *typeof* `NaN`
 
-Defined in: [lib/text.ts:828](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L828)
+Defined in: [lib/text.ts:860](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L860)
 
 虚假值类型

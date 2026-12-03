@@ -4,11 +4,11 @@
 
 [Documents for @maiyunnet/kebab](../../../../index.md) / [lib/core/rpc](../index.md) / hash
 
-# Variable: hash
+# Function: hash()
 
-> `const` **hash**: (`data`) => `string` = `implementation.hash`
+> **hash**(`data`): `string`
 
-Defined in: [lib/core/rpc.ts:24](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L24)
+Defined in: [lib/core/rpc.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L62)
 
 计算内容的 SHA-256
 
@@ -16,7 +16,7 @@ Defined in: [lib/core/rpc.ts:24](https://github.com/maiyunnet/kebab/blob/master/
 
 ### data
 
-`string` \| `Buffer`
+`string` \| `Buffer`\<`ArrayBufferLike`\>
 
 请求体内容
 

@@ -8,7 +8,7 @@
 
 > **check**(`kv`, `key`, `opt?`): `Promise`\<[`ICheckResult`](../interfaces/ICheckResult.md)\>
 
-Defined in: [lib/ratelimit.ts:16](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L16)
+Defined in: [lib/ratelimit.ts:116](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L116)
 
 检查指定 key 是否超出近似滑动窗口限额，超限请求同样计入次数
 

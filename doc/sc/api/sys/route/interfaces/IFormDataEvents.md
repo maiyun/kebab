@@ -6,7 +6,7 @@
 
 # Interface: IFormDataEvents
 
-Defined in: [sys/route.ts:1110](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1110)
+Defined in: [sys/route.ts:1113](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1113)
 
 multipart 文件处理及失败通知
 
@@ -16,7 +16,7 @@ multipart 文件处理及失败通知
 
 > `optional` **onerror?**: (`error`) => `void`
 
-Defined in: [sys/route.ts:1118](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1118)
+Defined in: [sys/route.ts:1121](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1121)
 
 首次失败时调用一次，getFormData 返回 false；若连接已断开，可能无法回复客户端
 
@@ -36,7 +36,7 @@ Defined in: [sys/route.ts:1118](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **onfiledata?**: (`chunk`) => `void`
 
-Defined in: [sys/route.ts:1114](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1114)
+Defined in: [sys/route.ts:1117](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1117)
 
 文件上传时触发，仅 start 返回 true 时触发
 
@@ -56,7 +56,7 @@ Defined in: [sys/route.ts:1114](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **onfileend?**: () => `void`
 
-Defined in: [sys/route.ts:1116](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1116)
+Defined in: [sys/route.ts:1119](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1119)
 
 文件上传结束时触发，仅 start 返回 true 时触发
 
@@ -70,7 +70,7 @@ Defined in: [sys/route.ts:1116](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **onfilestart?**: (`name`) => `boolean` \| `undefined`
 
-Defined in: [sys/route.ts:1112](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1112)
+Defined in: [sys/route.ts:1115](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1115)
 
 文件开始上传时触发，返回 true 则跳过该文件的保存
 

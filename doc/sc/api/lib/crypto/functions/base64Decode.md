@@ -10,7 +10,7 @@
 
 > **base64Decode**(`data`, `encoding`): `Buffer`
 
-Defined in: [lib/crypto.ts:466](https://github.com/maiyunnet/kebab/blob/master/lib/crypto.ts#L466)
+Defined in: [lib/crypto.ts:464](https://github.com/maiyunnet/kebab/blob/master/lib/crypto.ts#L464)
 
 base64 解码
 
@@ -36,7 +36,7 @@ base64 编码的字符串
 
 > **base64Decode**(`data`, `encoding?`): `string`
 
-Defined in: [lib/crypto.ts:467](https://github.com/maiyunnet/kebab/blob/master/lib/crypto.ts#L467)
+Defined in: [lib/crypto.ts:465](https://github.com/maiyunnet/kebab/blob/master/lib/crypto.ts#L465)
 
 base64 解码
 

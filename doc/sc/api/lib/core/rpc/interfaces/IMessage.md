@@ -6,7 +6,7 @@
 
 # Interface: IMessage
 
-Defined in: [lib/core/rpc.ts:6](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L6)
+Defined in: [lib/core/rpc.ts:16](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L16)
 
 经认证的 RPC 命令及请求体摘要
 
@@ -20,7 +20,7 @@ Defined in: [lib/core/rpc.ts:6](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **action**: `string`
 
-Defined in: [lib/core/rpc.ts:7](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L7)
+Defined in: [lib/core/rpc.ts:17](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L17)
 
 ***
 
@@ -28,4 +28,4 @@ Defined in: [lib/core/rpc.ts:7](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **bodyHash**: `string`
 
-Defined in: [lib/core/rpc.ts:8](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L8)
+Defined in: [lib/core/rpc.ts:18](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L18)

@@ -6,7 +6,7 @@
 
 # Interface: ILoginCreateOptions
 
-Defined in: [lib/session/login.ts:46](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L46)
+Defined in: [lib/session/login.ts:54](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L54)
 
 创建登录时的选项
 
@@ -16,6 +16,6 @@ Defined in: [lib/session/login.ts:46](https://github.com/maiyunnet/kebab/blob/ma
 
 > `optional` **single?**: `boolean`
 
-Defined in: [lib/session/login.ts:48](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L48)
+Defined in: [lib/session/login.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L56)
 
 清退同账号、同作用域的其他登录（包含旧版本），默认 false；与创建原子执行

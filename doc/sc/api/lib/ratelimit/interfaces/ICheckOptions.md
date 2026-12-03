@@ -6,7 +6,7 @@
 
 # Interface: ICheckOptions
 
-Defined in: [lib/ratelimit.ts:34](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L34)
+Defined in: [lib/ratelimit.ts:13](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L13)
 
 限速检查选项
 
@@ -16,7 +16,7 @@ Defined in: [lib/ratelimit.ts:34](https://github.com/maiyunnet/kebab/blob/master
 
 > `optional` **failClosed?**: `boolean`
 
-Defined in: [lib/ratelimit.ts:42](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L42)
+Defined in: [lib/ratelimit.ts:21](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L21)
 
 Redis 无法检查时是否拒绝请求，默认 false（放行）
 
@@ -26,7 +26,7 @@ Redis 无法检查时是否拒绝请求，默认 false（放行）
 
 > `optional` **max?**: `number`
 
-Defined in: [lib/ratelimit.ts:38](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L38)
+Defined in: [lib/ratelimit.ts:17](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L17)
 
 窗口内最大请求数，默认 60
 
@@ -36,7 +36,7 @@ Defined in: [lib/ratelimit.ts:38](https://github.com/maiyunnet/kebab/blob/master
 
 > `optional` **pre?**: `string`
 
-Defined in: [lib/ratelimit.ts:40](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L40)
+Defined in: [lib/ratelimit.ts:19](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L19)
 
 key 前缀，默认 rl:
 
@@ -46,6 +46,6 @@ key 前缀，默认 rl:
 
 > `optional` **window?**: `number`
 
-Defined in: [lib/ratelimit.ts:36](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L36)
+Defined in: [lib/ratelimit.ts:15](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L15)
 
 窗口时间（秒），默认 60

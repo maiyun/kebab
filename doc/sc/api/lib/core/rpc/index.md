@@ -10,12 +10,12 @@
 
 - [IMessage](interfaces/IMessage.md)
 
-## Variables
+## Functions
 
-- [authenticate](variables/authenticate.md)
-- [hash](variables/hash.md)
-- [hashFile](variables/hashFile.md)
-- [readBody](variables/readBody.md)
-- [reject](variables/reject.md)
-- [sign](variables/sign.md)
-- [validSecret](variables/validSecret.md)
+- [authenticate](functions/authenticate.md)
+- [hash](functions/hash.md)
+- [hashFile](functions/hashFile.md)
+- [readBody](functions/readBody.md)
+- [reject](functions/reject.md)
+- [sign](functions/sign.md)
+- [validSecret](functions/validSecret.md)

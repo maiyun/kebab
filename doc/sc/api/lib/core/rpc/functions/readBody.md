@@ -4,11 +4,11 @@
 
 [Documents for @maiyunnet/kebab](../../../../index.md) / [lib/core/rpc](../index.md) / readBody
 
-# Variable: readBody
+# Function: readBody()
 
-> `const` **readBody**: (`req`, `expected`, `directory`, `upload`, `limit`) => `Promise`\<\{ `body?`: `Buffer`; `file?`: `string`; \} \| `false`\> = `implementation.readBody`
+> **readBody**(`req`, `expected`, `directory`, `upload`, `limit`): `Promise`\<`false` \| \{ `body?`: `Buffer`\<`ArrayBufferLike`\>; `file?`: `string`; \}\>
 
-Defined in: [lib/core/rpc.ts:71](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L71)
+Defined in: [lib/core/rpc.ts:191](https://github.com/maiyunnet/kebab/blob/master/lib/core/rpc.ts#L191)
 
 按字节上限读取并校验请求体；上传的临时文件由调用方删除
 
@@ -16,7 +16,7 @@ Defined in: [lib/core/rpc.ts:71](https://github.com/maiyunnet/kebab/blob/master/
 
 ### req
 
-`http.IncomingMessage`
+`IncomingMessage`
 
 请求流
 
@@ -46,6 +46,6 @@ Defined in: [lib/core/rpc.ts:71](https://github.com/maiyunnet/kebab/blob/master/
 
 ## Returns
 
-`Promise`\<\{ `body?`: `Buffer`; `file?`: `string`; \} \| `false`\>
+`Promise`\<`false` \| \{ `body?`: `Buffer`\<`ArrayBufferLike`\>; `file?`: `string`; \}\>
 
 内存内容或临时文件；失败返回 false 并清理临时文件

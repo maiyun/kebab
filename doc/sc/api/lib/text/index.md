@@ -46,6 +46,7 @@
 - [match](functions/match.md)
 - [nlReplace](functions/nlReplace.md)
 - [normalizeJsonObject](functions/normalizeJsonObject.md)
+- [parseCsvLine](functions/parseCsvLine.md)
 - [parseDomain](functions/parseDomain.md)
 - [parseHost](functions/parseHost.md)
 - [parseJson](functions/parseJson.md)

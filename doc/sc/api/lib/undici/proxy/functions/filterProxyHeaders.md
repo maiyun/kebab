@@ -4,11 +4,11 @@
 
 [Documents for @maiyunnet/kebab](../../../../index.md) / [lib/undici/proxy](../index.md) / filterProxyHeaders
 
-# Variable: filterProxyHeaders
+# Function: filterProxyHeaders()
 
-> `const` **filterProxyHeaders**: (`headers`, `res?`, `filter?`) => `Record`\<`string`, `string` \| `string`[]\> = `filterProxyHeadersImpl`
+> **filterProxyHeaders**(`headers`, `res?`, `filter?`): `Record`\<`string`, `string` \| `string`[]\>
 
-Defined in: [lib/undici/proxy.ts:24](https://github.com/maiyunnet/kebab/blob/master/lib/undici/proxy.ts#L24)
+Defined in: [lib/undici/proxy.ts:52](https://github.com/maiyunnet/kebab/blob/master/lib/undici/proxy.ts#L52)
 
 过滤代理请求或响应的基础头部，不处理来源信息
 
@@ -16,13 +16,13 @@ Defined in: [lib/undici/proxy.ts:24](https://github.com/maiyunnet/kebab/blob/mas
 
 ### headers
 
-`http.IncomingHttpHeaders` \| `http2.IncomingHttpHeaders` \| [`THttpHeaders`](../../type-aliases/THttpHeaders.md)
+`IncomingHttpHeaders` \| `IncomingHttpHeaders` \| [`THttpHeaders`](../../type-aliases/THttpHeaders.md)
 
 待过滤的头部
 
 ### res?
 
-`http2.Http2ServerResponse` \| `http.ServerResponse`
+`Http2ServerResponse`\<`Http2ServerRequest`\> \| `ServerResponse`\<`IncomingMessage`\>
 
 传入时直接设置响应头并返回空对象，响应头已发送时不再写入
 

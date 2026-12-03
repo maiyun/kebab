@@ -6,7 +6,7 @@
 
 # Interface: IJsonObject
 
-Defined in: [lib/text.ts:731](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L731)
+Defined in: [lib/text.ts:763](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L763)
 
 字符串键和 JSON 值组成的对象
 

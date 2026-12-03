@@ -6,7 +6,7 @@
 
 # Interface: IListLogin
 
-Defined in: [lib/session/login.ts:40](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L40)
+Defined in: [lib/session/login.ts:48](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L48)
 
 登录列表中的记录
 
@@ -20,7 +20,7 @@ Defined in: [lib/session/login.ts:40](https://github.com/maiyunnet/kebab/blob/ma
 
 > **current**: `boolean`
 
-Defined in: [lib/session/login.ts:42](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L42)
+Defined in: [lib/session/login.ts:50](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L50)
 
 是否为当前登录
 
@@ -30,7 +30,7 @@ Defined in: [lib/session/login.ts:42](https://github.com/maiyunnet/kebab/blob/ma
 
 > **data**: `Record`\<`string`, [`LoginValue`](../type-aliases/LoginValue.md)\>
 
-Defined in: [lib/session/login.ts:36](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L36)
+Defined in: [lib/session/login.ts:44](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L44)
 
 登录时保存的附加信息
 
@@ -44,7 +44,7 @@ Defined in: [lib/session/login.ts:36](https://github.com/maiyunnet/kebab/blob/ma
 
 > **scope**: `string`
 
-Defined in: [lib/session/login.ts:28](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L28)
+Defined in: [lib/session/login.ts:36](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L36)
 
 账号作用域
 
@@ -58,7 +58,7 @@ Defined in: [lib/session/login.ts:28](https://github.com/maiyunnet/kebab/blob/ma
 
 > **subject**: `string`
 
-Defined in: [lib/session/login.ts:26](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L26)
+Defined in: [lib/session/login.ts:34](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L34)
 
 账号标识
 
@@ -72,7 +72,7 @@ Defined in: [lib/session/login.ts:26](https://github.com/maiyunnet/kebab/blob/ma
 
 > **timeAdd**: `number`
 
-Defined in: [lib/session/login.ts:32](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L32)
+Defined in: [lib/session/login.ts:40](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L40)
 
 登录时间，Redis 服务端 UTC Unix 秒，0 表示未记录
 
@@ -86,7 +86,7 @@ Defined in: [lib/session/login.ts:32](https://github.com/maiyunnet/kebab/blob/ma
 
 > **timeLast**: `number`
 
-Defined in: [lib/session/login.ts:34](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L34)
+Defined in: [lib/session/login.ts:42](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L42)
 
 最后访问时间，创建及成功 touch 时更新；Redis 服务端 UTC Unix 秒，0 表示未记录
 
@@ -100,7 +100,7 @@ Defined in: [lib/session/login.ts:34](https://github.com/maiyunnet/kebab/blob/ma
 
 > **uid**: `string`
 
-Defined in: [lib/session/login.ts:24](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L24)
+Defined in: [lib/session/login.ts:32](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L32)
 
 本次登录 UID，每次成功登录重新生成
 
@@ -114,7 +114,7 @@ Defined in: [lib/session/login.ts:24](https://github.com/maiyunnet/kebab/blob/ma
 
 > **version**: `string`
 
-Defined in: [lib/session/login.ts:30](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L30)
+Defined in: [lib/session/login.ts:38](https://github.com/maiyunnet/kebab/blob/master/lib/session/login.ts#L38)
 
 业务授权版本，框架不查询业务数据验证此值
 

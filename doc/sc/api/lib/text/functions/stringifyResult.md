@@ -8,7 +8,7 @@
 
 > **stringifyResult**(`rtn`): `string`
 
-Defined in: [lib/text.ts:674](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L674)
+Defined in: [lib/text.ts:706](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L706)
 
 将普通的返回 JSON 对象序列化为字符串
 

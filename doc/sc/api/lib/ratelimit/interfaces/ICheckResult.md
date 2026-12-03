@@ -6,7 +6,7 @@
 
 # Interface: ICheckResult
 
-Defined in: [lib/ratelimit.ts:46](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L46)
+Defined in: [lib/ratelimit.ts:25](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L25)
 
 限速检查结果
 
@@ -16,7 +16,7 @@ Defined in: [lib/ratelimit.ts:46](https://github.com/maiyunnet/kebab/blob/master
 
 > **allowed**: `boolean`
 
-Defined in: [lib/ratelimit.ts:48](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L48)
+Defined in: [lib/ratelimit.ts:27](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L27)
 
 是否允许通过
 
@@ -26,7 +26,7 @@ Defined in: [lib/ratelimit.ts:48](https://github.com/maiyunnet/kebab/blob/master
 
 > **limit**: `number`
 
-Defined in: [lib/ratelimit.ts:52](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L52)
+Defined in: [lib/ratelimit.ts:31](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L31)
 
 总限额
 
@@ -36,7 +36,7 @@ Defined in: [lib/ratelimit.ts:52](https://github.com/maiyunnet/kebab/blob/master
 
 > **remaining**: `number`
 
-Defined in: [lib/ratelimit.ts:50](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L50)
+Defined in: [lib/ratelimit.ts:29](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L29)
 
 当前剩余可用次数
 
@@ -46,7 +46,7 @@ Defined in: [lib/ratelimit.ts:50](https://github.com/maiyunnet/kebab/blob/master
 
 > **reset**: `number`
 
-Defined in: [lib/ratelimit.ts:54](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L54)
+Defined in: [lib/ratelimit.ts:33](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L33)
 
 预计恢复额度的 Unix 秒，滑动窗口按此后没有新请求估算
 
@@ -56,6 +56,6 @@ Defined in: [lib/ratelimit.ts:54](https://github.com/maiyunnet/kebab/blob/master
 
 > `optional` **unavailable?**: `true`
 
-Defined in: [lib/ratelimit.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L56)
+Defined in: [lib/ratelimit.ts:35](https://github.com/maiyunnet/kebab/blob/master/lib/ratelimit.ts#L35)
 
 Redis 无法检查限额时为 true
