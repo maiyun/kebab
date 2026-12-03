@@ -6,11 +6,13 @@
 
 # Function: updateCode()
 
-> **updateCode**(`sourcePath`, `path`, `hosts?`, `config?`, `strict?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
+> **updateCode**(`sourcePath`, `path`, `hosts?`, `config?`, `strict?`, `fullDirs?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1055](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1055)
+Defined in: [lib/core.ts:1061](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1061)
 
-上传并覆盖代码文件，config.json、含密钥的 kebab.json、.js.map、.ts/.tsx/.scss、.gitignore、AGENTS.md 及 abox/ 等非发布目录不会被部署
+上传并覆盖代码文件，写入成功后清理 fullDirs 内本次未发布的旧文件
+上传时跳过 ZIP 内的 conf/config.json、含 pwd 或 skey 的 kebab.json、.js.map、.ts/.tsx/.scss、
+.gitignore、AGENTS.md 及 abox/ 等非发布目录。全量清理时保留目标目录里的 config.json 和 kebab.json。
 
 ## Parameters
 
@@ -44,6 +46,16 @@ zip 文件
 
 严格模式，只有存在的文件才会被覆盖，不存在则中途直接报错，默认为 true
 
+### fullDirs?
+
+readonly `string`[] = `[]`
+
+要全量同步的目录列表，每项相对 path。
+path 为 '/aa/bb/' 时，['ctr/'] 同步 '/aa/bb/ctr/'，['.'] 同步 '/aa/bb/'。
+部署到 Kebab 运行根目录时只能指定子目录。省略 fullDirs 或传 [] 时只覆盖文件。
+
 ## Returns
 
 `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
+
+逐节点部署结果；文件写入、旧文件清理或配置更新失败时，该节点返回失败

@@ -8,7 +8,7 @@
 
 > **getLog**(`opt`): `Promise`\<`false` \| \{ `list`: `any`[] \| `string`[][]; `total`: `number`; \}\>
 
-Defined in: [lib/core.ts:1393](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1393)
+Defined in: [lib/core.ts:1403](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1403)
 
 获取日志内容为一个数组
 

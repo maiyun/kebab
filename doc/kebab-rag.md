@@ -43,13 +43,32 @@ quick-start.md
 
 命令使用 AES-256-GCM 认证加密，绑定 HTTP 方法及完整请求体的 SHA-256 摘要。接收端在执行动作前验证正文；时间戳允许前后 5 秒，同一 master 进程内的 nonce 在有效期内只接受一次。认证失败统一返回 401，按直连 IP 限制失败尝试并限制审计输出频率。
 
-`updateCode()` 保留公开参数，通过独立文件流向各节点发送 ZIP，压缩包上限 512 MiB；上传先保存到受限临时文件，摘要校验通过后部署，失败或处理结束后清理。`sendVhost()` 的 JSON 正文上限为 50 MiB。
+`updateCode()` 通过独立文件流向各节点发送 ZIP，压缩包上限 512 MiB；上传先保存到受限临时文件，摘要校验通过后部署，失败或处理结束后清理。`sendVhost()` 的 JSON 正文上限为 50 MiB。
 
 RPC 仍使用 HTTP，正文和响应不提供传输保密，nonce 缓存不跨 master 完全重启或共享密钥的其他节点。管理端口应处于受控网络，或经 VPN/TLS 隧道访问；认证协议不替代网络隔离。
 
 批量管理使用发起节点的 `rpcPort` 连接各目标。HTTP RPC 的逐节点结果以 `主机:端口` 为键，包括通过本机回环地址发送的请求。调用时 `hosts` 仍传主机名或 IP。连接被拒绝、连接超时、等待响应头超时和读取正文超时会分别返回对应的错误。通过进程间通信执行的本机命令仍以本机回环地址为键。
 
 `lCore.ls()` 的路径相对运行根目录，首尾 `/` 可省略；接收端校验真实文件路径，拒绝越界的 `..` 和指向根目录外的软链接。根目录内的软链接仍可使用。
+
+## 全量更新代码目录
+
+`updateCode(zip, path, hosts, config, strict, fullDirs)` 可用第六个参数指定要全量同步的目录。每一项都相对部署路径 `path`。
+
+- `path` 为 `'/aa/bb/'`，`fullDirs` 为 `['ctr/']`，同步 `/aa/bb/ctr/`。
+- `path` 为 `'/aa/bb/'`，`fullDirs` 为 `['.']`，同步整个 `/aa/bb/`。
+- `path` 为 `'/'`，只能指定 Kebab 运行根下的子目录。
+
+省略 `fullDirs` 或传入 `[]` 时沿用覆盖部署。下面是从运行根目录一次同步两个子目录的示例。
+
+```ts
+const results = await lCore.updateCode(zip, '/', 'config', '1', false, [
+    'www/app/ctr/',
+    'www/app/stc/',
+]);
+```
+
+全量目录应由部署独占，每个目录至少包含一个通过过滤的非配置文件。所有文件写入成功后，节点删除全量目录里本次未发布的旧文件，同时移除 ZIP 中没有且清理后为空的子目录。清理跳过软链接、部署过滤项和本地配置文件，其他目录照常覆盖。写入或清理失败可在排除故障后用同一包重试。
 
 ## 全量更新虚拟主机配置
 
@@ -4097,7 +4116,7 @@ lib/core/functions/clone.md
 
 > **clone**\<`T`\>(`obj`): `T`
 
-Defined in: [lib/core.ts:1631](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1631)
+Defined in: [lib/core.ts:1641](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1641)
 
 完整的克隆一份数组/对象
 
@@ -4161,7 +4180,7 @@ lib/core/functions/debug.md
 
 > **debug**(`message?`, ...`optionalParams`): `void`
 
-Defined in: [lib/core.ts:1677](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1677)
+Defined in: [lib/core.ts:1687](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1687)
 
 打印调试信息，线上环境不会打印
 
@@ -4196,7 +4215,7 @@ lib/core/functions/display.md
 
 > **display**(`message?`, ...`optionalParams`): `void`
 
-Defined in: [lib/core.ts:1690](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1690)
+Defined in: [lib/core.ts:1700](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1700)
 
 向控制台直接显示内容，一般情况下禁止使用
 
@@ -4308,7 +4327,7 @@ lib/core/functions/getLog.md
 
 > **getLog**(`opt`): `Promise`\<`false` \| \{ `list`: `any`[] \| `string`[][]; `total`: `number`; \}\>
 
-Defined in: [lib/core.ts:1393](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1393)
+Defined in: [lib/core.ts:1403](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1403)
 
 获取日志内容为一个数组
 
@@ -4377,7 +4396,7 @@ lib/core/functions/getMonitorEvent.md
 
 > **getMonitorEvent**(`opt`): `Promise`\<`false` \| [`IMonitorEvent`](../interfaces/IMonitorEvent.md) \| `null`\>
 
-Defined in: [lib/core.ts:1547](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1547)
+Defined in: [lib/core.ts:1557](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1557)
 
 读取事件详情和文件清单；只解析事件记录，不解析 Profile 或堆快照
 
@@ -4414,7 +4433,7 @@ lib/core/functions/getMonitorEvents.md
 
 > **getMonitorEvents**(`opt?`): `Promise`\<`false` \| \{ `list`: [`IMonitorEventSummary`](../interfaces/IMonitorEventSummary.md)[]; `total`: `number`; \}\>
 
-Defined in: [lib/core.ts:1520](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1520)
+Defined in: [lib/core.ts:1530](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1530)
 
 获取某天已保存的监控事件，按目录时间倒序分页
 
@@ -4461,7 +4480,7 @@ lib/core/functions/getMonitorFile.md
 
 > **getMonitorFile**(`opt`): `Promise`\<`false` \| [`Response`](../../undici/response/classes/Response.md) \| `null`\>
 
-Defined in: [lib/core.ts:1571](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1571)
+Defined in: [lib/core.ts:1581](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1581)
 
 获取监控原始文件的响应，可使用 getStream() 下载；小文件可用 getText()/getJson() 预览
 
@@ -4606,7 +4625,7 @@ lib/core/functions/loadEnv.md
 
 > **loadEnv**(`dir`): `Promise`\<`void`\>
 
-Defined in: [lib/core.ts:1761](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1761)
+Defined in: [lib/core.ts:1771](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1771)
 
 加载 .env 文件到 process.env，若文件不存在则跳过
 
@@ -4635,7 +4654,7 @@ lib/core/functions/log.md
 
 > **log**(`opt`, `msg`, `fend?`): `void`
 
-Defined in: [lib/core.ts:1250](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1250)
+Defined in: [lib/core.ts:1260](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1260)
 
 写入文件日志，不采集 Cookie、Session 或请求体
 
@@ -4678,7 +4697,7 @@ lib/core/functions/ls.md
 
 > **ls**(`opt`): `Promise`\<`object`[]\>
 
-Defined in: [lib/core.ts:1592](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1592)
+Defined in: [lib/core.ts:1602](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1602)
 
 获取目录内文件/文件夹列表
 
@@ -5083,7 +5102,7 @@ lib/core/functions/resolveEnvVars.md
 
 > **resolveEnvVars**(`obj`): `void`
 
-Defined in: [lib/core.ts:1791](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1791)
+Defined in: [lib/core.ts:1801](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1801)
 
 将配置对象中的 ${ENV_VAR} 占位符替换为 process.env 的值
 
@@ -5147,7 +5166,7 @@ lib/core/functions/sendPackage.md
 
 > **sendPackage**(`content`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1150](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1150)
+Defined in: [lib/core.ts:1160](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1160)
 
 向本机或局域网 RPC 发送 package.json 更新操作
 
@@ -5225,7 +5244,7 @@ lib/core/functions/sendProject.md
 
 > **sendProject**(`path`, `key`, `value`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1108](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1108)
+Defined in: [lib/core.ts:1118](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1118)
 
 向本机或局域网 RPC 发送项目配置更新操作
 
@@ -5359,7 +5378,7 @@ lib/core/functions/sendVhost.md
 
 > **sendVhost**(`files`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1192](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1192)
+Defined in: [lib/core.ts:1202](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1202)
 
 全量替换各节点 conf/vhost/ 中的文件，不自动 reload
 
@@ -5540,11 +5559,13 @@ lib/core/functions/updateCode.md
 
 # Function: updateCode()
 
-> **updateCode**(`sourcePath`, `path`, `hosts?`, `config?`, `strict?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
+> **updateCode**(`sourcePath`, `path`, `hosts?`, `config?`, `strict?`, `fullDirs?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1055](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1055)
+Defined in: [lib/core.ts:1061](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1061)
 
-上传并覆盖代码文件，config.json、含密钥的 kebab.json、.js.map、.ts/.tsx/.scss、.gitignore、AGENTS.md 及 abox/ 等非发布目录不会被部署
+上传并覆盖代码文件，写入成功后清理 fullDirs 内本次未发布的旧文件
+上传时跳过 ZIP 内的 conf/config.json、含 pwd 或 skey 的 kebab.json、.js.map、.ts/.tsx/.scss、
+.gitignore、AGENTS.md 及 abox/ 等非发布目录。全量清理时保留目标目录里的 config.json 和 kebab.json。
 
 ## Parameters
 
@@ -5578,9 +5599,19 @@ zip 文件
 
 严格模式，只有存在的文件才会被覆盖，不存在则中途直接报错，默认为 true
 
+### fullDirs?
+
+readonly `string`[] = `[]`
+
+要全量同步的目录列表，每项相对 path。
+path 为 '/aa/bb/' 时，['ctr/'] 同步 '/aa/bb/ctr/'，['.'] 同步 '/aa/bb/'。
+部署到 Kebab 运行根目录时只能指定子目录。省略 fullDirs 或传 [] 时只覆盖文件。
+
 ## Returns
 
 `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
+
+逐节点部署结果；文件写入、旧文件清理或配置更新失败时，该节点返回失败
 
 lib/core/functions/writeEventStreamHead.md
 ---
@@ -5595,7 +5626,7 @@ lib/core/functions/writeEventStreamHead.md
 
 > **writeEventStreamHead**(`res`): `void`
 
-Defined in: [lib/core.ts:1731](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1731)
+Defined in: [lib/core.ts:1741](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1741)
 
 提交服务器发送事件（SSE）响应头
 
@@ -5630,7 +5661,7 @@ lib/core/functions/writeHead.md
 
 > **writeHead**(`res`, `statusCode`, `headers?`): `void`
 
-Defined in: [lib/core.ts:1710](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1710)
+Defined in: [lib/core.ts:1720](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1720)
 
 提交 HTTP 响应状态和头部，兼容 HTTP/1.1 与 HTTP/2
 
@@ -5680,7 +5711,7 @@ lib/core/functions/write.md
 
 > **write**(`res`, `data`): `void`
 
-Defined in: [lib/core.ts:1743](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1743)
+Defined in: [lib/core.ts:1753](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1753)
 
 向 res 发送数据
 
@@ -5879,7 +5910,7 @@ lib/core/interfaces/ILogOptions.md
 
 # Interface: ILogOptions
 
-Defined in: [lib/core.ts:1228](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1228)
+Defined in: [lib/core.ts:1238](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1238)
 
 log 设置的选项
 
@@ -5889,7 +5920,7 @@ log 设置的选项
 
 > `optional` **get?**: `Record`\<`string`, `any`\>
 
-Defined in: [lib/core.ts:1238](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1238)
+Defined in: [lib/core.ts:1248](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1248)
 
 GET 查询参数
 
@@ -5899,7 +5930,7 @@ GET 查询参数
 
 > `optional` **headers?**: `IncomingHttpHeaders`
 
-Defined in: [lib/core.ts:1240](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1240)
+Defined in: [lib/core.ts:1250](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1250)
 
 请求头
 
@@ -5909,7 +5940,7 @@ Defined in: [lib/core.ts:1240](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **hostname?**: `string`
 
-Defined in: [lib/core.ts:1234](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1234)
+Defined in: [lib/core.ts:1244](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1244)
 
 主机名，用于日志分目录，默认 system
 
@@ -5919,7 +5950,7 @@ Defined in: [lib/core.ts:1234](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **path?**: `string`
 
-Defined in: [lib/core.ts:1230](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1230)
+Defined in: [lib/core.ts:1240](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1240)
 
 当前请求路径
 
@@ -5929,7 +5960,7 @@ Defined in: [lib/core.ts:1230](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **req?**: `IncomingMessage` \| `Http2ServerRequest` \| `null`
 
-Defined in: [lib/core.ts:1236](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1236)
+Defined in: [lib/core.ts:1246](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1246)
 
 原始 HTTP 请求对象
 
@@ -5939,7 +5970,7 @@ Defined in: [lib/core.ts:1236](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **urlFull?**: `string`
 
-Defined in: [lib/core.ts:1232](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1232)
+Defined in: [lib/core.ts:1242](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1242)
 
 站点完整基础 URL
 
@@ -5954,7 +5985,7 @@ lib/core/interfaces/IMonitorEvent.md
 
 # Interface: IMonitorEvent
 
-Defined in: [lib/core.ts:1469](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1469)
+Defined in: [lib/core.ts:1479](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1479)
 
 事件原始数据与可读取的文件；data 为 null 时可下载原始记录复盘
 
@@ -5964,7 +5995,7 @@ Defined in: [lib/core.ts:1469](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **data**: `Record`\<`string`, `unknown`\> \| `null`
 
-Defined in: [lib/core.ts:1473](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1473)
+Defined in: [lib/core.ts:1483](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1483)
 
 事件记录 JSON 数据，未成功加载时为 null
 
@@ -5974,7 +6005,7 @@ Defined in: [lib/core.ts:1473](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **files**: [`IMonitorFile`](IMonitorFile.md)[]
 
-Defined in: [lib/core.ts:1477](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1477)
+Defined in: [lib/core.ts:1487](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1487)
 
 关联的可下载诊断文件清单
 
@@ -5984,7 +6015,7 @@ Defined in: [lib/core.ts:1477](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **recordStatus**: `"loaded"` \| `"invalid"` \| `"missing"` \| `"too-large"` \| `"unreadable"`
 
-Defined in: [lib/core.ts:1475](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1475)
+Defined in: [lib/core.ts:1485](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1485)
 
 事件记录文件的读取状态
 
@@ -5994,7 +6025,7 @@ Defined in: [lib/core.ts:1475](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **summary**: [`IMonitorEventSummary`](IMonitorEventSummary.md)
 
-Defined in: [lib/core.ts:1471](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1471)
+Defined in: [lib/core.ts:1481](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1481)
 
 事件摘要
 
@@ -6009,7 +6040,7 @@ lib/core/interfaces/IMonitorEventSummary.md
 
 # Interface: IMonitorEventSummary
 
-Defined in: [lib/core.ts:1439](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1439)
+Defined in: [lib/core.ts:1449](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1449)
 
 已保存监控事件的简短摘要，path 相对于 log/monitor/
 
@@ -6019,7 +6050,7 @@ Defined in: [lib/core.ts:1439](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **path**: `string`
 
-Defined in: [lib/core.ts:1441](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1441)
+Defined in: [lib/core.ts:1451](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1451)
 
 事件目录相对路径
 
@@ -6029,7 +6060,7 @@ Defined in: [lib/core.ts:1441](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **pid**: `number`
 
-Defined in: [lib/core.ts:1443](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1443)
+Defined in: [lib/core.ts:1453](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1453)
 
 触发事件的进程 PID
 
@@ -6039,7 +6070,7 @@ Defined in: [lib/core.ts:1443](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **reasons**: `string`[]
 
-Defined in: [lib/core.ts:1451](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1451)
+Defined in: [lib/core.ts:1461](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1461)
 
 触发告警的指标原因列表
 
@@ -6049,7 +6080,7 @@ Defined in: [lib/core.ts:1451](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **source**: `"main"` \| `"watchdog"`
 
-Defined in: [lib/core.ts:1447](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1447)
+Defined in: [lib/core.ts:1457](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1457)
 
 事件来源：主线程监控或看门狗线程
 
@@ -6059,7 +6090,7 @@ Defined in: [lib/core.ts:1447](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **status**: `string`
 
-Defined in: [lib/core.ts:1449](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1449)
+Defined in: [lib/core.ts:1459](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1459)
 
 事件当前状态或结束原因
 
@@ -6069,7 +6100,7 @@ Defined in: [lib/core.ts:1449](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **time**: `number`
 
-Defined in: [lib/core.ts:1445](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1445)
+Defined in: [lib/core.ts:1455](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1455)
 
 事件确认时间戳，单位 ms
 
@@ -6084,7 +6115,7 @@ lib/core/interfaces/IMonitorFile.md
 
 # Interface: IMonitorFile
 
-Defined in: [lib/core.ts:1455](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1455)
+Defined in: [lib/core.ts:1465](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1465)
 
 监控文件元数据；复杂格式或超过 1 MiB 的文件不提供预览
 
@@ -6094,7 +6125,7 @@ Defined in: [lib/core.ts:1455](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **mtime**: `number`
 
-Defined in: [lib/core.ts:1463](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1463)
+Defined in: [lib/core.ts:1473](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1473)
 
 最后修改时间，单位 ms
 
@@ -6104,7 +6135,7 @@ Defined in: [lib/core.ts:1463](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **name**: `string`
 
-Defined in: [lib/core.ts:1459](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1459)
+Defined in: [lib/core.ts:1469](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1469)
 
 文件名
 
@@ -6114,7 +6145,7 @@ Defined in: [lib/core.ts:1459](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **path**: `string`
 
-Defined in: [lib/core.ts:1457](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1457)
+Defined in: [lib/core.ts:1467](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1467)
 
 文件相对路径
 
@@ -6124,7 +6155,7 @@ Defined in: [lib/core.ts:1457](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **preview**: `"text"` \| `"json"` \| `null`
 
-Defined in: [lib/core.ts:1465](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1465)
+Defined in: [lib/core.ts:1475](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1475)
 
 支持的在线预览格式，不可预览时为 null
 
@@ -6134,7 +6165,7 @@ Defined in: [lib/core.ts:1465](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **size**: `number`
 
-Defined in: [lib/core.ts:1461](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1461)
+Defined in: [lib/core.ts:1471](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1471)
 
 文件字节数
 

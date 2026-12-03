@@ -10,6 +10,8 @@ import test from 'node:test';
 import vm from 'node:vm';
 import { Readable } from 'node:stream';
 import { parseCsvLine } from '../../lib/text.js';
+import * as fileStorage from '../../lib/fs.js';
+import * as zipStorage from '../../lib/zip.js';
 import ts from 'typescript';
 
 // Exercise the actual master functions without opening the application's RPC/listening ports.
@@ -939,3 +941,206 @@ for (const [config, file] of [['1', '/fixture/app/kebab.json'], ['2', '/fixture/
         assert.match(target.writes[2].content, /20261116170000/);
     });
 }
+
+async function codeSyncSubject(t, overrides = {}) {
+    const temporary = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'kebab-code-sync-'));
+    t.after(() => fs.promises.rm(temporary, { recursive: true, force: true }));
+    const root = await fs.promises.realpath(temporary);
+    let listener;
+    let id = 0;
+    const target = subject(undefined, {
+        Buffer,
+        kebab: { ROOT_CWD: root + '/', FTMP_CWD: root + '/' },
+        http: { createServer(callback) { listener = callback; return { listen() {} }; } },
+        rpc: {
+            authenticate: req => req.command,
+            readBody: async (req, _hash, _dir, upload) => {
+                assert.equal(upload, true);
+                req.received?.();
+                return { file: req.file };
+            },
+        },
+        lText: text,
+        lZip: zipStorage,
+        lFs: { ...fileStorage, ...overrides },
+    });
+    target.core.globalConfig = {};
+    target.createRpcListener();
+    t.after(() => target.dispose());
+    return {
+        root,
+        async put(file, contents = 'old') {
+            const target = path.join(root, file);
+            await fs.promises.mkdir(path.dirname(target), { recursive: true });
+            await fs.promises.writeFile(target, contents);
+        },
+        async deploy(files, fullDirs, target = '', received) {
+            const zip = await zipStorage.get();
+            for (const name of files) {
+                if (name.endsWith('/')) {
+                    zip.putContent(name + 'placeholder', 'new');
+                    zip.unlink(name + 'placeholder');
+                }
+                else {
+                    zip.putContent(name, 'new');
+                }
+            }
+            const file = path.join(root, `upload-${++id}.zip`);
+            await fs.promises.writeFile(file, await zip.generate({ type: 'nodebuffer' }));
+            const done = deferred();
+            listener({
+                method: 'POST', file, received,
+                command: { action: 'code', path: target, strict: '0', config: '0', fullDirs },
+            }, {
+                headersSent: false,
+                writeHead() {},
+                end: value => done.resolve(value),
+            });
+            return done.promise;
+        },
+        async read(file) {
+            try {
+                return await fs.promises.readFile(path.join(root, file), 'utf8');
+            }
+            catch (error) {
+                if (error.code !== 'ENOENT') throw error;
+                return null;
+            }
+        },
+    };
+}
+
+test('code sync clears stale files only in the selected publish directories', async t => {
+    const target = await codeSyncSubject(t);
+    const removed = ['app/ctr/old.js', 'app/ctr/nested/old.js', 'app/stc/old.js'];
+    const kept = [
+        'app/ctr/local.ts', 'app/ctr/config.json', 'app/ctr/abox/example.js',
+        'app/ctr/packed/index.js', 'app/lib/old.js', 'app-other/ctr/old.js', 'external/old.js',
+    ];
+    for (const file of [...removed, ...kept]) await target.put(file);
+    await fs.promises.symlink(path.join(target.root, 'external'), path.join(target.root, 'app/ctr/link'));
+    const files = ['app/ctr/main.js', 'app/ctr/packed.cga', 'app/stc/main.js', 'app/lib/main.js'];
+    const result = await target.deploy(files, ['app/ctr/', 'app/ctr/nested/', 'app/stc/']);
+    assert.equal(result, 'Done');
+    for (const file of removed) assert.equal(await target.read(file), null, file);
+    for (const file of kept) assert.equal(await target.read(file), 'old', file);
+    for (const file of files) assert.equal(await target.read(file), 'new', file);
+    assert.equal(await target.deploy(files, ['app/ctr/', 'app/stc/']), 'Done');
+});
+
+test('code sync accepts a non-root target itself and keeps overlay as the default', async t => {
+    const target = await codeSyncSubject(t);
+    await target.put('aa/bb/obsolete.js');
+    await target.put('aa/sibling/obsolete.js');
+    assert.equal(await target.deploy(['index.js'], undefined, 'aa/bb'), 'Done');
+    assert.equal(await target.read('aa/bb/obsolete.js'), 'old');
+    assert.equal(await target.deploy(['index.js'], ['.'], 'aa/bb'), 'Done');
+    assert.equal(await target.read('aa/bb/obsolete.js'), null);
+    assert.equal(await target.read('aa/sibling/obsolete.js'), 'old');
+});
+
+test('code sync removes omitted empty subdirectories from the inside out', async t => {
+    const target = await codeSyncSubject(t);
+    const pathInFixture = name => path.join(target.root, 'app/ctr', name);
+    for (const directory of ['x/nested', 'keep', 'abox']) {
+        await fs.promises.mkdir(pathInFixture(directory), { recursive: true });
+    }
+    await target.put('app/ctr/old/nested/unused.js');
+    await target.put('app/ctr/local/config.json');
+    await fs.promises.symlink(pathInFixture('keep'), pathInFixture('link'));
+    const result = await target.deploy(['app/ctr/index.js', 'app/ctr/keep/'], ['app/ctr']);
+    assert.equal(result, 'Done');
+    for (const directory of ['x', 'old']) {
+        await assert.rejects(fs.promises.lstat(pathInFixture(directory)), { code: 'ENOENT' });
+    }
+    for (const directory of ['', 'keep', 'abox', 'local']) {
+        assert.equal((await fs.promises.lstat(pathInFixture(directory))).isDirectory(), true, directory);
+    }
+    assert.equal((await fs.promises.lstat(pathInFixture('link'))).isSymbolicLink(), true);
+});
+
+test('code sync rejects root, protected, invalid, linked and empty scopes before writing', async t => {
+    const target = await codeSyncSubject(t);
+    await target.put('app/ctr/obsolete.js');
+    await fs.promises.symlink(path.join(target.root, 'app'), path.join(target.root, 'alias'));
+    for (const scope of ['.', '/', 'conf/', 'app/../app/', 'alias/ctr/']) {
+        assert.equal(await target.deploy(['app/ctr/index.js'], [scope]), 'Invalid code sync directories', scope);
+    }
+    assert.equal(await target.deploy(['ctr/index.js'], ['ctr'], 'alias'), 'Invalid code sync target');
+    assert.equal(await target.deploy(['app/ctr/index.ts', 'app/ctr/config.json'], ['app/ctr']),
+        'No deployable files in code sync directory: app/ctr/');
+    assert.equal(await target.read('app/ctr/obsolete.js'), 'old');
+    assert.equal(await target.read('app/ctr/index.js'), null);
+    assert.equal(await target.read('app/ctr/config.json'), null);
+});
+
+test('code sync keeps stale files on write failure and reports failed cleanup paths', async t => {
+    let failWrite = true;
+    let failRemove = true;
+    const target = await codeSyncSubject(t, {
+        putContent: (file, value) => file.endsWith('/last.js') && failWrite ? false : fileStorage.putContent(file, value),
+        unlink: file => failRemove ? false : fileStorage.unlink(file),
+    });
+    await target.put('app/ctr/old.js');
+    const files = ['app/ctr/first.js', 'app/ctr/last.js'];
+    assert.equal(await target.deploy(files, ['app/ctr']), `Failed to write file: ${target.root}/app/ctr/last.js`);
+    assert.equal(await target.read('app/ctr/first.js'), 'new');
+    assert.equal(await target.read('app/ctr/old.js'), 'old');
+    failWrite = false;
+    assert.equal(await target.deploy(files, ['app/ctr']), `Failed to remove stale code file: ${target.root}/app/ctr/old.js`);
+    assert.equal(await target.read('app/ctr/last.js'), 'new');
+    assert.equal(await target.read('app/ctr/old.js'), 'old');
+    failRemove = false;
+    assert.equal(await target.deploy(files, ['app/ctr']), 'Done');
+    assert.equal(await target.read('app/ctr/old.js'), null);
+});
+
+test('code sync finishes cleanup before a concurrent overlay writes into the same directory', async t => {
+    const syncStarted = deferred();
+    const resumeSync = deferred();
+    const overlayReceived = deferred();
+    const target = await codeSyncSubject(t, {
+        async putContent(file, content) {
+            if (file.endsWith('/sync.js')) {
+                syncStarted.resolve();
+                await resumeSync.promise;
+            }
+            return fileStorage.putContent(file, content);
+        },
+    });
+    await target.put('app/ctr/stale.js');
+    const sync = target.deploy(['app/ctr/sync.js'], ['app/ctr']);
+    await syncStarted.promise;
+    const overlay = target.deploy(['app/ctr/stale.js'], undefined, '', overlayReceived.resolve);
+    await overlayReceived.promise;
+    try {
+        await tick();
+        assert.equal(await target.read('app/ctr/stale.js'), 'old');
+    }
+    finally {
+        resumeSync.resolve();
+    }
+    assert.equal(await sync, 'Done');
+    assert.equal(await overlay, 'Done');
+    assert.equal(await target.read('app/ctr/stale.js'), 'new');
+});
+
+test('code sync blocks symlinks inside sync directories while keeping overlay behavior outside', async t => {
+    const target = await codeSyncSubject(t);
+    await target.put('shared/keep.js');
+    await target.put('app/ctr/old.js');
+    await fs.promises.symlink(path.join(target.root, 'shared'), path.join(target.root, 'app/ctr/link'));
+    await fs.promises.symlink(path.join(target.root, 'shared'), path.join(target.root, 'other-link'));
+    assert.equal(
+        await target.deploy(['app/ctr/main.js', 'app/ctr/link/a.js'], ['app/ctr']),
+        'Invalid archive directory'
+    );
+    assert.equal(
+        await target.deploy(['app/ctr/main.js', 'other-link/extra.js'], ['app/ctr']),
+        'Done'
+    );
+    assert.equal(await target.read('app/ctr/old.js'), null);
+    assert.equal(await target.read('app/ctr/main.js'), 'new');
+    assert.equal(await target.read('shared/extra.js'), 'new');
+    assert.equal(await target.read('shared/keep.js'), 'old');
+});

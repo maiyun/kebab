@@ -138,6 +138,25 @@ test('updateCode: unreadable source returns failure for every host and sends not
     assert.equal(target.calls.length, 0);
 });
 
+test('updateCode: full directories are sent with the code command', async () => {
+    const target = subject('updateCode');
+    const fullDirs = ['www/app/ctr/', 'www/app/stc/'];
+    const pending = target.run('/fixture.zip', '/', ['node-a', 'node-b'], '1', false, fullDirs);
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(target.calls.length, 2);
+    for (const call of target.calls) {
+        assert.equal(call.msg.action, 'code');
+        assert.deepEqual(call.msg.fullDirs, fullDirs);
+    }
+    target.calls[0].finish({ getContent: async () => Buffer.from('Done') });
+    target.calls[1].finish({ getContent: async () => Buffer.from('Invalid code sync directories') });
+    const result = await pending;
+    assert.equal(result['node-a:1234'].result, true);
+    assert.equal(result['node-b:1234'].result, false);
+    assert.equal(result['node-b:1234'].return, 'Invalid code sync directories');
+    assert.equal(target.calls.length, 2);
+});
+
 for (const hosts of [undefined, [], 'config']) {
     test(`sendVhost: empty or omitted hosts use local RPC (${String(hosts)})`, async () => {
         const target = subject('sendVhost', []);

@@ -8,7 +8,7 @@
 
 > **writeHead**(`res`, `statusCode`, `headers?`): `void`
 
-Defined in: [lib/core.ts:1710](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1710)
+Defined in: [lib/core.ts:1720](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1720)
 
 提交 HTTP 响应状态和头部，兼容 HTTP/1.1 与 HTTP/2
 
