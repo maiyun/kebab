@@ -5,7 +5,7 @@ import path from 'node:path';
 import { Readable, Transform, Writable } from 'node:stream';
 import { finished } from 'node:stream/promises';
 import { createGzip, gunzipSync } from 'node:zlib';
-import { pipeResponse } from '../response.js';
+import { pipeResponse } from '../../sys/route/response.js';
 
 function sink() {
     const chunks = [];

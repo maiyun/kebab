@@ -9,7 +9,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import { Readable } from 'node:stream';
-import * as masterLog from '../master-log.js';
+import { parseCsvLine } from '../../lib/text.js';
 import ts from 'typescript';
 
 // Exercise the actual master functions without opening the application's RPC/listening ports.
@@ -38,8 +38,8 @@ const deferred = () => {
     const promise = new Promise(done => { resolve = done; });
     return { promise, resolve };
 };
-const vhostSource = fs.readFileSync(new URL('../master-vhost.ts', import.meta.url), 'utf8');
-const vhostAst = ts.createSourceFile('master-vhost.ts', vhostSource, ts.ScriptTarget.Latest, true);
+const vhostSource = fs.readFileSync(new URL('../../sys/master/vhost.ts', import.meta.url), 'utf8');
+const vhostAst = ts.createSourceFile('vhost.ts', vhostSource, ts.ScriptTarget.Latest, true);
 const vhostProgram = ts.transpileModule(vhostAst.statements
     .filter(node => !ts.isImportDeclaration(node))
     .map(node => node.getText(vhostAst).replace(/^export /, '')).join('\n'), {
@@ -57,6 +57,7 @@ const text = {
     parseJson(value) { try { return JSON.parse(value); } catch { return false; } },
     stringifyJson: JSON.stringify,
     trimJson: value => value,
+    parseCsvLine,
 };
 const postContext = vm.createContext({ Buffer, lText: text });
 vm.runInContext(ts.transpileModule(getPostSource.getText(routeAst).replace(/^export /, ''), {
@@ -134,7 +135,7 @@ function subject(runtimeCluster, globals = {}) {
         cluster: runtimeCluster ?? fakeCluster,
         os: fakeOs,
         lCore: core,
-        masterLog, masterVhost: vhostStorage(), fs, path,
+        masterVhost: vhostStorage(), fs, path,
         rpc: {
             reject: () => true,
             authenticate: req => { const msg = JSON.parse(req.url.slice(1)); return Math.abs((msg.time ?? 100) - 100) > 5 ? false : msg; },
@@ -174,6 +175,7 @@ function rpcSubject({ format = 'jsonl', chunks = [], readError } = {}) {
         lText: {
             parseJson(value) { try { return JSON.parse(value); } catch { return false; } },
             stringifyJson: JSON.stringify,
+            parseCsvLine,
         },
         lFs: {
             isFile: async () => true,
@@ -260,7 +262,7 @@ async function vhostSubject(t, overrides = {}, secureRpc) {
 }
 
 test('vhost authenticates encrypted command, method and complete body before replacing files', async t => {
-    const secureRpc = await import(new URL('../rpc.js', import.meta.url).href + '#master-test');
+    const secureRpc = await import(new URL('../../lib/core/rpc.js', import.meta.url).href + '#master-test');
     const target = await vhostSubject(t, {}, secureRpc);
     const files = { 'new.json': '{"domains":["new.example"],"root":"new/"}' };
     assert.equal(await target.rpc(files, { tamper: true }), 'Unauthorized');
@@ -410,8 +412,8 @@ test('vhost RPC serializes concurrent updates without mixing batches', async t =
 });
 
 test('CSV parsing preserves commas, escaped quotes, Unicode and empty fields', () => {
-    assert.deepEqual(masterLog.parseCsvLine('"a,b","say ""你好""",,tail,'), ['a,b', 'say "你好"', '', 'tail', '']);
-    assert.deepEqual(masterLog.parseCsvLine(''), ['']);
+    assert.deepEqual(parseCsvLine('"a,b","say ""你好""",,tail,'), ['a,b', 'say "你好"', '', 'tail', '']);
+    assert.deepEqual(parseCsvLine(''), ['']);
 });
 
 for (const format of ['jsonl', 'csv']) {
@@ -494,7 +496,7 @@ test('ls RPC checks real filesystem boundaries before reading directories', asyn
     await fs.promises.symlink(root, rootAlias, 'dir');
     let listener;
     const reads = [];
-    const secureRpc = await import(new URL('../rpc.js', import.meta.url).href + '#ls-test');
+    const secureRpc = await import(new URL('../../lib/core/rpc.js', import.meta.url).href + '#ls-test');
     const target = subject(undefined, {
         kebab: { ROOT_CWD: rootAlias + '/' },
         rpc: secureRpc,

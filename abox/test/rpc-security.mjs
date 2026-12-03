@@ -5,7 +5,7 @@ import path from 'node:path';
 import { Readable } from 'node:stream';
 import test from 'node:test';
 
-const moduleUrl = new URL('../rpc.js', import.meta.url).href;
+const moduleUrl = new URL('../../lib/core/rpc.js', import.meta.url).href;
 const rpc = await import(moduleUrl);
 const secret = 'c63f09ad6ddbbd239ba311bd390fec57';
 function request(token, method = 'GET', body = '') {

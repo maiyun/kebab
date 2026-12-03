@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import test from 'node:test';
 import ts from 'typescript';
 import JSZip from 'jszip';
-import * as fixture from '../../www/example/abox/core-updatecode.js';
+import * as fixture from '../../www/example/lib/core-updatecode.js';
 import * as text from '../../lib/text.js';
 
 const source = await fs.readFile(new URL('../../www/example/ctr/test.js', import.meta.url), 'utf8');

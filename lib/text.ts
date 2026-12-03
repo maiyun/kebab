@@ -4,8 +4,8 @@
  * Last: 2020-04-06 20:51:06, 2022-9-29 15:18:16, 2022-12-29 00:01:30, 2024-3-6 17:53:14, 2024-5-31 17:29:52, 2025-6-13 15:47:02, 2025-9-23 12:51:49, 2026-8-22
  */
 import * as net from 'net';
-import * as textImpl from '#kebab/abox/text.js';
-import * as textPath from '#kebab/abox/text-path.js';
+import * as textUtil from '#kebab/lib/text/util.js';
+import * as textPath from '#kebab/lib/text/path.js';
 import * as kebab from '#kebab/index.js';
 import * as lFs from './fs.js';
 import * as lCore from './core.js';
@@ -600,6 +600,38 @@ export function csvescape(str: string): string {
 }
 
 /**
+ * --- 解析一行 CSV，保留空字段，并处理字段里的逗号和双引号转义 ---
+ * @param line 不含换行符的 CSV 行
+ * @returns 按原顺序排列的字段数组
+ */
+export function parseCsvLine(line: string): string[] {
+    const fields: string[] = [];
+    let field = '';
+    let quoted = false;
+    for (let i = 0; i < line.length; ++i) {
+        const char = line[i];
+        if (char === '"') {
+            if (quoted && line[i + 1] === '"') {
+                field += '"';
+                ++i;
+            }
+            else {
+                quoted = !quoted;
+            }
+        }
+        else if (char === ',' && !quoted) {
+            fields.push(field);
+            field = '';
+        }
+        else {
+            field += char;
+        }
+    }
+    fields.push(field);
+    return fields;
+}
+
+/**
  * --- 判断是否是绝对路径，是返回 true，相对路径返回 false ---
  * @param path 要判断的路径字符串
  */
@@ -721,7 +753,7 @@ export function parseJson(str: string): kebab.Json;
  */
 export function parseJson<T>(str: string): T | false;
 export function parseJson<T>(str: string): T | false {
-    return textImpl.parseJson<T>(str);
+    return textUtil.parseJson<T>(str);
 }
 
 /** --- 严格 JSON 对象的字段值 --- */
@@ -738,7 +770,7 @@ export interface IJsonObject {
  * @returns 无原型的对象副本；循环引用、非有限数字、访问器或其他非 JSON 值返回 false
  */
 export function normalizeJsonObject(value: unknown): IJsonObject | false {
-    return textImpl.normalizeJsonObject(value);
+    return textUtil.normalizeJsonObject(value);
 }
 
 /**
@@ -748,7 +780,7 @@ export function normalizeJsonObject(value: unknown): IJsonObject | false {
  * @returns JSON 字符串，循环引用等序列化错误沿用 JSON.stringify 异常
  */
 export function stringifyJson(obj: kebab.Json, space?: string | number): string {
-    return textImpl.stringifyJson(obj, space);
+    return textUtil.stringifyJson(obj, space);
 }
 
 /**
@@ -925,5 +957,5 @@ export function redact(value: string, secrets: readonly string[], options: {
     'replacement'?: string;
     'encoded'?: boolean;
 } = {}): string {
-    return textImpl.redact(value, secrets, options.replacement ?? '[REDACTED]', options.encoded ?? true);
+    return textUtil.redact(value, secrets, options.replacement ?? '[REDACTED]', options.encoded ?? true);
 }

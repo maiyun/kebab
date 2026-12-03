@@ -18,14 +18,14 @@ import * as sCtr from '#kebab/sys/ctr.js';
 import * as kebab from '#kebab/index.js';
 // --- 初始化 ---
 import * as sRoute from '#kebab/sys/route.js';
-import { createPathGuard } from '#kebab/abox/example.js';
+import { createPathGuard } from '#kebab/sys/child/example.js';
 
 /**
  * --- 判断现有路径是否属于内置示例，符号链接按实际目标检查 ---
  * @param candidate 已存在的目录或符号链接路径
  * @returns 属于示例或无法确认目标时返回 true，由入口拒绝访问
  */
-const isExamplePath: (candidate: string) => Promise<boolean> = createPathGuard(kebab.ROOT_PATH + 'www/example/');
+const isExamplePath = createPathGuard(kebab.ROOT_PATH + 'www/example/');
 
 /**
  * --- 拒绝生产环境中的示例 HTTP 请求 ---

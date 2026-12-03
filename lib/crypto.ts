@@ -6,7 +6,7 @@ import * as crypto from 'crypto';
 // --- 库和定义 ---
 import * as lFs from '#kebab/lib/fs.js';
 import * as lCore from '#kebab/lib/core.js';
-import * as aPassword from '#kebab/abox/crypto-password.js';
+import * as lPassword from '#kebab/lib/crypto/password.js';
 
 // --- 非对称加密 ---
 
@@ -448,14 +448,12 @@ export function hashHmacFile(algorithm: string, path: string, key?: crypto.KeyLi
 /**
  * --- base64 编码 ---
  * @param data 字符串或 Buffer
+ * @param pad 是否保留末尾 = 填充，默认 true
+ * @returns base64 编码字符串
  */
-export function base64Encode(data: string | Buffer): string {
-    if (typeof data === 'string') {
-        return Buffer.from(data, 'utf8').toString('base64');
-    }
-    else {
-        return Buffer.from(data).toString('base64');
-    }
+export function base64Encode(data: string | Buffer, pad: boolean = true): string {
+    const encoded = (typeof data === 'string' ? Buffer.from(data, 'utf8') : Buffer.from(data)).toString('base64');
+    return pad ? encoded : encoded.replace(/=+$/, '');
 }
 
 /**
@@ -499,7 +497,7 @@ export interface IPasswordOptions {
  * @returns 可直接保存的 PHC 字符串；参数无效、运行环境不支持或计算失败时返回 false
  */
 export function passwordHash(password: string, options: IPasswordOptions = {}): Promise<string | false> {
-    return aPassword.hash(password, options);
+    return lPassword.hash(password, options);
 }
 
 /**
@@ -510,5 +508,5 @@ export function passwordHash(password: string, options: IPasswordOptions = {}): 
  * @returns 匹配返回 true；不匹配、格式不支持或参数越界返回 false；环境不支持或计算失败时返回 null
  */
 export function passwordVerify(password: string, encoded: string): Promise<boolean | null> {
-    return aPassword.verify(password, encoded);
+    return lPassword.verify(password, encoded);
 }

@@ -6,7 +6,7 @@ import test from 'node:test';
 import ts from '../../node_modules/typescript/lib/typescript.js';
 import * as text from '../../lib/text.js';
 import * as frameworkFs from '../../lib/fs.js';
-import { createPathGuard } from '../example.js';
+import { createPathGuard } from '../../sys/child/example.js';
 
 const root = await fs.mkdtemp(path.join(os.tmpdir(), 'kebab-example-access-'));
 try {

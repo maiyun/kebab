@@ -19,39 +19,15 @@ import * as lText from '#kebab/lib/text.js';
 import * as rpc from '#kebab/lib/core/rpc.js';
 import * as lTime from '#kebab/lib/time.js';
 import * as lZip from '#kebab/lib/zip.js';
-import * as masterLog from '#kebab/abox/master-log.js';
-import * as masterVhost from '#kebab/abox/master-vhost.js';
+import * as masterVhost from '#kebab/sys/master/vhost.js';
 
-/**
- * --- 解析一行 CSV，保留空字段，并处理字段里的逗号和引号 ---
- * @param line 不含换行符的 CSV 行
- * @returns 按原顺序排列的字段
- */
-const parseCsvLine: (line: string) => string[] = masterLog.parseCsvLine;
-
-/**
- * --- 串行替换 vhost 目录；先写临时目录，切换失败时恢复旧目录 ---
- * @param directory 固定的 vhost 目录
- * @param files 已通过校验的文件名与 JSON 原文
- * @param report 记录替换、恢复或临时目录清理失败
- * @returns 成功返回 Done；失败返回错误信息，恢复失败时包含备份目录
- */
-const replaceVhost: (
-    directory: string, files: Record<string, string>, report: (message: string, error: unknown) => void
-) => Promise<string> = masterVhost.replace;
-
-/**
- * --- 校验非空 vhost 文件集合：仅直接 .json 文件名，不允许路径或大小写重名 ---
- * --- 每份 JSON 为 IVhost 或其数组：domains 为字符串数组，root 为字符串，name/remark 可选字符串 ---
- * @param files POST 中的文件集合
- * @returns true 表示所有文件可写入；false 表示整批拒绝，不修改旧配置
- */
-const isVhostFiles: (files: unknown) => files is Record<string, string> = masterVhost.isFiles;
+const replaceVhost = masterVhost.replace;
+const isVhostFiles = masterVhost.isFiles;
 
 /** --- kebab 子项目中仅允许部署的子文件夹名集合 --- */
-const KEBAB_ALLOWED_DIRS = new Set(['ctr', 'data', 'stc', 'view', 'lib', 'abox']);
+const KEBAB_ALLOWED_DIRS = new Set(['ctr', 'data', 'stc', 'view', 'lib']);
 
-/** --- 常见开发、依赖、缓存、构建产物目录不参与部署 --- */
+/** --- 常见开发、依赖、缓存、构建产物及非发布目录不参与部署 --- */
 const DEPLOY_EXCLUDE_DIRS = new Set([
     '.git',
     '.svn',
@@ -71,6 +47,7 @@ const DEPLOY_EXCLUDE_DIRS = new Set([
     '.nyc_output',
     'tmp',
     'temp',
+    'abox',
 ]);
 
 /** --- 当前运行中的子进程列表 --- */
@@ -657,10 +634,6 @@ function createRpcListener(): void {
                             if (dirsLower.some(seg => DEPLOY_EXCLUDE_DIRS.has(seg))) {
                                 continue;
                             }
-                            if (dirsLower.some((seg, index) => seg === 'abox' && ['test', 'tests'].includes(dirsLower[index + 1]))) {
-                                // --- abox 运行代码参与部署，测试目录不进入线上目录 ---
-                                continue;
-                            }
                             if (fnameLower === 'kebab.json' && hasSensitiveConfig(ls[archivePath])) {
                                 // --- 包含密码或密钥的 kebab.json 不覆盖 ---
                                 continue;
@@ -696,7 +669,7 @@ function createRpcListener(): void {
                                 }
                             }
 
-                            // --- 规则 2：kebab 子项目目录中，仅允许部署 ctr/data/stc/view/lib/abox 子目录 ---
+                            // --- 规则 2：kebab 子项目目录中，仅允许部署 ctr/data/stc/view/lib 子目录 ---
                             if (kebabProjectDirs.size > 0) {
                                 // --- 同时属于多个 Kebab 项目时，按最外层项目规则检查 ---
                                 let shortestMatch: string | null = null;
@@ -869,7 +842,7 @@ function createRpcListener(): void {
                             }
                         }
                         else if (!search || line) {
-                            (list as string[][]).push(parseCsvLine(line));
+                            (list as string[][]).push(lText.parseCsvLine(line));
                         }
                     };
                     // --- 文件只读一遍，同时统计行数并取出当前页；读失败时返回 500 ---
@@ -1282,9 +1255,9 @@ function startFileWatcher(): void {
     /** --- 是否正在重启中 --- */
     let restarting = false;
     /**
-     * --- 跳过依赖、日志和临时目录，避免监听太多文件而用完系统额度（ENOSPC）---
+     * --- 跳过依赖、日志、临时及非运行目录，避免监听太多文件而用完系统额度（ENOSPC）---
      */
-    const SKIP_DIRS = new Set(['node_modules', 'log', 'ftmp']);
+    const SKIP_DIRS = new Set(['node_modules', 'log', 'ftmp', 'abox']);
 
     /** --- 触发 worker 重载 --- */
     const triggerReload = (formatName: string): void => {

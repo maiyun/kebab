@@ -6,7 +6,7 @@ import ts from '../../node_modules/typescript/lib/typescript.js';
 import * as text from '../../lib/text.js';
 import * as time from '../../lib/time.js';
 import * as core from '../../lib/core.js';
-import { parseCsvLine } from '../master-log.js';
+const { parseCsvLine } = text;
 
 async function declarations(file, names) {
     const src = ts.createSourceFile(file, await fs.readFile(new URL(`../../${file}`, import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true);

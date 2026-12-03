@@ -15,7 +15,7 @@ import * as lText from '../../lib/text.js';
 import * as lCore from '../../lib/core.js';
 import * as lSession from '../../lib/session.js';
 import * as lKv from '../../lib/kv.js';
-import * as proxy from '../proxy.js';
+import * as proxy from '../../lib/undici/proxy.js';
 import { Ctr } from '../../sys/ctr.js';
 import * as sRoute from '../../sys/route.js';
 
@@ -235,7 +235,7 @@ test('Proxy strips RFC 9110 hop-by-hop headers and deduplicates passthrough casi
     assert.equal(filtered['Proxy-Authorization'], undefined);
     assert.equal(filtered['X-Keep'], 'ok');
 
-    const built = proxy.buildProxyHeaders(
+    const built = proxy.getProxyHeaders(
         { 'headers': { 'authorization': 'Bearer old', 'x-a': '1' }, 'socket': {} },
         { 'headers': { 'Authorization': 'Bearer new' }, 'proxyMode': 'passthrough' }
     );

@@ -1045,7 +1045,7 @@ export async function removeGlobal(key: string, hosts?: string[] | 'config'): Pr
 }
 
 /**
- * --- 上传并覆盖代码文件，config.json、kebab.json、.js.map、.ts, .gitignore 不会被覆盖和新创建 ---
+ * --- 上传并覆盖代码文件，config.json、含密钥的 kebab.json、.js.map、.ts/.tsx/.scss、.gitignore、AGENTS.md 及 abox/ 等非发布目录不会被部署 ---
  * @param sourcePath zip 文件
  * @param path 要更新的目标路径，无所谓是否 / 开头 / 结尾，是对方 kebab 的根据路径开始算起
  * @param hosts 局域网多机部署，不设置默认本机部署

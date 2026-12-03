@@ -4,7 +4,7 @@
 .vs/
 .git/
 node_modules/
-abox/test/
+abox/
 eslint.config.cjs
 .gitignore
 .npmignore

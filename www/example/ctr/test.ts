@@ -32,7 +32,7 @@ import * as sCtr from '#kebab/sys/ctr.js';
 // --- mod ---
 import mTest from '../mod/test.js';
 import mTestData from '../mod/testdata.js';
-import * as coreUpdatecodeTest from '../abox/core-updatecode.js';
+import * as coreUpdatecodeTest from '../lib/core-updatecode.js';
 
 /** --- 当前访问者的登录示例状态，仅保存在示例 Session 中 --- */
 interface ILoginExample {

@@ -21,14 +21,7 @@ import * as lWs from '#kebab/lib/ws.js';
 import * as lLang from '#kebab/lib/lang.js';
 import * as sCtr from './ctr.js';
 import * as kebab from '#kebab/index.js';
-import { getPublicProtocol as getPublicProtocolImpl } from '#kebab/abox/request.js';
-import { pipeResponse as pipeResponseImpl } from '#kebab/abox/response.js';
-
-/** --- 将片段依次输出；出错或断连时关闭所有源，回调在输入结束或失败时执行 --- */
-const pipeResponse: (
-    parts: Array<stream.Readable | string | Buffer>, response: stream.Writable,
-    compress?: stream.Transform, onInputDone?: () => void
-) => void = pipeResponseImpl;
+import { pipeResponse } from '#kebab/sys/route/response.js';
 
 /**
  * --- 只用于推导公开 URL；不改变真实 TLS 状态，也不验证转发头来源 ---
@@ -36,9 +29,19 @@ const pipeResponse: (
  * @param fallback 实际连接协议；X-Forwarded-Proto 首项不是有效的 http/https 时使用
  * @returns 对外 URL 协议；ws/wss 保持原值
  */
-const getPublicProtocol: (
-    req: Pick<http.IncomingMessage, 'headers'>, fallback: string
-) => string = getPublicProtocolImpl;
+function getPublicProtocol(req: Pick<http.IncomingMessage, 'headers'>, fallback: string): string {
+    if (fallback !== 'http:' && fallback !== 'https:') {
+        return fallback;
+    }
+    const xForwardedProto = req.headers['x-forwarded-proto'];
+    if (typeof xForwardedProto === 'string' && xForwardedProto.length <= 4096) {
+        const first = xForwardedProto.split(',', 1)[0].trim();
+        if (/^(?:http|https)$/iu.test(first)) {
+            return first.toLowerCase() + ':';
+        }
+    }
+    return fallback;
+}
 
 /** --- 已加载的项目配置，按 kebab.json 的文件路径缓存，已补齐全局默认值 --- */
 let kebabConfigs: Record<string, kebab.IConfig> = {};

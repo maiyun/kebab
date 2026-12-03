@@ -1,7 +1,13 @@
+/**
+ * --- 代理请求与响应头过滤和构造 ---
+ */
 import type * as http from 'http';
 import type * as http2 from 'http2';
 import type { THttpHeaders } from '#kebab/lib/undici.js';
-import { buildProxyHeaders, filterProxyHeaders as filterProxyHeadersImpl } from '#kebab/abox/proxy.js';
+
+// ================
+// --- 公开类型 ---
+// ================
 
 /** --- undici 和 ws 共用请求头模式，mproxy 仅支持 passthrough 和 request --- */
 export interface IProxyHeaderOptions {
@@ -14,6 +20,28 @@ export interface IProxyHeaderOptions {
     'proxyMode'?: 'passthrough' | 'request' | 'reverse';
 }
 
+// ================
+// --- 内部常量 ---
+// ================
+
+/** --- 逐跳头与内部伪头，代理转发时一律剔除 --- */
+const EXCLUDED_HEADERS = new Set([
+    'host', 'connection', 'keep-alive', 'http-code', 'http-url',
+    'transfer-encoding', 'upgrade', 'proxy-connection',
+    'te', 'trailer', 'proxy-authenticate', 'proxy-authorization',
+]);
+
+/** --- 代理与 CDN 来源头，request 和 reverse 模式下需要清理 --- */
+const PRIVATE_HEADERS = new Set([
+    'forwarded', 'via', 'x-real-ip', 'true-client-ip', 'client-ip', 'x-client-ip',
+    'fastly-client-ip', 'x-cluster-client-ip', 'x-envoy-external-address',
+    'x-original-forwarded-for', 'x-original-host', 'x-original-url', 'x-rewrite-url',
+]);
+
+// ================
+// --- 公开 API ---
+// ================
+
 /**
  * --- 过滤代理请求或响应的基础头部，不处理来源信息 ---
  * @param headers 待过滤的头部
@@ -21,11 +49,46 @@ export interface IProxyHeaderOptions {
  * @param filter 业务过滤，返回 true 则保留
  * @returns 过滤后的头部，不修改输入
  */
-export const filterProxyHeaders: (
+export function filterProxyHeaders(
     headers: http.IncomingHttpHeaders | http2.IncomingHttpHeaders | THttpHeaders,
     res?: http2.Http2ServerResponse | http.ServerResponse,
     filter?: (h: string) => boolean
-) => Record<string, string | string[]> = filterProxyHeadersImpl;
+): Record<string, string | string[]> {
+    const result: Record<string, string | string[]> = {};
+    const sent = res?.headersSent ?? false;
+    const dynamicHopByHop = new Set<string>();
+    for (const name in headers) {
+        if (name.toLowerCase() === 'connection') {
+            const raw = headers[name];
+            const text = Array.isArray(raw) ? raw.join(',') : String(raw ?? '');
+            for (const part of text.split(',')) {
+                const token = part.trim().toLowerCase();
+                if (token) {
+                    dynamicHopByHop.add(token);
+                }
+            }
+        }
+    }
+    for (const name in headers) {
+        const lower = name.toLowerCase();
+        if (EXCLUDED_HEADERS.has(lower) || dynamicHopByHop.has(lower) || name.includes(':') || name.includes('(')) {
+            continue;
+        }
+        const value = headers[name];
+        if (value === undefined || (filter && !filter(name))) {
+            continue;
+        }
+        if (res) {
+            if (!sent) {
+                res.setHeader(name, value);
+            }
+        }
+        else {
+            result[name] = value;
+        }
+    }
+    return result;
+}
 
 /**
  * --- 构造上游请求头，依次执行基础过滤、业务 filter、模式处理及 headers 覆盖 ---
@@ -38,10 +101,47 @@ export const filterProxyHeaders: (
  * @param opt 模式、业务过滤及显式覆盖的头部
  * @returns 独立的上游请求头对象，不修改输入
  */
-export const getProxyHeaders: (
+export function getProxyHeaders(
     req: http.IncomingMessage | http2.Http2ServerRequest,
-    opt?: IProxyHeaderOptions & {
+    opt: IProxyHeaderOptions & {
         'headers'?: http.IncomingHttpHeaders;
-        filter?: (h: string) => boolean;
+        'filter'?: (h: string) => boolean;
+    } = {}
+): http.IncomingHttpHeaders {
+    const headers = filterProxyHeaders(req.headers, undefined, opt.filter);
+    if (opt.proxyMode === undefined || opt.proxyMode === 'passthrough') {
+        const merged: http.IncomingHttpHeaders = {};
+        for (const name in headers) {
+            merged[name.toLowerCase()] = headers[name];
+        }
+        for (const name in opt.headers) {
+            merged[name.toLowerCase()] = opt.headers[name];
+        }
+        return merged;
     }
-) => http.IncomingHttpHeaders = buildProxyHeaders;
+    const result: http.IncomingHttpHeaders = {};
+    for (const name in headers) {
+        const key = name.toLowerCase();
+        if (key === 'host' || PRIVATE_HEADERS.has(key) || key.startsWith('x-forwarded-') ||
+            key.startsWith('cf-') || key.startsWith('eo-')) {
+            continue;
+        }
+        result[key] = headers[name];
+    }
+    if (opt.proxyMode === 'reverse') {
+        const host = req.headers[':authority'] ?? req.headers['host'];
+        if (typeof host === 'string' && host) {
+            result['host'] = host;
+            result['x-forwarded-host'] = host;
+        }
+        result['x-forwarded-proto'] = (req.socket as { 'encrypted'?: boolean; }).encrypted ? 'https' : 'http';
+        if (req.socket.remoteAddress) {
+            result['x-forwarded-for'] = req.socket.remoteAddress;
+            result['x-real-ip'] = req.socket.remoteAddress;
+        }
+    }
+    for (const name in opt.headers) {
+        result[name.toLowerCase()] = opt.headers[name];
+    }
+    return result;
+}

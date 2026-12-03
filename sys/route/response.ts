@@ -1,6 +1,16 @@
+/**
+ * --- 路由多片段流式响应管道 ---
+ */
 import * as stream from 'stream';
 
-/** Pipe all parts as one response and stop every source when the response fails. */
+/**
+ * --- 将多个流或缓冲片段依次输出为一个响应，出错或断连时关闭所有输入源 ---
+ * @param parts 待依次输出的流、字符串或 Buffer 片段
+ * @param response 目标可写响应流
+ * @param compress 可选的压缩转换流
+ * @param onInputDone 输入结束或提前失败时触发一次的回调
+ * @returns void
+ */
 export function pipeResponse(
     parts: Array<stream.Readable | string | Buffer>,
     response: stream.Writable,
@@ -38,7 +48,7 @@ export function pipeResponse(
     const combined = stream.Readable.from((async function*() {
         for (const part of parts) {
             if (failure) {
-                throw failure;
+                return;
             }
             if (part instanceof stream.Readable) {
                 for await (const chunk of part) {

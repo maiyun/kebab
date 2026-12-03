@@ -2,12 +2,14 @@
  * Project: Kebab, User: JianSuoQiYue
  * Date: 2025-6-11
  */
+// --- 系统 ---
+import * as crypto from 'crypto';
 // --- 库和定义 ---
 import * as lCore from '#kebab/lib/core.js';
+import * as lCrypto from '#kebab/lib/crypto.js';
 import * as lUndici from '#kebab/lib/undici.js';
 import * as lText from '#kebab/lib/text.js';
 import * as sCtr from '#kebab/sys/ctr.js';
-import { signTencentCaptcha } from '#kebab/abox/turnstile-tencent.js';
 
 /**
  * 0. CloudFlare：https://developers.cloudflare.com/turnstile/get-started/server-side-validation/
@@ -89,4 +91,50 @@ export async function verify(ctr: sCtr.Ctr, opt: {
             return response.CaptchaCode === 1;
         }
     }
+}
+
+// ================
+// --- 内部辅助 ---
+// ================
+
+/**
+ * --- 为腾讯云验证码接口生成 TC3-HMAC-SHA256 签名与请求头 ---
+ * 发送时须使用传入的原始 JSON 字符串，不可重新序列化。
+ * @param body 原始 JSON 请求体
+ * @param secretId 腾讯云 SecretId
+ * @param secretKey 腾讯云 SecretKey
+ * @param timestamp Unix 秒时间戳，默认当前时间
+ * @returns 请求地址和签名请求头
+ */
+function signTencentCaptcha(
+    body: string,
+    secretId: string,
+    secretKey: string,
+    timestamp: number = Math.floor(Date.now() / 1000)
+): { 'url': string; 'headers': Record<string, string>; } {
+    const host = 'captcha.tencentcloudapi.com';
+    const contentType = 'application/json; charset=utf-8';
+    const signedHeaders = 'content-type;host';
+    const algorithm = 'TC3-HMAC-SHA256';
+    const date = new Date(timestamp * 1_000).toISOString().slice(0, 10);
+    const service = 'captcha';
+    const scope = `${date}/${service}/tc3_request`;
+    const bodyHash = lCrypto.hashHmac('sha256', body);
+    const request = `POST\n/\n\ncontent-type:${contentType}\nhost:${host}\n\n${signedHeaders}\n${bodyHash}`;
+    const toSign = `${algorithm}\n${timestamp}\n${scope}\n${lCrypto.hashHmac('sha256', request)}`;
+    const dateKey = lCrypto.hashHmac('sha256', date, `TC3${secretKey}`, 'buffer');
+    const serviceKey = lCrypto.hashHmac('sha256', service, dateKey, 'buffer');
+    const signingKey = lCrypto.hashHmac('sha256', 'tc3_request', serviceKey, 'buffer');
+    const signature = lCrypto.hashHmac('sha256', toSign, signingKey);
+    return {
+        'url': `https://${host}/`,
+        'headers': {
+            'Authorization': `${algorithm} Credential=${secretId}/${scope}, SignedHeaders=${signedHeaders}, Signature=${signature}`,
+            'Content-Type': contentType,
+            'X-TC-Action': 'DescribeCaptchaResult',
+            'X-TC-Timestamp': String(timestamp),
+            'X-TC-TraceId': crypto.randomUUID(),
+            'X-TC-Version': '2019-07-22',
+        },
+    };
 }
