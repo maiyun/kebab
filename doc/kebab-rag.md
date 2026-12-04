@@ -5133,7 +5133,7 @@ lib/core/functions/sendNpm.md
 
 Defined in: [lib/core.ts:951](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L951)
 
-向本机或局域网 RPC 发送 npm install 操作
+向本机或局域网 RPC 发送 npm update 操作
 
 ## Parameters
 

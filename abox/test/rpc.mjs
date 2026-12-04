@@ -21,7 +21,7 @@ const cases = [
 ];
 const hosts = ['node-a', 'node-b', 'node-c'];
 const addresses = hosts.map(host => `${host}:1234`);
-const master = fs.readFileSync(new URL('../../sys/master.ts', import.meta.url), 'utf8');
+const master = fs.readFileSync(new URL('../../sys/master.js', import.meta.url), 'utf8');
 
 function subject(name, configHosts = hosts, hashFile = async () => 'digest') {
     const functions = ['getRpcAddress', 'getRpcResponseError', name].map(id => {
@@ -215,9 +215,9 @@ for (const name of ['sendReload', 'sendRestart', 'sendStop']) {
 const npmBegin = master.indexOf("case 'npm': {");
 const npmEnd = master.indexOf("case 'project': {", npmBegin);
 assert.ok(npmBegin > 0 && npmEnd > npmBegin);
-const npmCase = ts.transpileModule(`async function run() {
+const npmCase = `async function run() {
     switch (msg.action) { ${master.slice(npmBegin, npmEnd)} }
-}`, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.None } }).outputText;
+}`;
 
 for (const [label, duration, success, expected] of [
     ['success', 1000, true, [300000]],
@@ -246,5 +246,9 @@ for (const [label, duration, success, expected] of [
         vm.runInContext(npmCase, context);
         await context.run();
         assert.deepEqual(calls.map(call => call.options.timeout), expected);
+        assert.equal(calls[0].command, 'npm update --omit=dev');
+        if (expected.length === 2) {
+            assert.equal(calls[1].command, 'npm update --omit=dev --legacy-peer-deps');
+        }
     });
 }

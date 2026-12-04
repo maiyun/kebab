@@ -944,7 +944,7 @@ export async function sendPm2(
 }
 
 /**
- * --- 向本机或局域网 RPC 发送 npm install 操作 ---
+ * --- 向本机或局域网 RPC 发送 npm update 操作 ---
  * @param path 路径，如 /home/kebab/
  * @param hosts 局域网列表，不填则代表本机
  */

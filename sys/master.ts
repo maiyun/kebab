@@ -591,7 +591,7 @@ function createRpcListener(): void {
                     return;
                 }
                 case 'npm': {
-                    // --- 执行 npm install 操作（路径必须位于项目根目录内） ---
+                    // --- 更新项目根目录内的生产依赖 ---
                     if (!msg.path || typeof msg.path !== 'string') {
                         res.end('Invalid path');
                         return;
@@ -605,10 +605,10 @@ function createRpcListener(): void {
                         res.end('Path not found');
                         return;
                     }
-                    // --- 安装和重试合计最多 5 分钟，给 sendNpm 留 30 秒接收结果 ---
+                    // --- 更新和重试合计最多 5 分钟，给 sendNpm 留 30 秒接收结果 ---
                     const npmTimeout = 300_000;
                     const npmDeadline = Date.now() + npmTimeout;
-                    let rtn = await lCore.exec('npm i --omit=dev', {
+                    let rtn = await lCore.exec('npm update --omit=dev', {
                         'cwd': npmPath,
                         'timeout': npmTimeout,
                     });
@@ -616,7 +616,7 @@ function createRpcListener(): void {
                         // --- 部分项目可能存在 peerDependencies 冲突，失败后降级为 legacy-peer-deps 再试一次 ---
                         const remaining = npmDeadline - Date.now();
                         if (remaining > 0) {
-                            rtn = await lCore.exec('npm i --omit=dev --legacy-peer-deps', {
+                            rtn = await lCore.exec('npm update --omit=dev --legacy-peer-deps', {
                                 'cwd': npmPath,
                                 'timeout': remaining,
                             });
