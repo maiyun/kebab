@@ -216,6 +216,9 @@ export class Ctr {
     /** --- 页面浏览器客户端缓存（单位：秒） --- */
     protected _cacheTTL!: number;
 
+    /** --- 单个 HTTP 响应的正文限速，单位为字节/秒，默认 0 表示不限速 --- */
+    protected _responseRate: number = 0;
+
     /** --- XSRF TOKEN 值 --- */
     protected _xsrf: string = '';
 

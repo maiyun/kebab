@@ -8,7 +8,7 @@
 
 > **unlinkUploadFiles**(`cctr`): `Promise`\<`void`\>
 
-Defined in: [sys/route.ts:942](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L942)
+Defined in: [sys/route.ts:960](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L960)
 
 删除本次请求所有已上传的临时文件
 

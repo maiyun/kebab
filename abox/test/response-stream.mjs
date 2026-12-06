@@ -17,7 +17,7 @@ function sink() {
 for (const compress of [false, true]) {
     const output = sink();
     const complete = finished(output);
-    pipeResponse(['one', Readable.from(['two']), Buffer.from('three')], output, compress ? createGzip() : undefined);
+    pipeResponse(['one', Readable.from(['two']), Buffer.from('three')], output, { compress: compress ? createGzip() : undefined });
     await complete;
     assert.equal((compress ? gunzipSync(output.content()) : output.content()).toString(), 'onetwothree');
 }
@@ -33,7 +33,7 @@ for (const compress of [false, true]) {
     const pending = new Readable({ read() {} });
     const output = sink();
     const done = finished(output).catch(() => {});
-    pipeResponse([pending], output, createGzip());
+    pipeResponse([pending], output, { compress: createGzip() });
     output.destroy();
     await done;
     assert.equal(pending.destroyed, true);
@@ -54,7 +54,7 @@ for (const compress of [false, true]) {
     const output = sink();
     const broken = new Transform({ transform(chunk, encoding, callback) { callback(new Error('compression failure')); } });
     const complete = finished(output).catch(() => {});
-    pipeResponse([source], output, broken);
+    pipeResponse([source], output, { compress: broken });
     await complete;
     assert.equal(output.destroyed, true);
 }
@@ -75,7 +75,7 @@ for (const trigger of ['source', 'close']) {
 {
     let release;
     const output = new Writable({ write(chunk, encoding, callback) { release = callback; } });
-    const inputDone = new Promise(resolve => pipeResponse(['data'], output, undefined, resolve));
+    const inputDone = new Promise(resolve => pipeResponse(['data'], output, { onInputDone: resolve }));
     await inputDone;
     assert.equal(output.writableFinished, false);
     release();

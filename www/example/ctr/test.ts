@@ -1,4 +1,5 @@
 /* eslint-disable max-lines */
+import * as crypto from 'crypto';
 import * as fs from 'fs';
 import * as stream from 'stream/promises';
 // --- 库 ---
@@ -192,6 +193,7 @@ export default class extends sCtr.Ctr {
             `<br><a href="${this._config.const.urlBase}test/ctr-cross">View "test/ctr-cross"</a>`,
             `<br><a href="${this._config.const.urlBase}test/ctr-cross-fine">View "test/ctr-cross-fine"</a>`,
             `<br><a href="${this._config.const.urlBase}test/ctr-readable">View "test/ctr-readable"</a>`,
+            `<br><a href="${this._config.const.urlBase}test/ctr-response-rate">View "test/ctr-response-rate"</a> (32 KiB download at 4 KiB/s, about 8 seconds)`,
             `<br><a href="${this._config.const.urlBase}test/ctr-asynctask">View "test/ctr-asynctask"</a>`,
             `<br><a href="${this._config.const.urlBase}test/ctr-timeout-long">View "test/ctr-timeout-long"</a>`,
             `<br><a href="${this._config.const.urlBase}test/ctr-timeout-short">View "test/ctr-timeout-short"</a>`,
@@ -813,6 +815,17 @@ Result:<pre id="result">Nothing.</pre>` + this._getEnd();
     public ctrReadable(): fs.ReadStream {
         this._res.setHeader('content-type', 'text/plain; charset=utf-8');
         return lFs.createReadStream(kebab.SYS_PATH + 'route.js');
+    }
+
+    /**
+     * --- 演示单个下载响应的正文限速 ---
+     * @returns 32 KiB 随机数据，启用 HTTP 压缩时也能看到约 8 秒的下载过程
+     */
+    public ctrResponseRate(): Buffer {
+        this._responseRate = 4 * 1024;
+        this._res.setHeader('content-type', 'application/octet-stream');
+        this._res.setHeader('content-disposition', 'attachment; filename="response-rate.bin"');
+        return crypto.randomBytes(32 * 1024);
     }
 
     public ctrAsynctask(): any[] {

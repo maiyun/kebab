@@ -101,6 +101,20 @@ HTTP 和 WebSocket 请求匹配有效 vhost 后即写入一条 `-visit` 日志�
 
 `Core.log` 不采集 Cookie、Session 或请求体。JSONL 和 CSV 均不包含 Cookie、Session 字段。旧日志内容不变。
 
+## HTTP 响应限速
+
+在控制器中设置 `_responseRate` 即可限制单个响应正文的输出速度。单位为字节/秒，使用正数，默认 `0`（或非正数）表示不限速。中间控制器可以设置默认值，实际控制器可以覆盖。
+
+```ts
+public download() {
+    this._responseRate = 2 * 1024 * 1024;
+    this._res.setHeader('content-type', 'application/octet-stream');
+    return lFs.createReadStream(filePath);
+}
+```
+
+返回字符串、Buffer、JSON 或可读流时，框架按压缩后发送的正文字节计量。文件生成器需要主动写入流时，直接创建 `stream.PassThrough` 交给生成器写入并返回该流，即可复用框架的响应头、压缩与限速管道；直接写入原生 `_res` 会绕过限速管道。
+
 ## React 页面与浏览器资源
 
 控制器负责业务数据与权限判断，再将可公开的 props 传入 `_loadReactPage()`。`stc/` 中的 React 页面及组件用于 SSR 和浏览器水合；Node 加载 TypeScript 生成的 `.page.js`，浏览器加载构建生成的 `.page.bundle.js`、共享 chunk 和 CSS。静态资源仍可公开访问，不应在这些组件或水合 props 中放置服务端秘密。

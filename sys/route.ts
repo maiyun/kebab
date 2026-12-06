@@ -21,7 +21,7 @@ import * as lWs from '#kebab/lib/ws.js';
 import * as lLang from '#kebab/lib/lang.js';
 import * as sCtr from './ctr.js';
 import * as kebab from '#kebab/index.js';
-import { pipeResponse } from '#kebab/sys/route/response.js';
+import { getBodyRate, pipeResponse } from '#kebab/sys/route/response.js';
 
 /**
  * --- 只用于推导公开 URL；不改变真实 TLS 状态，也不验证转发头来源 ---
@@ -595,6 +595,7 @@ export async function run(data: {
     }
     let cacheTTL: number = middle.getPrototype('_cacheTTL');
     let httpCode: number = middle.getPrototype('_httpCode');
+    let responseRate: number = middle.getPrototype('_responseRate');
     if (rtn === undefined || rtn === true) {
         // --- 只有不返回或返回 true 时才加载控制文件 ---
         try {
@@ -607,6 +608,7 @@ export async function run(data: {
         }
         cacheTTL = middle.getPrototype('_cacheTTL');
         httpCode = middle.getPrototype('_httpCode');
+        responseRate = middle.getPrototype('_responseRate');
         if (rtn === undefined || rtn === true) {
             // --- 判断真实控制器文件是否存在（校验路径在 ctrPath 内且禁止 middle） ---
             const filePath = resolveCtrFile(config.const.ctrPath, pathLeft, true);
@@ -639,6 +641,7 @@ export async function run(data: {
             }
 
             cctr.setPrototype('_cacheTTL', middle.getPrototype('_cacheTTL'));
+            cctr.setPrototype('_responseRate', middle.getPrototype('_responseRate'));
             cctr.setPrototype('_xsrf', middle.getPrototype('_xsrf'));
             cctr.setPrototype('_httpCode', middle.getPrototype('_httpCode'));
 
@@ -687,9 +690,10 @@ export async function run(data: {
                         return true;
                     }
                 }
-                // --- 获取 ctr 设置的 cache 和 hcode ---
+                // --- 获取 ctr 设置的 cache、hcode 和限速 ---
                 cacheTTL = cctr.getPrototype('_cacheTTL');
                 httpCode = cctr.getPrototype('_httpCode');
+                responseRate = cctr.getPrototype('_responseRate');
             }
             catch (e: unknown) {
                 lCore.log(cctr, '(E04)' + lText.stringifyError(e), '-error');
@@ -710,6 +714,9 @@ export async function run(data: {
     if (httpCode === 0) {
         httpCode = 200;
     }
+    const bytesPerSecond = getBodyRate(
+        responseRate, data.req.method, data.res.headersSent ? data.res.statusCode : httpCode
+    );
     // --- 判断返回值 ---
     if (rtn === undefined || typeof rtn === 'boolean' || rtn === null) {
         if (data.res.headersSent) {
@@ -742,8 +749,11 @@ export async function run(data: {
             lCore.writeHead(data.res, httpCode);
         }
         if (!data.res.writableEnded) {
-            if (compress) {
-                pipeResponse([rtn], data.res, compress.compress);
+            if (compress || bytesPerSecond) {
+                pipeResponse([rtn], data.res, {
+                    'compress': compress?.compress,
+                    'bytesPerSecond': bytesPerSecond,
+                });
             }
             else {
                 data.res.end(rtn);
@@ -778,12 +788,10 @@ export async function run(data: {
             lCore.writeHead(data.res, httpCode);
         }
         if (!data.res.writableEnded) {
-            if (compress) {
-                pipeResponse([stm], data.res, compress.compress);
-            }
-            else {
-                pipeResponse([stm], data.res);
-            }
+            pipeResponse([stm], data.res, {
+                'compress': compress?.compress,
+                'bytesPerSecond': bytesPerSecond,
+            });
         }
     }
     else if (typeof rtn === 'object') {
@@ -832,8 +840,11 @@ export async function run(data: {
                         lCore.writeHead(data.res, httpCode);
                     }
                     if (!data.res.writableEnded) {
-                        if (compress) {
-                            pipeResponse([writeData], data.res, compress.compress);
+                        if (compress || bytesPerSecond) {
+                            pipeResponse([writeData], data.res, {
+                                'compress': compress?.compress,
+                                'bytesPerSecond': bytesPerSecond,
+                            });
                         }
                         else {
                             data.res.end(writeData);
@@ -866,7 +877,11 @@ export async function run(data: {
                             return [];
                         });
                         await new Promise<void>((resolve) => {
-                            pipeResponse(parts, data.res!, compress?.compress, resolve);
+                            pipeResponse(parts, data.res!, {
+                                'compress': compress?.compress,
+                                'bytesPerSecond': bytesPerSecond,
+                                'onInputDone': resolve,
+                            });
                         });
                     }
                 }
@@ -888,8 +903,11 @@ export async function run(data: {
                 lCore.writeHead(data.res, httpCode);
             }
             if (!data.res.writableEnded) {
-                if (compress) {
-                    pipeResponse([writeData], data.res, compress.compress);
+                if (compress || bytesPerSecond) {
+                    pipeResponse([writeData], data.res, {
+                        'compress': compress?.compress,
+                        'bytesPerSecond': bytesPerSecond,
+                    });
                 }
                 else {
                     data.res.end(writeData);
