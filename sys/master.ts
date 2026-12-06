@@ -24,37 +24,41 @@ import * as masterVhost from '#kebab/sys/master/vhost.js';
 const replaceVhost = masterVhost.replace;
 const isVhostFiles = masterVhost.isFiles;
 
-/** --- kebab 子项目中仅允许部署的子文件夹名集合 --- */
-const KEBAB_ALLOWED_DIRS = new Set(['ctr', 'data', 'stc', 'view', 'lib']);
+/** --- ZIP 写入规则：过滤开发与非发布目录、开发文件及项目白名单外目录 --- */
+const CODE_UPLOAD_RULES = {
+    'excluded': new Set([
+        '.git',
+        '.svn',
+        '.hg',
+        '.vscode',
+        '.idea',
+        '.history',
+        'node_modules',
+        'bower_components',
+        '.cache',
+        '.parcel-cache',
+        '.turbo',
+        '.next',
+        '.nuxt',
+        '.vite',
+        'coverage',
+        '.nyc_output',
+        'tmp',
+        'temp',
+        'abox',
+    ]),
+    'project': new Set(['ctr', 'data', 'stc', 'view', 'lib']),
+    'files': new Set(['agents.md']),
+    'suffixes': ['.js.map', '.ts', '.tsx', '.scss', '.gitignore', '.ds_store'],
+    'paths': new Set(['conf/config.json']),
+};
 
-/** --- 常见开发、依赖、缓存、构建产物及非发布目录不参与部署 --- */
-const DEPLOY_EXCLUDE_DIRS = new Set([
-    '.git',
-    '.svn',
-    '.hg',
-    '.vscode',
-    '.idea',
-    '.history',
-    'node_modules',
-    'bower_components',
-    '.cache',
-    '.parcel-cache',
-    '.turbo',
-    '.next',
-    '.nuxt',
-    '.vite',
-    'coverage',
-    '.nyc_output',
-    'tmp',
-    'temp',
-    'abox',
-]);
-
-/** --- Kebab 运行根下由配置、日志与临时文件流程维护的目录 --- */
-const CODE_SYNC_PROTECTED_ROOTS = new Set(['conf', 'log', 'ftmp']);
-
-/** --- 即使包里缺少配置文件，也保留节点本地配置 --- */
-const CODE_SYNC_PROTECTED_FILES = new Set(['config.json', 'kebab.json']);
+/** --- 全量清理保护规则：只保留节点依赖、本地配置与运行根系统目录 --- */
+const CODE_CLEANUP_RULES = {
+    'excluded': new Set(['node_modules']),
+    'files': new Set(['config.json', 'kebab.json']),
+    'roots': new Set(['conf', 'log', 'ftmp']),
+};
 
 /** --- 同一节点顺序执行代码部署，避免清理差异时删掉另一批刚写入的文件 --- */
 let pendingCodeDeploy = Promise.resolve();
@@ -208,35 +212,19 @@ function hasSensitiveConfig(content: Buffer | string): boolean {
 }
 
 /**
- * --- 判断相对部署路径是否受目录白名单、开发文件过滤或 CGA 打包规则保护 ---
+ * --- 检查 ZIP 内的目录是否允许写入 ---
  * @param directory 相对部署目标的目录，非空时带尾斜杠
- * @param name 文件名，检查目录时传空字符串
- * @param cgaDirs 由同名 CGA 管理的目录
+ * @param cgaDirs 同名 CGA 对应的源码目录，上传时跳过防源码泄露
  * @param projectDirs Kebab 项目目录
- * @returns 是否跳过该文件或目录
+ * @returns 是否跳过该目录的上传
  */
-function isCodePathExcluded(
-    directory: string, name: string, cgaDirs: ReadonlySet<string>, projectDirs: ReadonlySet<string>
+function isCodeUploadDirExcluded(
+    directory: string, cgaDirs: ReadonlySet<string>, projectDirs: ReadonlySet<string>
 ): boolean {
-    const lower = name.toLowerCase();
-    if (
-        lower.endsWith('.js.map') ||
-        lower.endsWith('.ts') ||
-        lower.endsWith('.tsx') ||
-        lower.endsWith('.scss') ||
-        lower.endsWith('.gitignore') ||
-        lower.endsWith('.ds_store') ||
-        lower === 'agents.md'
-    ) {
-        return true;
-    }
-    if (directory.toLowerCase() === 'conf/' && lower === 'config.json') {
-        return true;
-    }
     let ancestor = '';
     for (const segment of directory.toLowerCase().split('/').filter(Boolean)) {
         ancestor += `${segment}/`;
-        if (DEPLOY_EXCLUDE_DIRS.has(segment) || cgaDirs.has(ancestor)) {
+        if (CODE_UPLOAD_RULES.excluded.has(segment) || cgaDirs.has(ancestor)) {
             return true;
         }
     }
@@ -251,12 +239,12 @@ function isCodePathExcluded(
         return false;
     }
     const first = directory.slice(project.length).split('/')[0].toLowerCase();
-    return !KEBAB_ALLOWED_DIRS.has(first);
+    return !CODE_UPLOAD_RULES.project.has(first);
 }
 
 /**
  * --- 校验本次声明的全量目录，合并被父目录覆盖的子项后返回相对部署目标的目录前缀 ---
- * 拒绝运行根目录、conf/log/ftmp、排除目录、越界路径以及经软链接重定向的路径。
+ * 拒绝运行根目录、conf/log/ftmp、受保护目录（node_modules）、越界路径以及经软链接重定向的路径。
  * @param root 运行根目录的真实路径
  * @param base 部署目标的真实路径
  * @param input RPC 提交的目录列表
@@ -281,8 +269,8 @@ async function getCodeSyncDirs(root: string, base: string, input: unknown): Prom
         const parts = rootRelative.toLowerCase().split(path.sep);
         if (
             !rootRelative ||
-            CODE_SYNC_PROTECTED_ROOTS.has(parts[0]) ||
-            parts.some(part => DEPLOY_EXCLUDE_DIRS.has(part))
+            CODE_CLEANUP_RULES.roots.has(parts[0]) ||
+            parts.some(part => CODE_CLEANUP_RULES.excluded.has(part))
         ) {
             return false;
         }
@@ -303,40 +291,23 @@ async function getCodeSyncDirs(root: string, base: string, input: unknown): Prom
 
 /**
  * --- 扫描全量目录内包里缺少的旧文件和子目录，供写成功后清理 ---
- * 扫描时跳过软链接、本地配置文件（config.json/kebab.json）及排除规则保护的路径；
+ * 扫描时只保留软链接、本地配置文件（config.json/kebab.json）与受保护目录（node_modules）；
  * 返回的 dirs 已按由内向外顺序排列，可直接依次 rmdir。
  * @param base 部署目标的真实路径
  * @param dirs 通过校验的目录前缀
  * @param files 本次写入的文件路径，含前导斜杠
  * @param archiveDirs ZIP 内声明的目录，含前导斜杠和尾斜杠
- * @param cgaDirs ZIP 内由同名 CGA 管理的目录
- * @param projectDirs ZIP 和目标中已经识别的 Kebab 项目
  * @returns 待清理的旧文件与子目录；扫描失败时返回出错目录的绝对路径
  */
 async function findStaleCode(
-    base: string, dirs: readonly string[], files: ReadonlySet<string>, archiveDirs: ReadonlySet<string>,
-    cgaDirs: ReadonlySet<string>, projectDirs: ReadonlySet<string>
+    base: string, dirs: readonly string[], files: ReadonlySet<string>, archiveDirs: ReadonlySet<string>
 ): Promise<{ 'files': string[]; 'dirs': string[]; } | string> {
     const staleFiles: string[] = [];
     const staleDirs: string[] = [];
-    const locked = new Set(cgaDirs);
-    const projects = new Set(projectDirs);
     const pending = [...dirs];
     const ignoreCase = process.platform === 'win32' || process.platform === 'darwin';
     const published = ignoreCase ? new Set([...files].map(file => file.toLowerCase())) : files;
     const publishedDirs = ignoreCase ? new Set([...archiveDirs].map(dir => dir.toLowerCase())) : archiveDirs;
-
-    // --- 全量目录的同名 CGA 可能在线上，且不在本次包或扫描范围内 ---
-    for (const directory of dirs) {
-        let ancestor = directory.slice(0, -1);
-        while (ancestor) {
-            if (await lFs.isFile(path.join(base, `${ancestor}.cga`))) {
-                locked.add(`${ancestor.toLowerCase()}/`);
-            }
-            const slash = ancestor.lastIndexOf('/');
-            ancestor = slash === -1 ? '' : ancestor.slice(0, slash);
-        }
-    }
 
     while (pending.length) {
         const directory = pending.pop()!;
@@ -351,13 +322,10 @@ async function findStaleCode(
             }
             return absolute;
         }
-        if (entries.some(entry => entry.isFile() && entry.name.toLowerCase() === 'kebab.json')) {
-            projects.add(directory);
-        }
         for (const entry of entries) {
             if (entry.isDirectory()) {
                 const child = `${directory}${entry.name}/`;
-                if (isCodePathExcluded(child, '', locked, projects)) {
+                if (CODE_CLEANUP_RULES.excluded.has(entry.name.toLowerCase())) {
                     continue;
                 }
                 pending.push(child);
@@ -369,8 +337,7 @@ async function findStaleCode(
             if (!entry.isFile()) {
                 continue;
             }
-            const lower = entry.name.toLowerCase();
-            if (CODE_SYNC_PROTECTED_FILES.has(lower) || isCodePathExcluded(directory, entry.name, locked, projects)) {
+            if (CODE_CLEANUP_RULES.files.has(entry.name.toLowerCase())) {
                 continue;
             }
             const archivePath = `/${directory}${entry.name}`;
@@ -789,7 +756,7 @@ function createRpcListener(): void {
                             }
                             ls[normalizedPath] = rawList[archivePath];
                         }
-                        // --- 预扫描：收集 .cga 锁定目录和 kebab 子项目目录 ---
+                        // --- 预扫描：定位包内和目标上的 Kebab 子项目 ---
                         /** --- .cga 锁定的目录集合，格式如 "www/pika/" --- */
                         const cgaLockedDirs = new Set<string>();
                         /** --- 含有 kebab.json 的目录集合，格式如 "www/pika/"，根目录为空字符串 --- */
@@ -799,11 +766,12 @@ function createRpcListener(): void {
                         for (const scanPath in ls) {
                             const scanLio = scanPath.lastIndexOf('/');
                             const scanPat = scanPath.slice(1, scanLio + 1);
+                            // --- 排除目录里的 kebab.json 和 CGA 也不参与本次部署 ---
+                            if (scanPat.toLowerCase().split('/').some(part => CODE_UPLOAD_RULES.excluded.has(part))) {
+                                continue;
+                            }
                             const scanFname = scanPath.slice(scanLio + 1);
                             touchedDirs.add(scanPat);
-                            if (scanFname.toLowerCase().endsWith('.cga')) {
-                                cgaLockedDirs.add((scanPat + scanFname.slice(0, -4) + '/').toLowerCase());
-                            }
                             if (scanFname.toLowerCase() === 'kebab.json') {
                                 kebabProjectDirs.add(scanPat);
                             }
@@ -824,16 +792,33 @@ function createRpcListener(): void {
                             }
                         }
 
+                        // --- 只有允许写入的 CGA 才排除其同名源码目录，避免上传源码泄露 ---
+                        for (const archivePath in ls) {
+                            if (!archivePath.toLowerCase().endsWith('.cga')) {
+                                continue;
+                            }
+                            const directory = archivePath.slice(1, archivePath.lastIndexOf('/') + 1);
+                            if (!isCodeUploadDirExcluded(directory, cgaLockedDirs, kebabProjectDirs)) {
+                                cgaLockedDirs.add(archivePath.slice(1, -4).toLowerCase() + '/');
+                            }
+                        }
+
                         // --- 按安全与过滤规则筛选可部署文件 ---
                         const files = new Set<string>();
                         for (const archivePath in ls) {
                             const slash = archivePath.lastIndexOf('/');
                             const directory = archivePath.slice(1, slash + 1);
                             const name = archivePath.slice(slash + 1);
-                            if (isCodePathExcluded(directory, name, cgaLockedDirs, kebabProjectDirs)) {
+                            const lower = name.toLowerCase();
+                            if (
+                                CODE_UPLOAD_RULES.files.has(lower) ||
+                                CODE_UPLOAD_RULES.suffixes.some(suffix => lower.endsWith(suffix)) ||
+                                CODE_UPLOAD_RULES.paths.has(archivePath.slice(1).toLowerCase()) ||
+                                isCodeUploadDirExcluded(directory, cgaLockedDirs, kebabProjectDirs)
+                            ) {
                                 continue;
                             }
-                            if (name.toLowerCase() === 'kebab.json' && hasSensitiveConfig(ls[archivePath])) {
+                            if (lower === 'kebab.json' && hasSensitiveConfig(ls[archivePath])) {
                                 continue;
                             }
                             files.add(archivePath);
@@ -849,7 +834,7 @@ function createRpcListener(): void {
                                         continue;
                                     }
                                     const name = file.slice(file.lastIndexOf('/') + 1).toLowerCase();
-                                    if (!CODE_SYNC_PROTECTED_FILES.has(name)) {
+                                    if (!CODE_CLEANUP_RULES.files.has(name)) {
                                         return false;
                                     }
                                 }
@@ -869,11 +854,12 @@ function createRpcListener(): void {
                                     res.end('Invalid archive directory');
                                     return;
                                 }
-                                archiveDirs.add(`${normalized}/`);
+                                const directory = `${normalized.slice(1)}/`;
+                                if (!isCodeUploadDirExcluded(directory, cgaLockedDirs, kebabProjectDirs)) {
+                                    archiveDirs.add(`${normalized}/`);
+                                }
                             }
-                            const scan = await findStaleCode(
-                                targetPath, syncDirs, files, archiveDirs, cgaLockedDirs, kebabProjectDirs
-                            );
+                            const scan = await findStaleCode(targetPath, syncDirs, files, archiveDirs);
                             if (typeof scan === 'string') {
                                 res.end(`Failed to scan code sync directory: ${scan}`);
                                 return;

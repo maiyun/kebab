@@ -1012,20 +1012,67 @@ async function codeSyncSubject(t, overrides = {}) {
 
 test('code sync clears stale files only in the selected publish directories', async t => {
     const target = await codeSyncSubject(t);
-    const removed = ['app/ctr/old.js', 'app/ctr/nested/old.js', 'app/stc/old.js'];
+    const development = ['local.ts', 'ui.tsx', 'style.scss', 'main.js.map', 'AGENTS.md', '.gitignore', '.DS_Store']
+        .map(name => 'app/ctr/' + name);
+    const removed = [
+        'app/ctr/old.js', 'app/ctr/nested/old.js', 'app/stc/old.js',
+        'app/ctr/abox/example.js', 'app/ctr/packed/index.js',
+        'app/ctr/.vscode/settings.json', 'app/ctr/coverage/lcov.info',
+        ...development,
+    ];
     const kept = [
-        'app/ctr/local.ts', 'app/ctr/config.json', 'app/ctr/abox/example.js',
-        'app/ctr/packed/index.js', 'app/lib/old.js', 'app-other/ctr/old.js', 'external/old.js',
+        'app/ctr/config.json', 'app/ctr/abox/config.json', 'app/ctr/abox/node_modules/local.js',
+        'app/lib/old.js', 'app-other/ctr/old.js', 'external/old.js',
     ];
     for (const file of [...removed, ...kept]) await target.put(file);
+    const aboxLink = path.join(target.root, 'app/ctr/abox/link');
+    await fs.promises.symlink(path.join(target.root, 'external'), aboxLink);
     await fs.promises.symlink(path.join(target.root, 'external'), path.join(target.root, 'app/ctr/link'));
     const files = ['app/ctr/main.js', 'app/ctr/packed.cga', 'app/stc/main.js', 'app/lib/main.js'];
-    const result = await target.deploy(files, ['app/ctr/', 'app/ctr/nested/', 'app/stc/']);
+    const archive = [...files, ...development, 'app/ctr/packed/source.js', 'app/ctr/.vscode/incoming.json'];
+    assert.equal(await target.deploy(archive, undefined), 'Done');
+    for (const file of development) assert.equal(await target.read(file), 'old', file);
+    assert.equal(await target.read('app/ctr/packed/source.js'), null);
+    assert.equal(await target.read('app/ctr/.vscode/incoming.json'), null);
+    const result = await target.deploy(archive, ['app/ctr/', 'app/ctr/nested/', 'app/stc/']);
     assert.equal(result, 'Done');
     for (const file of removed) assert.equal(await target.read(file), null, file);
     for (const file of kept) assert.equal(await target.read(file), 'old', file);
+    assert.equal((await fs.promises.lstat(aboxLink)).isSymbolicLink(), true);
     for (const file of files) assert.equal(await target.read(file), 'new', file);
     assert.equal(await target.deploy(files, ['app/ctr/', 'app/stc/']), 'Done');
+});
+
+test('WhoRU full sync clears old abox contents even if the ZIP includes filtered entries', async t => {
+    const target = await codeSyncSubject(t);
+    const project = 'www/brc-app.com/whoru/';
+    await target.put(project + 'kebab.json', '{}');
+    await target.put(project + 'abox/test/old.ts');
+    await target.put(project + 'ctr/ABOX/old.sql');
+    await target.put(project + 'node_modules/abox/keep.js');
+    await target.put(project + 'backup/old.js');
+    await target.put(project + 'backup/legacy/old.js');
+    await target.put(project + 'backup/abox/old.sql');
+    await target.put(project + 'legacy/config.json');
+    await target.put(project + 'legacy/old.ts');
+    await target.put('sibling/abox/keep.js');
+    const files = ['ctr/index.js', 'abox/test/incoming.js', 'abox/test.cga', 'backup/legacy.cga']
+        .map(file => project + file);
+    assert.equal(await target.deploy(files, undefined, '/'), 'Done');
+    assert.equal(await target.read(files[1]), null);
+    assert.equal(await target.read(project + 'abox/test/old.ts'), 'old');
+    assert.equal(await target.deploy(files, [project], '/'), 'Done');
+    for (const dir of ['abox', 'ctr/ABOX', 'backup']) {
+        await assert.rejects(fs.promises.lstat(path.join(target.root, project, dir)), { code: 'ENOENT' });
+    }
+    assert.equal(await target.read(project + 'legacy/old.ts'), null);
+    for (const file of [project + 'node_modules/abox/keep.js', project + 'legacy/config.json', 'sibling/abox/keep.js']) {
+        assert.equal(await target.read(file), 'old');
+    }
+    assert.equal(await target.read(files[0]), 'new');
+    await target.put(project + 'abox/old.sql');
+    assert.equal(await target.deploy([files[0]], [project], '/'), 'Done');
+    await assert.rejects(fs.promises.lstat(path.join(target.root, project, 'abox')), { code: 'ENOENT' });
 });
 
 test('code sync accepts a non-root target itself and keeps overlay as the default', async t => {
@@ -1050,10 +1097,10 @@ test('code sync removes omitted empty subdirectories from the inside out', async
     await fs.promises.symlink(pathInFixture('keep'), pathInFixture('link'));
     const result = await target.deploy(['app/ctr/index.js', 'app/ctr/keep/'], ['app/ctr']);
     assert.equal(result, 'Done');
-    for (const directory of ['x', 'old']) {
+    for (const directory of ['x', 'old', 'abox']) {
         await assert.rejects(fs.promises.lstat(pathInFixture(directory)), { code: 'ENOENT' });
     }
-    for (const directory of ['', 'keep', 'abox', 'local']) {
+    for (const directory of ['', 'keep', 'local']) {
         assert.equal((await fs.promises.lstat(pathInFixture(directory))).isDirectory(), true, directory);
     }
     assert.equal((await fs.promises.lstat(pathInFixture('link'))).isSymbolicLink(), true);
@@ -1082,16 +1129,19 @@ test('code sync keeps stale files on write failure and reports failed cleanup pa
         unlink: file => failRemove ? false : fileStorage.unlink(file),
     });
     await target.put('app/ctr/old.js');
+    await target.put('app/ctr/abox/obsolete.ts');
     const files = ['app/ctr/first.js', 'app/ctr/last.js'];
     assert.equal(await target.deploy(files, ['app/ctr']), `Failed to write file: ${target.root}/app/ctr/last.js`);
     assert.equal(await target.read('app/ctr/first.js'), 'new');
     assert.equal(await target.read('app/ctr/old.js'), 'old');
+    assert.equal(await target.read('app/ctr/abox/obsolete.ts'), 'old');
     failWrite = false;
     assert.equal(await target.deploy(files, ['app/ctr']), `Failed to remove stale code file: ${target.root}/app/ctr/old.js`);
     assert.equal(await target.read('app/ctr/last.js'), 'new');
     assert.equal(await target.read('app/ctr/old.js'), 'old');
     failRemove = false;
     assert.equal(await target.deploy(files, ['app/ctr']), 'Done');
+    assert.equal(await target.read('app/ctr/abox/obsolete.ts'), null);
     assert.equal(await target.read('app/ctr/old.js'), null);
 });
 
