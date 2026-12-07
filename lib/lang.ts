@@ -11,8 +11,13 @@ export const names: string[] = [
 
 /** --- 浏览器常用映射为本语言 --- */
 export const map: Record<string, string> = {
+    'hant': 'tc',
+    'hans': 'sc',
+    'hk': 'tc',
+    'mo': 'tc',
+    'tw': 'tc',
     'cn': 'sc',
-    'zh': 'tc',
+    'zh': 'sc',
     'ja': 'ja',
     'ko': 'ko',
     'th': 'th',
@@ -30,7 +35,7 @@ export const map: Record<string, string> = {
 };
 
 /**
- * --- 根据常用语言字符串获取语言 code ---
+ * --- 按 map 顺序匹配浏览器语言字符串，返回首个命中的语言码 ---
  * @param accept 常用字符串，如 zh-cn，或包含 zh-cn 的字符串
  */
 export function getCodeByAccept(accept?: string): string {

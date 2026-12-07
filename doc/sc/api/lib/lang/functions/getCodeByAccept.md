@@ -8,9 +8,9 @@
 
 > **getCodeByAccept**(`accept?`): `string`
 
-Defined in: [lib/lang.ts:36](https://github.com/maiyunnet/kebab/blob/master/lib/lang.ts#L36)
+Defined in: [lib/lang.ts:41](https://github.com/maiyunnet/kebab/blob/master/lib/lang.ts#L41)
 
-根据常用语言字符串获取语言 code
+按 map 顺序匹配浏览器语言字符串，返回首个命中的语言码
 
 ## Parameters
 

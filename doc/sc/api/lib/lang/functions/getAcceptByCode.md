@@ -8,7 +8,7 @@
 
 > **getAcceptByCode**(`code?`): `string`
 
-Defined in: [lib/lang.ts:55](https://github.com/maiyunnet/kebab/blob/master/lib/lang.ts#L55)
+Defined in: [lib/lang.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/lang.ts#L60)
 
 根据框架语言 code 获取浏览器标准语言标识,可用于 HTML lang 和 Intl
 
