@@ -8,7 +8,7 @@
 
 > **setGlobal**(`key`, `data`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:996](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L996)
+Defined in: [lib/core.ts:1017](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1017)
 
 设置跨线程/指定的局域网主机的全局变量
 

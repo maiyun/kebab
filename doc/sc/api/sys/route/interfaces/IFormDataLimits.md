@@ -6,7 +6,7 @@
 
 # Interface: IFormDataLimits
 
-Defined in: [sys/route.ts:1143](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1143)
+Defined in: [sys/route.ts:1159](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1159)
 
 multipart 上传限制
 
@@ -16,7 +16,7 @@ multipart 上传限制
 
 > `optional` **allowedExts?**: `string`[]
 
-Defined in: [sys/route.ts:1147](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1147)
+Defined in: [sys/route.ts:1163](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1163)
 
 允许的文件扩展名（含点号），如 ['.jpg', '.png', '.pdf']
 
@@ -26,7 +26,7 @@ Defined in: [sys/route.ts:1147](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **maxFieldSize?**: `number`
 
-Defined in: [sys/route.ts:1149](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1149)
+Defined in: [sys/route.ts:1165](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1165)
 
 单个字段（非文件）最大字节数，默认 1 MB
 
@@ -36,7 +36,7 @@ Defined in: [sys/route.ts:1149](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **maxFileSize?**: `number`
 
-Defined in: [sys/route.ts:1145](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1145)
+Defined in: [sys/route.ts:1161](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1161)
 
 单个文件最大字节数
 
@@ -46,7 +46,7 @@ Defined in: [sys/route.ts:1145](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **maxHeaderSize?**: `number`
 
-Defined in: [sys/route.ts:1153](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1153)
+Defined in: [sys/route.ts:1169](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1169)
 
 每个字段或文件的 multipart 头部最多多少字节，默认 16 KB
 
@@ -56,7 +56,7 @@ Defined in: [sys/route.ts:1153](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **maxParts?**: `number`
 
-Defined in: [sys/route.ts:1155](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1155)
+Defined in: [sys/route.ts:1171](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1171)
 
 multipart 字段与文件总数量，默认 1000
 
@@ -66,7 +66,7 @@ multipart 字段与文件总数量，默认 1000
 
 > `optional` **maxTotalSize?**: `number`
 
-Defined in: [sys/route.ts:1151](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1151)
+Defined in: [sys/route.ts:1167](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1167)
 
 整体请求最大字节数，不设置或设为 0 则不限制
 
@@ -76,6 +76,6 @@ Defined in: [sys/route.ts:1151](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **timeout?**: `number`
 
-Defined in: [sys/route.ts:1157](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1157)
+Defined in: [sys/route.ts:1173](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1173)
 
 整体请求超时时间（毫秒），默认 5 分钟，设为 0 禁用超时

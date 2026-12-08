@@ -8,7 +8,7 @@
 
 > **checkSchema**(`val`, `schema`): `string`
 
-Defined in: [lib/core.ts:325](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L325)
+Defined in: [lib/core.ts:346](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L346)
 
 判断一个对象是否符合 JSON Schema
 

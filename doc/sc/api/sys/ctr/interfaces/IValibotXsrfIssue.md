@@ -6,7 +6,7 @@
 
 # Interface: IValibotXsrfIssue
 
-Defined in: [sys/ctr.ts:105](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L105)
+Defined in: [sys/ctr.ts:109](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L109)
 
 XSRF 校验失败的问题描述
 
@@ -90,7 +90,7 @@ The sub issues.
 
 > `readonly` **kind**: `"validation"`
 
-Defined in: [sys/ctr.ts:106](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L106)
+Defined in: [sys/ctr.ts:110](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L110)
 
 The issue kind.
 
@@ -174,7 +174,7 @@ The input requirement.
 
 > `readonly` **type**: `"xsrf"`
 
-Defined in: [sys/ctr.ts:107](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L107)
+Defined in: [sys/ctr.ts:111](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L111)
 
 The issue type.
 

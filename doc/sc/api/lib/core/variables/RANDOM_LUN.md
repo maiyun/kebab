@@ -8,6 +8,6 @@
 
 > `const` **RANDOM\_LUN**: `string`
 
-Defined in: [lib/core.ts:140](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L140)
+Defined in: [lib/core.ts:161](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L161)
 
 小写字母 + 大写字母 + 数字字符集

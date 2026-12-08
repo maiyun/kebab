@@ -8,7 +8,7 @@
 
 > **getMonitorEvents**(`opt?`): `Promise`\<`false` \| \{ `list`: [`IMonitorEventSummary`](../interfaces/IMonitorEventSummary.md)[]; `total`: `number`; \}\>
 
-Defined in: [lib/core.ts:1530](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1530)
+Defined in: [lib/core.ts:1580](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1580)
 
 获取某天已保存的监控事件，按目录时间倒序分页
 

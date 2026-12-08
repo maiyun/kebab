@@ -8,7 +8,7 @@
 
 > **objectSort**\<`T`\>(`o`): `T`
 
-Defined in: [lib/core.ts:622](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L622)
+Defined in: [lib/core.ts:643](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L643)
 
 将对象进行升序排列
 

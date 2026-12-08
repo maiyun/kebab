@@ -8,7 +8,7 @@
 
 > **exec**(`command`, `options?`): `Promise`\<`string` \| `false`\>
 
-Defined in: [lib/core.ts:703](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L703)
+Defined in: [lib/core.ts:724](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L724)
 
 执行命令行
 

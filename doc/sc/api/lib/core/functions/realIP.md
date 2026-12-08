@@ -8,7 +8,7 @@
 
 > **realIP**(`ctr`, `name?`): `string`
 
-Defined in: [lib/core.ts:450](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L450)
+Defined in: [lib/core.ts:471](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L471)
 
 获取直连 IP（安全 IP）
 

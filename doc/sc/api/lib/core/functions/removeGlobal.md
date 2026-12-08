@@ -8,7 +8,7 @@
 
 > **removeGlobal**(`key`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1040](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1040)
+Defined in: [lib/core.ts:1061](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1061)
 
 移除某个跨线程/跨内网服务器全局变量
 

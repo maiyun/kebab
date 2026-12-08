@@ -8,7 +8,7 @@
 
 > **run**(`data`): `Promise`\<`boolean`\>
 
-Defined in: [sys/route.ts:150](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L150)
+Defined in: [sys/route.ts:160](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L160)
 
 若为动态路径则执行此函数，此函数不进行判断 kebab.json 是否存在
 
@@ -29,6 +29,12 @@ WebSocket 的 head 数据
 `string`
 
 前面不带 /，末尾不一定，以用户请求为准
+
+#### perf?
+
+[`IRequestPerf`](../interfaces/IRequestPerf.md)
+
+请求级性能与慢日志追踪对象
 
 #### req
 

@@ -143,6 +143,16 @@ function respond404(
     }
 }
 
+/** --- 单次请求的性能与慢日志追踪对象，由 child 传入并在 middle 与控制器间共享 --- */
+export interface IRequestPerf {
+    /** --- 当前请求的慢接口阈值（ms），undefined 沿用全局 slowRequestMs，0 表示不记录慢日志 --- */
+    'slowMs'?: number;
+    /** --- 是否经过反向代理 --- */
+    'rproxy'?: boolean;
+    /** --- 是否由静态文件直出处理 --- */
+    'staticFile'?: boolean;
+}
+
 /**
  * --- 若为动态路径则执行此函数，此函数不进行判断 kebab.json 是否存在 ---
  * @param data 传导的数据
@@ -167,6 +177,8 @@ export async function run(data: {
         'timeout': number;
         'callback': () => void;
     };
+    /** --- 请求级性能与慢日志追踪对象 --- */
+    'perf'?: IRequestPerf;
 }): Promise<boolean> {
     // --- 判断 kebab config 是否已经读取过 ---
     if (!kebabConfigs[data.rootPath + 'kebab.json']) {
@@ -549,6 +561,9 @@ export async function run(data: {
     if (data.timer) {
         middle.setPrototype('_timer', data.timer);
     }
+    if (data.perf) {
+        middle.setPrototype('_perf', data.perf);
+    }
     // --- 路由定义的参数序列 ---
     middle.setPrototype('_param', param);
     // --- action 名 ---
@@ -622,6 +637,7 @@ export async function run(data: {
             cctr = new ctrCtr(config, data.req, data.res ?? data.socket!);
             // --- 对信息进行初始化 ---
             cctr.setPrototype('_timer', middle.getPrototype('_timer'));
+            cctr.setPrototype('_perf', middle.getPrototype('_perf'));
             cctr.setPrototype('_waitInfo', middle.getPrototype('_waitInfo'));
             // --- 路由定义的参数序列 ---
             cctr.setPrototype('_param', param);

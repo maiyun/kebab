@@ -24,6 +24,21 @@
 - `lib/`: 用户编写的库
 - `log/`: 日志
 - `mod/`: 用户定义的模型
+
+## 日志清理与慢接口日志
+
+在全局 `conf/config.json` 中可配置以下可选参数（`npx kebab init` 会自动补齐默认值，也可查阅 API 文档中的 `globalConfig`）：
+
+- `logFormat`: 日志格式，`'jsonl'`（默认）或 `'csv'`。
+- `slowRequestMs`: 慢接口日志阈值（ms），默认 `1000`，`0` 关闭。超过阈值或 504 超时的动态请求与反向代理会写入 `log/<hostname>-slow/`；静态文件直出不记慢日志。访问日志 `-visit` 在请求结束时写入，JSONL 附带 `method`、`status`、`costMs`（不含 `_asyncTask` 耗时）、`asyncMs`、`aborted`、`rproxy`。
+- `slowSqlMs`: 慢 SQL 告警阈值（ms），默认 `200`，`0` 关闭。
+- `logRetention`: Master 定时日志清理策略，默认每 `intervalHours`（`12` 小时）巡检一次，按 `YYYY/MM/DD` 整天删除过期目录并跳过 `log/cron/`、`log/lock.txt` 与符号链接；传 `false` 关闭自动清理：
+  - `visitDays`: `*-visit` 保留天数，默认 `14`（`0` 不清理）；
+  - `defaultDays`: 其他日志（`-error`、`-warning`、`-slow`、`system-*` 等）保留天数，默认 `30`（`0` 不清理）；
+  - `monitorDays`: `log/monitor/` 保留天数，默认 `14`（`0` 不按天清理）；
+  - `monitorMaxMb`: `log/monitor/` 总容量上限（MB），默认 `1024`（`0` 不按容量清理），超限时按时间从旧到新淘汰事件目录。
+
+单个接口（含 `onReqStart` 中的 `rproxy`）可在 `middle` 或控制器内通过 `this._slowMs` 独立覆盖阈值，与 `this._cacheTTL` 用法一致：设为具体毫秒数（如 `this._slowMs = 5000`）放宽该接口阈值，设为 `0` 关闭该接口慢日志。
 - `www/`: 网站根目录
   - `站点名或网址` - 例如 example.com、example，可多层
     - `ctr/`: 控制器目录

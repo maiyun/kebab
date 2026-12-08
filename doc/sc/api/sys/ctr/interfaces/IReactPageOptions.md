@@ -6,7 +6,7 @@
 
 # Interface: IReactPageOptions
 
-Defined in: [sys/ctr.ts:141](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L141)
+Defined in: [sys/ctr.ts:145](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L145)
 
 React SSR 页面选项
 
@@ -16,7 +16,7 @@ React SSR 页面选项
 
 > `optional` **hydrate?**: `boolean`
 
-Defined in: [sys/ctr.ts:143](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L143)
+Defined in: [sys/ctr.ts:147](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L147)
 
 是否注入客户端水合 bundle，默认 true；设为 false 时仅输出服务端渲染的 HTML
 
@@ -26,7 +26,7 @@ Defined in: [sys/ctr.ts:143](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `optional` **router?**: `"browser"`
 
-Defined in: [sys/ctr.ts:149](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L149)
+Defined in: [sys/ctr.ts:153](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L153)
 
 路由模式，不传则不注入任何 Router，组件自行管理路由（如 MemoryRouter）或无路由
 'browser'：服务端用 StaticRouter，客户端用 BrowserRouter，地址栏与路由联动
@@ -38,7 +38,7 @@ Defined in: [sys/ctr.ts:149](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `optional` **routerBase?**: `string`
 
-Defined in: [sys/ctr.ts:151](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L151)
+Defined in: [sys/ctr.ts:155](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L155)
 
 BrowserRouter 的 basename，相对于 urlBase，默认空字符串
 
@@ -48,6 +48,6 @@ BrowserRouter 的 basename，相对于 urlBase，默认空字符串
 
 > `optional` **staticPath?**: `string`
 
-Defined in: [sys/ctr.ts:153](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L153)
+Defined in: [sys/ctr.ts:157](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L157)
 
 静态资源基础路径，覆盖 config.set.staticPath（支持 CDN）

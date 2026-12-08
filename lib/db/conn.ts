@@ -251,8 +251,10 @@ export class Connection {
                     }));
                 }
             }
-            if (Date.now() - time > 200) {
-                lCore.log({}, '[WARNING][DB][Connection][query] slow sql 200ms: ' + sql, '-warning');
+            const slowSqlMs = lCore.globalConfig.slowSqlMs ?? 200;
+            const elapsed = Date.now() - time;
+            if (slowSqlMs > 0 && elapsed > slowSqlMs) {
+                lCore.log({}, `[WARNING][DB][Connection][query] slow sql ${elapsed}ms: ` + sql, '-warning');
             }
         }
         catch (e: any) {
@@ -333,8 +335,10 @@ export class Connection {
                     }));
                 }
             }
-            if (Date.now() - time > 200) {
-                lCore.log({}, '[WARNING][DB][Connection][execute] slow sql 200ms: ' + sql, '-warning');
+            const slowSqlMs = lCore.globalConfig.slowSqlMs ?? 200;
+            const elapsed = Date.now() - time;
+            if (slowSqlMs > 0 && elapsed > slowSqlMs) {
+                lCore.log({}, `[WARNING][DB][Connection][execute] slow sql ${elapsed}ms: ` + sql, '-warning');
             }
         }
         catch (e: any) {

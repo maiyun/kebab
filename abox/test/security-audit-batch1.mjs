@@ -221,6 +221,8 @@ test('lUndici.mproxy preserves server opt.hosts against client query hosts overr
 test('lCore.log redacts sensitive query parameters and tightens directory/file modes', async () => {
     const src = ts.createSourceFile('core.js', await fs.readFile(new URL('../../lib/core.js', import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true);
     const logNode = src.statements.find(item => ts.isFunctionDeclaration(item) && item.name?.text === 'log');
+    const writerSrc = ts.createSourceFile('log.js', await fs.readFile(new URL('../../lib/core/log.js', import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true);
+    const writeOnceNode = writerSrc.statements.find(item => ts.isFunctionDeclaration(item) && item.name?.text === 'writeOnce');
     const dirModes = [];
     const fileModes = [];
     const writes = [];
@@ -236,10 +238,19 @@ test('lCore.log redacts sensitive query parameters and tightens directory/file m
             return true;
         },
     };
-    const log = new Function('sCtr', 'lText', 'lTime', 'lFs', 'kebab', 'globalConfig', 'os', 'ips', 'display',
+    const writeOnce = new Function('lFs', 'knownDirs', 'knownCsvFiles', 'remember', 'CSV_HEADER',
+        `${writeOnceNode.getText(writerSrc)}\nreturn writeOnce;`)(
+        lFs, new Set(), new Set(), (cache, value) => cache.add(value), 'TIME,UNIX,URL,USER_AGENT,REALIP,CFIP,XIP,OS,PROCESS,MESSAGE\n'
+    );
+    const logWriter = {
+        enqueue(dir, filePath, line, isCsv) {
+            writeOnce(filePath, dir, line, isCsv);
+        },
+    };
+    const log = new Function('sCtr', 'lText', 'lTime', 'logWriter', 'kebab', 'globalConfig', 'os', 'ips',
         `${logNode.getText(src).replace(/^export /, '')}\nreturn log;`)(
-        { Ctr }, lText, lTime, lFs, { LOG_CWD: path.join(os.tmpdir(), 'kebab-log-test/') },
-        { logFormat: 'jsonl' }, os, lCore.ips, (...args) => { throw new Error(String(args)); }
+        { Ctr }, lText, lTime, logWriter, { LOG_CWD: path.join(os.tmpdir(), 'kebab-log-test/') },
+        { logFormat: 'jsonl' }, os, lCore.ips
     );
     log({
         hostname: 'audit.local',

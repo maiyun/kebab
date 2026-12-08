@@ -14,6 +14,7 @@
 
 - [ICookieOptions](interfaces/ICookieOptions.md)
 - [ILogOptions](interfaces/ILogOptions.md)
+- [ILogRetentionConfig](interfaces/ILogRetentionConfig.md)
 - [IMonitorEvent](interfaces/IMonitorEvent.md)
 - [IMonitorEventSummary](interfaces/IMonitorEventSummary.md)
 - [IMonitorFile](interfaces/IMonitorFile.md)
@@ -49,6 +50,7 @@
 - [display](functions/display.md)
 - [emptyObject](functions/emptyObject.md)
 - [exec](functions/exec.md)
+- [flushLog](functions/flushLog.md)
 - [getLog](functions/getLog.md)
 - [getMonitorEvent](functions/getMonitorEvent.md)
 - [getMonitorEvents](functions/getMonitorEvents.md)

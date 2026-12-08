@@ -8,7 +8,7 @@
 
 > **muid**(`ctr`, `opt?`): `string`
 
-Defined in: [lib/core.ts:342](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L342)
+Defined in: [lib/core.ts:363](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L363)
 
 获取 MUID
 

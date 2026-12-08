@@ -27,9 +27,24 @@ import * as lNetResponse from '#kebab/lib/net/response.js';
 import * as lUndiciResponse from '#kebab/lib/undici/response.js';
 import * as sCtr from '#kebab/sys/ctr.js';
 import * as rpc from '#kebab/lib/core/rpc.js';
+import * as logWriter from '#kebab/lib/core/log.js';
 
 /** --- Valibot 数据校验工具，业务侧可通过 lCore.v 使用 --- */
 export { valibot as v };
+
+/** --- Master 定时日志清理策略 --- */
+export interface ILogRetentionConfig {
+    /** --- *-visit 访问日志保留天数，默认 14，0 表示不清理 --- */
+    'visitDays'?: number;
+    /** --- 其他日志（-error/-warning/-slow/system-* 等）保留天数，默认 30，0 表示不清理 --- */
+    'defaultDays'?: number;
+    /** --- log/monitor 诊断目录保留天数，默认 14，0 表示不按天清理 --- */
+    'monitorDays'?: number;
+    /** --- log/monitor 总容量上限（MB），默认 1024，0 表示不按容量清理 --- */
+    'monitorMaxMb'?: number;
+    /** --- 清理巡检周期（小时），默认 12 --- */
+    'intervalHours'?: number;
+}
 
 /** --- 全局参数 --- */
 export const globalConfig: kebab.IConfig & {
@@ -43,6 +58,12 @@ export const globalConfig: kebab.IConfig & {
     'ind': string[];
     /** --- 日志格式，csv 或 jsonl，默认 jsonl --- */
     'logFormat': 'csv' | 'jsonl';
+    /** --- 日志自动清理策略，设为 false 关闭自动清理 --- */
+    'logRetention'?: ILogRetentionConfig | false;
+    /** --- 慢接口日志阈值（ms），默认 1000，0 表示关闭 --- */
+    'slowRequestMs'?: number;
+    /** --- 慢 SQL 告警阈值（ms），默认 200，0 表示关闭 --- */
+    'slowSqlMs'?: number;
 } = {} as kebab.Json;
 
 /** --- JSON Schema 校验器 --- */
@@ -1248,152 +1269,181 @@ export interface ILogOptions {
     'get'?: Record<string, any>;
     /** --- 请求头 --- */
     'headers'?: http.IncomingHttpHeaders;
+    /** --- HTTP 请求方法，如 GET、POST --- */
+    'method'?: string;
+    /** --- HTTP 响应状态码 --- */
+    'status'?: number;
+    /** --- 响应耗时（ms，不含 _asyncTask 后台等待） --- */
+    'costMs'?: number;
+    /** --- _asyncTask 等响应后收尾耗时（ms） --- */
+    'asyncMs'?: number;
+    /** --- 客户端是否中途断开 --- */
+    'aborted'?: boolean;
+    /** --- 是否经过反向代理 --- */
+    'rproxy'?: boolean;
+}
+
+logWriter.setErrorReporter((msg: string, err: unknown) => {
+    display(msg, err);
+});
+
+/**
+ * --- 立即将缓冲中的文件日志全部刷盘 ---
+ * @returns 已入队日志全部落盘后完成
+ */
+export function flushLog(): Promise<void> {
+    return logWriter.flush();
 }
 
 /**
  * --- 写入文件日志，不采集 Cookie、Session 或请求体 ---
+ * 通过缓冲队列聚合写盘以降低高频目录检查与文件开关开销，必要时可调用 flushLog 等待落盘。
  * @param opt 选项
  * @param msg 自定义内容
  * @param fend 文件名追加
  * @returns 无返回值
  */
 export function log(opt: sCtr.Ctr | ILogOptions, msg: string, fend: string = ''): void {
-    (async () => {
-        // --- 解析请求上下文 ---
-        let req: http2.Http2ServerRequest | http.IncomingMessage | null;
-        let headers: http.IncomingHttpHeaders;
-        let get: Record<string, kebab.Json>;
-        let wpath: string;
-        let urlFull: string;
-        let hostname: string;
-        if (opt instanceof sCtr.Ctr) {
-            req = opt.getPrototype('_req');
-            headers = opt.getPrototype('_headers');
-            get = opt.getPrototype('_get');
-            const config = opt.getPrototype('_config');
-            wpath = config.const.path;
-            urlFull = config.const.urlFull;
-            hostname = config.const.hostname;
-        }
-        else {
-            req = opt.req ?? null;
-            headers = opt.headers ?? {};
-            get = opt.get ?? {};
-            wpath = opt.path ?? '';
-            urlFull = opt.urlFull ?? '';
-            hostname = opt.hostname ?? '';
-        }
-        if (hostname === '') {
-            hostname = 'system';
-        }
-        hostname = hostname.replace(/:/g, '_');
+    // --- 解析请求上下文 ---
+    let req: http2.Http2ServerRequest | http.IncomingMessage | null;
+    let headers: http.IncomingHttpHeaders;
+    let get: Record<string, kebab.Json>;
+    let wpath: string;
+    let urlFull: string;
+    let hostname: string;
+    let method: string | undefined;
+    let status: number | undefined;
+    let costMs: number | undefined;
+    let asyncMs: number | undefined;
+    let aborted: boolean | undefined;
+    let rproxy: boolean | undefined;
+    if (opt instanceof sCtr.Ctr) {
+        req = opt.getPrototype('_req') ?? null;
+        headers = opt.getPrototype('_headers') ?? {};
+        get = opt.getPrototype('_get') ?? {};
+        const config = opt.getPrototype('_config');
+        wpath = config?.const?.path ?? '';
+        urlFull = config?.const?.urlFull ?? '';
+        hostname = config?.const?.hostname ?? '';
+    }
+    else {
+        req = opt.req ?? null;
+        headers = opt.headers ?? {};
+        get = opt.get ?? {};
+        wpath = opt.path ?? '';
+        urlFull = opt.urlFull ?? '';
+        hostname = opt.hostname ?? '';
+        method = opt.method;
+        status = opt.status;
+        costMs = opt.costMs;
+        asyncMs = opt.asyncMs;
+        aborted = opt.aborted;
+        rproxy = opt.rproxy;
+    }
+    if (hostname === '') {
+        hostname = 'system';
+    }
+    hostname = hostname.replace(/:/g, '_');
 
-        // --- 提取客户端 IP 与构建日志目录 ---
-        const realIp = req?.socket.remoteAddress ?? '';
-        const ipss = req ? ips(headers) : {
-            'cf': '',
-            'x': ''
+    // --- 提取客户端 IP 与构建日志目录 ---
+    const realIp = req?.socket?.remoteAddress ?? '';
+    const ipss = req ? ips(headers) : {
+        'cf': '',
+        'x': ''
+    };
+    /** --- 文件和内容统一使用同一时间点 --- */
+    const now = new Date();
+    const [y, m, d, h] = lTime.format(null, 'Y-m-d-H', now).split('-');
+    const dir = kebab.LOG_CWD + hostname + fend + '/' + y + '/' + m + '/' + d + '/';
+
+    // --- 拼接日志 URL 并对 URL 及消息中的敏感查询参数脱敏，避免凭据明文落盘 ---
+    const sensitive = new RegExp(
+        '^(_auth|auth|token|access_token|refresh_token|password|passwd|pwd|secret|' +
+        'rpcsecret|api_key|apikey|skey|akey|private_key|code|sid|session|jwt|ticket)$',
+        'i'
+    );
+    const redactQuery = (queryStr: string): string => queryStr.split('&').map(part => {
+        const eq = part.indexOf('=');
+        if (eq === -1) {
+            return part;
+        }
+        const key = part.slice(0, eq);
+        let decodedKey = key;
+        try {
+            decodedKey = decodeURIComponent(key);
+        }
+        catch {
+            // --- 非法编码保留原键名判断 ---
+        }
+        return sensitive.test(decodedKey) ? `${key}=[REDACTED]` : part;
+    }).join('&');
+    const rawUrl = urlFull + wpath + (Object.keys(get).length ? '?' + lText.queryStringify(get) : '');
+    const qIndex = rawUrl.indexOf('?');
+    const safeUrl = qIndex === -1
+        ? rawUrl
+        : rawUrl.slice(0, qIndex + 1) + redactQuery(rawUrl.slice(qIndex + 1));
+    const safeMsg = msg.includes('?')
+        ? msg.replace(/https?:\/\/[^\s"'<>]+/gi, (matched) => {
+            const idx = matched.indexOf('?');
+            if (idx === -1) {
+                return matched;
+            }
+            const hashIdx = matched.indexOf('#', idx + 1);
+            const queryPart = hashIdx === -1 ? matched.slice(idx + 1) : matched.slice(idx + 1, hashIdx);
+            const hashPart = hashIdx === -1 ? '' : matched.slice(hashIdx);
+            return matched.slice(0, idx + 1) + redactQuery(queryPart) + hashPart;
+        })
+        : msg;
+
+    // --- 按配置的日志格式加入缓冲队列 ---
+    const format = globalConfig.logFormat ?? 'jsonl';
+    if (format === 'jsonl') {
+        const record: Record<string, unknown> = {
+            'time': lTime.format(null, 'H:i:s', now),
+            'unix': lTime.stamp(now),
+            'url': safeUrl,
+            'userAgent': headers['user-agent'] ?? '',
+            'realIp': realIp,
+            'cfIp': ipss.cf,
+            'xIp': ipss.x,
+            'osMem': lText.sizeFormat(os.totalmem() - os.freemem(), ''),
+            'procMem': lText.sizeFormat(process.memoryUsage().rss, ''),
+            'message': safeMsg,
         };
-        /** --- 文件和内容统一使用同一时间点 --- */
-        const now = new Date();
-        const [y, m, d, h] = lTime.format(null, 'Y-m-d-H', now).split('-');
-        let path = kebab.LOG_CWD + hostname + fend + '/' + y + '/' + m + '/' + d + '/';
-        const rtn = await lFs.mkdir(path, 0o750);
-        if (!rtn) {
-            return;
+        if (method !== undefined) {
+            record.method = method;
         }
-
-        // --- 拼接日志 URL 并对 URL 及消息中的敏感查询参数脱敏，避免凭据明文落盘 ---
-        const sensitive = new RegExp(
-            '^(_auth|auth|token|access_token|refresh_token|password|passwd|pwd|secret|' +
-            'rpcsecret|api_key|apikey|skey|akey|private_key|code|sid|session|jwt|ticket)$',
-            'i'
-        );
-        const redactQuery = (queryStr: string): string => queryStr.split('&').map(part => {
-            const eq = part.indexOf('=');
-            if (eq === -1) {
-                return part;
-            }
-            const key = part.slice(0, eq);
-            let decodedKey = key;
-            try {
-                decodedKey = decodeURIComponent(key);
-            }
-            catch {
-                // --- 非法编码保留原键名判断 ---
-            }
-            return sensitive.test(decodedKey) ? `${key}=[REDACTED]` : part;
-        }).join('&');
-        const rawUrl = urlFull + wpath + (Object.keys(get).length ? '?' + lText.queryStringify(get) : '');
-        const qIndex = rawUrl.indexOf('?');
-        const safeUrl = qIndex === -1
-            ? rawUrl
-            : rawUrl.slice(0, qIndex + 1) + redactQuery(rawUrl.slice(qIndex + 1));
-        const safeMsg = msg.includes('?')
-            ? msg.replace(/https?:\/\/[^\s"'<>]+/gi, (matched) => {
-                const idx = matched.indexOf('?');
-                if (idx === -1) {
-                    return matched;
-                }
-                const hashIdx = matched.indexOf('#', idx + 1);
-                const queryPart = hashIdx === -1 ? matched.slice(idx + 1) : matched.slice(idx + 1, hashIdx);
-                const hashPart = hashIdx === -1 ? '' : matched.slice(hashIdx);
-                return matched.slice(0, idx + 1) + redactQuery(queryPart) + hashPart;
-            })
-            : msg;
-
-        // --- 按配置的日志格式追加写入 ---
-        const format = globalConfig.logFormat ?? 'jsonl';
-        if (format === 'jsonl') {
-            // --- JSON Lines 格式 ---
-            path += h + '.jsonl';
-            const entry = lText.stringifyJson({
-                'time': lTime.format(null, 'H:i:s', now),
-                'unix': lTime.stamp(now),
-                'url': safeUrl,
-                'userAgent': headers['user-agent'] ?? '',
-                'realIp': realIp,
-                'cfIp': ipss.cf,
-                'xIp': ipss.x,
-                'osMem': lText.sizeFormat(os.totalmem() - os.freemem(), ''),
-                'procMem': lText.sizeFormat(process.memoryUsage().rss, ''),
-                'message': safeMsg,
-            }) + '\n';
-            await lFs.putContent(path, entry, {
-                'encoding': 'utf8',
-                'mode': 0o640,
-                'flag': 'a'
-            });
+        if (status !== undefined) {
+            record.status = status;
         }
-        else {
-            path += h + '.csv';
-            if (!await lFs.isFile(path)) {
-                if (!await lFs.putContent(path, 'TIME,UNIX,URL,USER_AGENT,REALIP,CFIP,XIP,OS,PROCESS,MESSAGE\n', {
-                    'encoding': 'utf8',
-                    'mode': 0o640
-                })) {
-                    return;
-                }
-            }
-            await lFs.putContent(path, '"' +
-                lText.csvescape(lTime.format(null, 'H:i:s', now)) + '","' +
-                lText.csvescape(lTime.stamp(now).toString()) + '","' +
-                lText.csvescape(safeUrl) + '","' +
-                lText.csvescape(headers['user-agent'] ?? 'No HTTP_USER_AGENT') + '","' +
-                lText.csvescape(realIp) + '","' +
-                lText.csvescape(ipss.cf) + '","' +
-                lText.csvescape(ipss.x) + '","' +
-                lText.csvescape(lText.sizeFormat(os.totalmem() - os.freemem(), '')) + '","' +
-                lText.csvescape(lText.sizeFormat(process.memoryUsage().rss, '')) + '","' +
-                lText.csvescape(safeMsg) + '"\n', {
-                'encoding': 'utf8',
-                'mode': 0o640,
-                'flag': 'a'
-            });
+        if (costMs !== undefined) {
+            record.costMs = costMs;
         }
-    })().catch((e) => {
-        display('[CORE] [log]', e);
-    });
+        if (asyncMs !== undefined) {
+            record.asyncMs = asyncMs;
+        }
+        if (aborted !== undefined) {
+            record.aborted = aborted;
+        }
+        if (rproxy !== undefined) {
+            record.rproxy = rproxy;
+        }
+        const entry = lText.stringifyJson(record) + '\n';
+        logWriter.enqueue(dir, dir + h + '.jsonl', entry, false);
+        return;
+    }
+    const line = '"' +
+        lText.csvescape(lTime.format(null, 'H:i:s', now)) + '","' +
+        lText.csvescape(lTime.stamp(now).toString()) + '","' +
+        lText.csvescape(safeUrl) + '","' +
+        lText.csvescape(headers['user-agent'] ?? 'No HTTP_USER_AGENT') + '","' +
+        lText.csvescape(realIp) + '","' +
+        lText.csvescape(ipss.cf) + '","' +
+        lText.csvescape(ipss.x) + '","' +
+        lText.csvescape(lText.sizeFormat(os.totalmem() - os.freemem(), '')) + '","' +
+        lText.csvescape(lText.sizeFormat(process.memoryUsage().rss, '')) + '","' +
+        lText.csvescape(safeMsg) + '"\n';
+    logWriter.enqueue(dir, dir + h + '.csv', line, true);
 }
 
 /**

@@ -72,28 +72,37 @@ test('visit logging occurs once at matched HTTP and WS vhosts', async () => {
 
 for (const [format, existing] of [['jsonl', false], ['csv', false], ['csv', true]]) test(`${format} log excludes cookie and session values (existing=${existing})`, async () => {
     const writes = [];
-    let finish;
-    const done = new Promise(resolve => { finish = resolve; });
-    const lFs = { async mkdir() { return true; }, async isFile() { return existing; }, async putContent(path, value, options) { writes.push([path, value]); if (options.flag === 'a') finish(); return true; } };
+    const lFs = {
+        async mkdir() { return true; },
+        async isFile() { return existing; },
+        async putContent(path, value) { writes.push([path, value]); return true; },
+    };
+    const logWriter = {
+        async enqueue(dir, filePath, line, isCsv) {
+            await lFs.mkdir(dir, 0o750);
+            let payload = line;
+            if (isCsv && !await lFs.isFile(filePath)) {
+                payload = 'TIME,UNIX,URL,USER_AGENT,REALIP,CFIP,XIP,OS,PROCESS,MESSAGE\n' + line;
+            }
+            await lFs.putContent(filePath, payload, { encoding: 'utf8', mode: 0o640, flag: 'a' });
+        },
+    };
     class Ctr {
         getPrototype(key) {
             if (key === '_cookie' || key === '_session') throw new Error(`Unexpected read of ${key}`);
             return { _req: { socket: { remoteAddress: '192.0.2.1' } }, _headers: headers, _get: {}, _config: { const: { path: '/asset?q=one', urlFull: 'http://example.test:8080', hostname: 'example.test' } } }[key];
         }
     }
-    const log = new Function('sCtr', 'lText', 'lTime', 'lFs', 'kebab', 'globalConfig', 'os', 'ips', 'display',
-        `${logFunction}\nreturn log;`)({ Ctr }, text, time, lFs, { LOG_CWD: '/fixture/' }, { logFormat: format }, os, core.ips, (...args) => { throw new Error(String(args)); });
+    const log = new Function('sCtr', 'lText', 'lTime', 'logWriter', 'kebab', 'globalConfig', 'os', 'ips',
+        `${logFunction}\nreturn log;`)({ Ctr }, text, time, logWriter, { LOG_CWD: '/fixture/' }, { logFormat: format }, os, core.ips);
     const headers = { 'user-agent': 'fixture-agent', 'cf-connecting-ip': '192.0.2.2', 'x-forwarded-for': '192.0.2.3', cookie: 'secret-cookie' };
     log({ hostname: 'example.test', urlFull: 'http://example.test:8080', path: '/asset?q=one', headers,
         req: { socket: { remoteAddress: '192.0.2.1' } }, cookie: { token: 'secret-cookie' }, session: { token: 'secret-session' } }, '', '-visit');
-    await done;
-    finish = undefined;
-    const doneCtr = new Promise(resolve => { finish = resolve; });
     log(new Ctr(), '', '-visit');
-    await doneCtr;
+    await new Promise(resolve => setTimeout(resolve, 20));
     const content = writes.map(item => item[1]).join('');
     assert.doesNotMatch(content, /secret-cookie|secret-session/);
-    const row = writes.at(-1)[1];
+    const row = writes.at(-1)[1].trimEnd().split('\n').at(-1);
     if (format === 'jsonl') {
         const entry = JSON.parse(row);
         assert.equal(entry.url, 'http://example.test:8080/asset?q=one');

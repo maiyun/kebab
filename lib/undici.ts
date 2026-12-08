@@ -899,6 +899,10 @@ export async function rproxy(
             continue;
         }
         // --- 找到了，做转发 ---
+        const perf = ctr.getPrototype('_perf');
+        if (perf) {
+            perf.rproxy = true;
+        }
         // --- key 类似：test/net-rproxy/ ---
         // --- 值类似：https://cdn.jsdelivr.net/npm/deskrt@2.0.10/ ---
         /** --- 要拼接的地址 --- */

@@ -20,6 +20,7 @@ import * as rpc from '#kebab/lib/core/rpc.js';
 import * as lTime from '#kebab/lib/time.js';
 import * as lZip from '#kebab/lib/zip.js';
 import * as masterVhost from '#kebab/sys/master/vhost.js';
+import * as masterLogClean from '#kebab/sys/master/log-clean.js';
 
 const replaceVhost = masterVhost.replace;
 const isVhostFiles = masterVhost.isFiles;
@@ -405,6 +406,8 @@ async function run(): Promise<void> {
     createRpcListener();
     // --- 开发模式下启用文件监听自动重载 ---
     startFileWatcher();
+    // --- 启动定时日志清理 ---
+    startLogCleaner();
     // --- 30 秒检测一次是否有丢失的子进程 ---
     setInterval(function() {
         checkWorkerLost().catch(function(e) {
@@ -1564,6 +1567,38 @@ function startFileWatcher(): void {
             lCore.display(`[HMR] Cannot watch directory: ${dir}`, e);
         });
     }
+}
+
+/**
+ * --- 启动 Master 定时日志清理任务，按保留天数与容量上限清理过期日志 ---
+ */
+function startLogCleaner(): void {
+    const intervalMs = masterLogClean.getCleanIntervalMs(lCore.globalConfig.logRetention);
+    if (intervalMs <= 0) {
+        return;
+    }
+    let cleaning = false;
+    const runClean = (): void => {
+        if (cleaning || stopping) {
+            return;
+        }
+        cleaning = true;
+        masterLogClean.cleanLogs(kebab.LOG_CWD, lCore.globalConfig.logRetention).then((res) => {
+            if (res.removedDirs || res.removedMonitorEvents) {
+                lCore.display(
+                    `[master] [logClean] removed ${res.removedDirs} day dir(s), ` +
+                    `${res.removedMonitorEvents} monitor event(s) (${lText.sizeFormat(res.freedMonitorBytes)}).`
+                );
+            }
+        }).catch((e: unknown) => {
+            lCore.display('[master] [logClean]', e);
+        }).finally(() => {
+            cleaning = false;
+        });
+    };
+    // --- 启动后延迟 60 秒执行首次清理，避免影响启动期 I/O ---
+    setTimeout(runClean, 60_000).unref();
+    setInterval(runClean, intervalMs).unref();
 }
 
 run().catch(function(e): void {

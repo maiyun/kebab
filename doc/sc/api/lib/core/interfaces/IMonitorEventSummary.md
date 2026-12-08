@@ -6,7 +6,7 @@
 
 # Interface: IMonitorEventSummary
 
-Defined in: [lib/core.ts:1449](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1449)
+Defined in: [lib/core.ts:1499](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1499)
 
 已保存监控事件的简短摘要，path 相对于 log/monitor/
 
@@ -16,7 +16,7 @@ Defined in: [lib/core.ts:1449](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **path**: `string`
 
-Defined in: [lib/core.ts:1451](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1451)
+Defined in: [lib/core.ts:1501](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1501)
 
 事件目录相对路径
 
@@ -26,7 +26,7 @@ Defined in: [lib/core.ts:1451](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **pid**: `number`
 
-Defined in: [lib/core.ts:1453](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1453)
+Defined in: [lib/core.ts:1503](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1503)
 
 触发事件的进程 PID
 
@@ -36,7 +36,7 @@ Defined in: [lib/core.ts:1453](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **reasons**: `string`[]
 
-Defined in: [lib/core.ts:1461](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1461)
+Defined in: [lib/core.ts:1511](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1511)
 
 触发告警的指标原因列表
 
@@ -46,7 +46,7 @@ Defined in: [lib/core.ts:1461](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **source**: `"main"` \| `"watchdog"`
 
-Defined in: [lib/core.ts:1457](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1457)
+Defined in: [lib/core.ts:1507](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1507)
 
 事件来源：主线程监控或看门狗线程
 
@@ -56,7 +56,7 @@ Defined in: [lib/core.ts:1457](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **status**: `string`
 
-Defined in: [lib/core.ts:1459](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1459)
+Defined in: [lib/core.ts:1509](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1509)
 
 事件当前状态或结束原因
 
@@ -66,6 +66,6 @@ Defined in: [lib/core.ts:1459](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **time**: `number`
 
-Defined in: [lib/core.ts:1455](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1455)
+Defined in: [lib/core.ts:1505](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1505)
 
 事件确认时间戳，单位 ms

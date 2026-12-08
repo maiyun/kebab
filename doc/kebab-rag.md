@@ -28,6 +28,21 @@ quick-start.md
 - `lib/`: 用户编写的库
 - `log/`: 日志
 - `mod/`: 用户定义的模型
+
+## 日志清理与慢接口日志
+
+在全局 `conf/config.json` 中可配置以下可选参数（`npx kebab init` 会自动补齐默认值，也可查阅 API 文档中的 `globalConfig`）：
+
+- `logFormat`: 日志格式，`'jsonl'`（默认）或 `'csv'`。
+- `slowRequestMs`: 慢接口日志阈值（ms），默认 `1000`，`0` 关闭。超过阈值或 504 超时的动态请求与反向代理会写入 `log/<hostname>-slow/`；静态文件直出不记慢日志。访问日志 `-visit` 在请求结束时写入，JSONL 附带 `method`、`status`、`costMs`（不含 `_asyncTask` 耗时）、`asyncMs`、`aborted`、`rproxy`。
+- `slowSqlMs`: 慢 SQL 告警阈值（ms），默认 `200`，`0` 关闭。
+- `logRetention`: Master 定时日志清理策略，默认每 `intervalHours`（`12` 小时）巡检一次，按 `YYYY/MM/DD` 整天删除过期目录并跳过 `log/cron/`、`log/lock.txt` 与符号链接；传 `false` 关闭自动清理：
+  - `visitDays`: `*-visit` 保留天数，默认 `14`（`0` 不清理）；
+  - `defaultDays`: 其他日志（`-error`、`-warning`、`-slow`、`system-*` 等）保留天数，默认 `30`（`0` 不清理）；
+  - `monitorDays`: `log/monitor/` 保留天数，默认 `14`（`0` 不按天清理）；
+  - `monitorMaxMb`: `log/monitor/` 总容量上限（MB），默认 `1024`（`0` 不按容量清理），超限时按时间从旧到新淘汰事件目录。
+
+单个接口（含 `onReqStart` 中的 `rproxy`）可在 `middle` 或控制器内通过 `this._slowMs` 独立覆盖阈值，与 `this._cacheTTL` 用法一致：设为具体毫秒数（如 `this._slowMs = 5000`）放宽该接口阈值，设为 `0` 关闭该接口慢日志。
 - `www/`: 网站根目录
   - `站点名或网址` - 例如 example.com、example，可多层
     - `ctr/`: 控制器目录
@@ -1718,6 +1733,7 @@ index.md
 - [lib/consistent](lib/consistent/index.md)
 - [lib/cookie](lib/cookie/index.md)
 - [lib/core](lib/core/index.md)
+- [lib/core/log](lib/core/log/index.md)
 - [lib/core/rpc](lib/core/rpc/index.md)
 - [lib/cron](lib/cron/index.md)
 - [lib/crypto](lib/crypto/index.md)
@@ -4054,7 +4070,7 @@ lib/core/functions/checkSchema.md
 
 > **checkSchema**(`val`, `schema`): `string`
 
-Defined in: [lib/core.ts:325](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L325)
+Defined in: [lib/core.ts:346](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L346)
 
 判断一个对象是否符合 JSON Schema
 
@@ -4089,7 +4105,7 @@ lib/core/functions/checkType.md
 
 > **checkType**(`val`, `type`, `tree?`): `string`
 
-Defined in: [lib/core.ts:237](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L237)
+Defined in: [lib/core.ts:258](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L258)
 
 判断一个对象是否符合示例组，返回空字符串代表校验通过，返回：应该的类型:位置:传入的类型
 
@@ -4130,7 +4146,7 @@ lib/core/functions/clone.md
 
 > **clone**\<`T`\>(`obj`): `T`
 
-Defined in: [lib/core.ts:1641](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1641)
+Defined in: [lib/core.ts:1691](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1691)
 
 完整的克隆一份数组/对象
 
@@ -4165,7 +4181,7 @@ lib/core/functions/convert62.md
 
 > **convert62**(`n`): `string`
 
-Defined in: [lib/core.ts:178](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L178)
+Defined in: [lib/core.ts:199](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L199)
 
 将 10 进制转换为 62 进制
 
@@ -4194,7 +4210,7 @@ lib/core/functions/debug.md
 
 > **debug**(`message?`, ...`optionalParams`): `void`
 
-Defined in: [lib/core.ts:1687](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1687)
+Defined in: [lib/core.ts:1737](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1737)
 
 打印调试信息，线上环境不会打印
 
@@ -4229,7 +4245,7 @@ lib/core/functions/display.md
 
 > **display**(`message?`, ...`optionalParams`): `void`
 
-Defined in: [lib/core.ts:1700](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1700)
+Defined in: [lib/core.ts:1750](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1750)
 
 向控制台直接显示内容，一般情况下禁止使用
 
@@ -4264,7 +4280,7 @@ lib/core/functions/emptyObject.md
 
 > **emptyObject**(`obj`, `deep?`): `void`
 
-Defined in: [lib/core.ts:641](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L641)
+Defined in: [lib/core.ts:662](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L662)
 
 将对象的所有属性清除包括键，不会破坏引用关系，对象变量依然保证是引用状态
 
@@ -4299,7 +4315,7 @@ lib/core/functions/exec.md
 
 > **exec**(`command`, `options?`): `Promise`\<`string` \| `false`\>
 
-Defined in: [lib/core.ts:703](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L703)
+Defined in: [lib/core.ts:724](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L724)
 
 执行命令行
 
@@ -4328,6 +4344,29 @@ Defined in: [lib/core.ts:703](https://github.com/maiyunnet/kebab/blob/master/lib
 
 `Promise`\<`string` \| `false`\>
 
+lib/core/functions/flushLog.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [lib/core](../index.md) / flushLog
+
+# Function: flushLog()
+
+> **flushLog**(): `Promise`\<`void`\>
+
+Defined in: [lib/core.ts:1294](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1294)
+
+立即将缓冲中的文件日志全部刷盘
+
+## Returns
+
+`Promise`\<`void`\>
+
+已入队日志全部落盘后完成
+
 lib/core/functions/getLog.md
 ---
 
@@ -4341,7 +4380,7 @@ lib/core/functions/getLog.md
 
 > **getLog**(`opt`): `Promise`\<`false` \| \{ `list`: `any`[] \| `string`[][]; `total`: `number`; \}\>
 
-Defined in: [lib/core.ts:1403](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1403)
+Defined in: [lib/core.ts:1453](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1453)
 
 获取日志内容为一个数组
 
@@ -4410,7 +4449,7 @@ lib/core/functions/getMonitorEvent.md
 
 > **getMonitorEvent**(`opt`): `Promise`\<`false` \| [`IMonitorEvent`](../interfaces/IMonitorEvent.md) \| `null`\>
 
-Defined in: [lib/core.ts:1557](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1557)
+Defined in: [lib/core.ts:1607](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1607)
 
 读取事件详情和文件清单；只解析事件记录，不解析 Profile 或堆快照
 
@@ -4447,7 +4486,7 @@ lib/core/functions/getMonitorEvents.md
 
 > **getMonitorEvents**(`opt?`): `Promise`\<`false` \| \{ `list`: [`IMonitorEventSummary`](../interfaces/IMonitorEventSummary.md)[]; `total`: `number`; \}\>
 
-Defined in: [lib/core.ts:1530](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1530)
+Defined in: [lib/core.ts:1580](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1580)
 
 获取某天已保存的监控事件，按目录时间倒序分页
 
@@ -4494,7 +4533,7 @@ lib/core/functions/getMonitorFile.md
 
 > **getMonitorFile**(`opt`): `Promise`\<`false` \| [`Response`](../../undici/response/classes/Response.md) \| `null`\>
 
-Defined in: [lib/core.ts:1581](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1581)
+Defined in: [lib/core.ts:1631](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1631)
 
 获取监控原始文件的响应，可使用 getStream() 下载；小文件可用 getText()/getJson() 预览
 
@@ -4535,7 +4574,7 @@ lib/core/functions/ipLimit.md
 
 > **ipLimit**(`ip`, `mask?`): `string`
 
-Defined in: [lib/core.ts:469](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L469)
+Defined in: [lib/core.ts:490](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L490)
 
 截取 IP 的限速段
 IPv4 原样返回；IPv6 截取前 mask 位（默认 /64），防止同一人使用大量 IPv6 地址绕过限速
@@ -4573,7 +4612,7 @@ lib/core/functions/ip.md
 
 > **ip**(`ctr`, `req?`): `string`
 
-Defined in: [lib/core.ts:382](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L382)
+Defined in: [lib/core.ts:403](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L403)
 
 获取 IP（非安全 IP）
 
@@ -4604,7 +4643,7 @@ lib/core/functions/ips.md
 
 > **ips**(`ctr`): `object`
 
-Defined in: [lib/core.ts:408](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L408)
+Defined in: [lib/core.ts:429](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L429)
 
 获取 CF 和 X 的 IP
 
@@ -4639,7 +4678,7 @@ lib/core/functions/loadEnv.md
 
 > **loadEnv**(`dir`): `Promise`\<`void`\>
 
-Defined in: [lib/core.ts:1771](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1771)
+Defined in: [lib/core.ts:1821](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1821)
 
 加载 .env 文件到 process.env，若文件不存在则跳过
 
@@ -4668,9 +4707,10 @@ lib/core/functions/log.md
 
 > **log**(`opt`, `msg`, `fend?`): `void`
 
-Defined in: [lib/core.ts:1260](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1260)
+Defined in: [lib/core.ts:1306](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1306)
 
 写入文件日志，不采集 Cookie、Session 或请求体
+通过缓冲队列聚合写盘以降低高频目录检查与文件开关开销，必要时可调用 flushLog 等待落盘。
 
 ## Parameters
 
@@ -4711,7 +4751,7 @@ lib/core/functions/ls.md
 
 > **ls**(`opt`): `Promise`\<`object`[]\>
 
-Defined in: [lib/core.ts:1602](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1602)
+Defined in: [lib/core.ts:1652](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1652)
 
 获取目录内文件/文件夹列表
 
@@ -4754,7 +4794,7 @@ lib/core/functions/muid.md
 
 > **muid**(`ctr`, `opt?`): `string`
 
-Defined in: [lib/core.ts:342](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L342)
+Defined in: [lib/core.ts:363](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L363)
 
 获取 MUID
 
@@ -4817,7 +4857,7 @@ lib/core/functions/objectSort.md
 
 > **objectSort**\<`T`\>(`o`): `T`
 
-Defined in: [lib/core.ts:622](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L622)
+Defined in: [lib/core.ts:643](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L643)
 
 将对象进行升序排列
 
@@ -4852,7 +4892,7 @@ lib/core/functions/passThroughAppend.md
 
 > **passThroughAppend**(`passThrough`, `data`, `end?`): `Promise`\<`void`\>
 
-Defined in: [lib/core.ts:660](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L660)
+Defined in: [lib/core.ts:681](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L681)
 
 调用前自行创建 passThrough，并且调用 pipe 绑定到应该绑定的对象，然后再调用本函数
 
@@ -4893,7 +4933,7 @@ lib/core/functions/purify.md
 
 > **purify**(`text`): `string`
 
-Defined in: [lib/core.ts:207](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L207)
+Defined in: [lib/core.ts:228](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L228)
 
 去除 html 的空白符、换行以及注释
 
@@ -4922,7 +4962,7 @@ lib/core/functions/rand.md
 
 > **rand**(`min`, `max`, `prec?`): `number`
 
-Defined in: [lib/core.ts:114](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L114)
+Defined in: [lib/core.ts:135](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L135)
 
 生成基础的范围随机数
 
@@ -4963,7 +5003,7 @@ lib/core/functions/random.md
 
 > **random**(`length?`, `source?`, `block?`): `string`
 
-Defined in: [lib/core.ts:152](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L152)
+Defined in: [lib/core.ts:173](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L173)
 
 生成随机字符串
 
@@ -5004,7 +5044,7 @@ lib/core/functions/realIPLimit.md
 
 > **realIPLimit**(`ctr`, `name?`, `mask?`): `string`
 
-Defined in: [lib/core.ts:489](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L489)
+Defined in: [lib/core.ts:510](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L510)
 
 获取安全 IP 的限速段（用于 ratelimit 库的 key）
 IPv4 原样返回；IPv6 截取前 mask 位（默认 /64）
@@ -5048,7 +5088,7 @@ lib/core/functions/realIP.md
 
 > **realIP**(`ctr`, `name?`): `string`
 
-Defined in: [lib/core.ts:450](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L450)
+Defined in: [lib/core.ts:471](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L471)
 
 获取直连 IP（安全 IP）
 
@@ -5081,7 +5121,7 @@ lib/core/functions/removeGlobal.md
 
 > **removeGlobal**(`key`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1040](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1040)
+Defined in: [lib/core.ts:1061](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1061)
 
 移除某个跨线程/跨内网服务器全局变量
 
@@ -5116,7 +5156,7 @@ lib/core/functions/resolveEnvVars.md
 
 > **resolveEnvVars**(`obj`): `void`
 
-Defined in: [lib/core.ts:1801](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1801)
+Defined in: [lib/core.ts:1851](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1851)
 
 将配置对象中的 ${ENV_VAR} 占位符替换为 process.env 的值
 
@@ -5145,7 +5185,7 @@ lib/core/functions/sendNpm.md
 
 > **sendNpm**(`path`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:951](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L951)
+Defined in: [lib/core.ts:972](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L972)
 
 向本机或局域网 RPC 发送 npm update 操作
 
@@ -5180,7 +5220,7 @@ lib/core/functions/sendPackage.md
 
 > **sendPackage**(`content`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1160](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1160)
+Defined in: [lib/core.ts:1181](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1181)
 
 向本机或局域网 RPC 发送 package.json 更新操作
 
@@ -5215,7 +5255,7 @@ lib/core/functions/sendPm2.md
 
 > **sendPm2**(`name`, `action?`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:909](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L909)
+Defined in: [lib/core.ts:930](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L930)
 
 向本机或局域网 RPC 发送 PM2 操作
 
@@ -5258,7 +5298,7 @@ lib/core/functions/sendProject.md
 
 > **sendProject**(`path`, `key`, `value`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1118](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1118)
+Defined in: [lib/core.ts:1139](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1139)
 
 向本机或局域网 RPC 发送项目配置更新操作
 
@@ -5305,7 +5345,7 @@ lib/core/functions/sendReload.md
 
 > **sendReload**(`hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:767](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L767)
+Defined in: [lib/core.ts:788](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L788)
 
 向主进程（或局域网同代码机子）发送广播将进行 reload 操作，等待回传
 主要作用除代码热更新以外的其他情况
@@ -5333,7 +5373,7 @@ lib/core/functions/sendRestart.md
 
 > **sendRestart**(`hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:812](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L812)
+Defined in: [lib/core.ts:833](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L833)
 
 向主进程（或局域网同代码机子）发送广播将进行 restart 操作，停止监听并启动新进程，老进程在连接全部断开后自行销毁
 主要用作不间断的代码热更新
@@ -5361,7 +5401,7 @@ lib/core/functions/sendStop.md
 
 > **sendStop**(`hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:858](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L858)
+Defined in: [lib/core.ts:879](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L879)
 
 向主进程（或局域网同代码机子）发送 stop 操作，停止接收新连接并在现有连接全部结束后退出
 
@@ -5392,7 +5432,7 @@ lib/core/functions/sendVhost.md
 
 > **sendVhost**(`files`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1202](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1202)
+Defined in: [lib/core.ts:1223](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1223)
 
 全量替换各节点 conf/vhost/ 中的文件，不自动 reload
 
@@ -5429,7 +5469,7 @@ lib/core/functions/setCookie.md
 
 > **setCookie**(`ctr`, `name`, `value`, `opt?`): `void`
 
-Defined in: [lib/core.ts:78](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L78)
+Defined in: [lib/core.ts:99](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L99)
 
 设置 cookie
 
@@ -5476,7 +5516,7 @@ lib/core/functions/setGlobal.md
 
 > **setGlobal**(`key`, `data`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:996](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L996)
+Defined in: [lib/core.ts:1017](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1017)
 
 设置跨线程/指定的局域网主机的全局变量
 
@@ -5517,7 +5557,7 @@ lib/core/functions/sleep.md
 
 > **sleep**(`ms`): `Promise`\<`void`\>
 
-Defined in: [lib/core.ts:610](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L610)
+Defined in: [lib/core.ts:631](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L631)
 
 间隔一段时间
 
@@ -5546,7 +5586,7 @@ lib/core/functions/unconvert62.md
 
 > **unconvert62**(`n`): `bigint`
 
-Defined in: [lib/core.ts:194](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L194)
+Defined in: [lib/core.ts:215](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L215)
 
 将 62 进制转换为 10 进制
 
@@ -5575,7 +5615,7 @@ lib/core/functions/updateCode.md
 
 > **updateCode**(`sourcePath`, `path`, `hosts?`, `config?`, `strict?`, `fullDirs?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1061](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1061)
+Defined in: [lib/core.ts:1082](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1082)
 
 上传并覆盖代码文件，写入成功后清理 fullDirs 内本次未发布的旧文件
 上传时跳过 ZIP 内的 conf/config.json、含 pwd 或 skey 的 kebab.json、.js.map、.ts/.tsx/.scss、
@@ -5640,7 +5680,7 @@ lib/core/functions/writeEventStreamHead.md
 
 > **writeEventStreamHead**(`res`): `void`
 
-Defined in: [lib/core.ts:1741](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1741)
+Defined in: [lib/core.ts:1791](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1791)
 
 提交服务器发送事件（SSE）响应头
 
@@ -5675,7 +5715,7 @@ lib/core/functions/writeHead.md
 
 > **writeHead**(`res`, `statusCode`, `headers?`): `void`
 
-Defined in: [lib/core.ts:1720](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1720)
+Defined in: [lib/core.ts:1770](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1770)
 
 提交 HTTP 响应状态和头部，兼容 HTTP/1.1 与 HTTP/2
 
@@ -5725,7 +5765,7 @@ lib/core/functions/write.md
 
 > **write**(`res`, `data`): `void`
 
-Defined in: [lib/core.ts:1753](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1753)
+Defined in: [lib/core.ts:1803](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1803)
 
 向 res 发送数据
 
@@ -5766,6 +5806,7 @@ lib/core/index.md
 
 - [ICookieOptions](interfaces/ICookieOptions.md)
 - [ILogOptions](interfaces/ILogOptions.md)
+- [ILogRetentionConfig](interfaces/ILogRetentionConfig.md)
 - [IMonitorEvent](interfaces/IMonitorEvent.md)
 - [IMonitorEventSummary](interfaces/IMonitorEventSummary.md)
 - [IMonitorFile](interfaces/IMonitorFile.md)
@@ -5801,6 +5842,7 @@ lib/core/index.md
 - [display](functions/display.md)
 - [emptyObject](functions/emptyObject.md)
 - [exec](functions/exec.md)
+- [flushLog](functions/flushLog.md)
 - [getLog](functions/getLog.md)
 - [getMonitorEvent](functions/getMonitorEvent.md)
 - [getMonitorEvents](functions/getMonitorEvents.md)
@@ -5849,7 +5891,7 @@ lib/core/interfaces/ICookieOptions.md
 
 # Interface: ICookieOptions
 
-Defined in: [lib/core.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L56)
+Defined in: [lib/core.ts:77](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L77)
 
 Cookie 设置的选项
 
@@ -5859,7 +5901,7 @@ Cookie 设置的选项
 
 > `optional` **domain?**: `string`
 
-Defined in: [lib/core.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L62)
+Defined in: [lib/core.ts:83](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L83)
 
 生效域名
 
@@ -5869,7 +5911,7 @@ Defined in: [lib/core.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **httponly?**: `boolean`
 
-Defined in: [lib/core.ts:66](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L66)
+Defined in: [lib/core.ts:87](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L87)
 
 是否禁止前端脚本读取
 
@@ -5879,7 +5921,7 @@ Defined in: [lib/core.ts:66](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **path?**: `string`
 
-Defined in: [lib/core.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L60)
+Defined in: [lib/core.ts:81](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L81)
 
 生效路径，默认 /
 
@@ -5889,7 +5931,7 @@ Defined in: [lib/core.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **samesite?**: `"Strict"` \| `"Lax"` \| `"None"`
 
-Defined in: [lib/core.ts:68](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L68)
+Defined in: [lib/core.ts:89](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L89)
 
 跨站发送策略
 
@@ -5899,7 +5941,7 @@ Defined in: [lib/core.ts:68](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **ssl?**: `boolean`
 
-Defined in: [lib/core.ts:64](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L64)
+Defined in: [lib/core.ts:85](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L85)
 
 是否仅 HTTPS 发送
 
@@ -5909,7 +5951,7 @@ Defined in: [lib/core.ts:64](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **ttl?**: `number`
 
-Defined in: [lib/core.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L58)
+Defined in: [lib/core.ts:79](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L79)
 
 有效期秒数，不设或 undefined 表示关闭浏览器失效
 
@@ -5924,17 +5966,47 @@ lib/core/interfaces/ILogOptions.md
 
 # Interface: ILogOptions
 
-Defined in: [lib/core.ts:1238](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1238)
+Defined in: [lib/core.ts:1259](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1259)
 
 log 设置的选项
 
 ## Properties
 
+### aborted?
+
+> `optional` **aborted?**: `boolean`
+
+Defined in: [lib/core.ts:1281](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1281)
+
+客户端是否中途断开
+
+***
+
+### asyncMs?
+
+> `optional` **asyncMs?**: `number`
+
+Defined in: [lib/core.ts:1279](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1279)
+
+_asyncTask 等响应后收尾耗时（ms）
+
+***
+
+### costMs?
+
+> `optional` **costMs?**: `number`
+
+Defined in: [lib/core.ts:1277](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1277)
+
+响应耗时（ms，不含 _asyncTask 后台等待）
+
+***
+
 ### get?
 
 > `optional` **get?**: `Record`\<`string`, `any`\>
 
-Defined in: [lib/core.ts:1248](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1248)
+Defined in: [lib/core.ts:1269](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1269)
 
 GET 查询参数
 
@@ -5944,7 +6016,7 @@ GET 查询参数
 
 > `optional` **headers?**: `IncomingHttpHeaders`
 
-Defined in: [lib/core.ts:1250](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1250)
+Defined in: [lib/core.ts:1271](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1271)
 
 请求头
 
@@ -5954,9 +6026,19 @@ Defined in: [lib/core.ts:1250](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **hostname?**: `string`
 
-Defined in: [lib/core.ts:1244](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1244)
+Defined in: [lib/core.ts:1265](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1265)
 
 主机名，用于日志分目录，默认 system
+
+***
+
+### method?
+
+> `optional` **method?**: `string`
+
+Defined in: [lib/core.ts:1273](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1273)
+
+HTTP 请求方法，如 GET、POST
 
 ***
 
@@ -5964,7 +6046,7 @@ Defined in: [lib/core.ts:1244](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **path?**: `string`
 
-Defined in: [lib/core.ts:1240](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1240)
+Defined in: [lib/core.ts:1261](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1261)
 
 当前请求路径
 
@@ -5974,9 +6056,29 @@ Defined in: [lib/core.ts:1240](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **req?**: `IncomingMessage` \| `Http2ServerRequest` \| `null`
 
-Defined in: [lib/core.ts:1246](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1246)
+Defined in: [lib/core.ts:1267](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1267)
 
 原始 HTTP 请求对象
+
+***
+
+### rproxy?
+
+> `optional` **rproxy?**: `boolean`
+
+Defined in: [lib/core.ts:1283](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1283)
+
+是否经过反向代理
+
+***
+
+### status?
+
+> `optional` **status?**: `number`
+
+Defined in: [lib/core.ts:1275](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1275)
+
+HTTP 响应状态码
 
 ***
 
@@ -5984,9 +6086,74 @@ Defined in: [lib/core.ts:1246](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **urlFull?**: `string`
 
-Defined in: [lib/core.ts:1242](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1242)
+Defined in: [lib/core.ts:1263](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1263)
 
 站点完整基础 URL
+
+lib/core/interfaces/ILogRetentionConfig.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [lib/core](../index.md) / ILogRetentionConfig
+
+# Interface: ILogRetentionConfig
+
+Defined in: [lib/core.ts:36](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L36)
+
+Master 定时日志清理策略
+
+## Properties
+
+### defaultDays?
+
+> `optional` **defaultDays?**: `number`
+
+Defined in: [lib/core.ts:40](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L40)
+
+其他日志（-error/-warning/-slow/system-* 等）保留天数，默认 30，0 表示不清理
+
+***
+
+### intervalHours?
+
+> `optional` **intervalHours?**: `number`
+
+Defined in: [lib/core.ts:46](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L46)
+
+清理巡检周期（小时），默认 12
+
+***
+
+### monitorDays?
+
+> `optional` **monitorDays?**: `number`
+
+Defined in: [lib/core.ts:42](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L42)
+
+log/monitor 诊断目录保留天数，默认 14，0 表示不按天清理
+
+***
+
+### monitorMaxMb?
+
+> `optional` **monitorMaxMb?**: `number`
+
+Defined in: [lib/core.ts:44](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L44)
+
+log/monitor 总容量上限（MB），默认 1024，0 表示不按容量清理
+
+***
+
+### visitDays?
+
+> `optional` **visitDays?**: `number`
+
+Defined in: [lib/core.ts:38](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L38)
+
+*-visit 访问日志保留天数，默认 14，0 表示不清理
 
 lib/core/interfaces/IMonitorEvent.md
 ---
@@ -5999,7 +6166,7 @@ lib/core/interfaces/IMonitorEvent.md
 
 # Interface: IMonitorEvent
 
-Defined in: [lib/core.ts:1479](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1479)
+Defined in: [lib/core.ts:1529](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1529)
 
 事件原始数据与可读取的文件；data 为 null 时可下载原始记录复盘
 
@@ -6009,7 +6176,7 @@ Defined in: [lib/core.ts:1479](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **data**: `Record`\<`string`, `unknown`\> \| `null`
 
-Defined in: [lib/core.ts:1483](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1483)
+Defined in: [lib/core.ts:1533](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1533)
 
 事件记录 JSON 数据，未成功加载时为 null
 
@@ -6019,7 +6186,7 @@ Defined in: [lib/core.ts:1483](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **files**: [`IMonitorFile`](IMonitorFile.md)[]
 
-Defined in: [lib/core.ts:1487](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1487)
+Defined in: [lib/core.ts:1537](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1537)
 
 关联的可下载诊断文件清单
 
@@ -6029,7 +6196,7 @@ Defined in: [lib/core.ts:1487](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **recordStatus**: `"loaded"` \| `"invalid"` \| `"missing"` \| `"too-large"` \| `"unreadable"`
 
-Defined in: [lib/core.ts:1485](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1485)
+Defined in: [lib/core.ts:1535](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1535)
 
 事件记录文件的读取状态
 
@@ -6039,7 +6206,7 @@ Defined in: [lib/core.ts:1485](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **summary**: [`IMonitorEventSummary`](IMonitorEventSummary.md)
 
-Defined in: [lib/core.ts:1481](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1481)
+Defined in: [lib/core.ts:1531](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1531)
 
 事件摘要
 
@@ -6054,7 +6221,7 @@ lib/core/interfaces/IMonitorEventSummary.md
 
 # Interface: IMonitorEventSummary
 
-Defined in: [lib/core.ts:1449](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1449)
+Defined in: [lib/core.ts:1499](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1499)
 
 已保存监控事件的简短摘要，path 相对于 log/monitor/
 
@@ -6064,7 +6231,7 @@ Defined in: [lib/core.ts:1449](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **path**: `string`
 
-Defined in: [lib/core.ts:1451](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1451)
+Defined in: [lib/core.ts:1501](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1501)
 
 事件目录相对路径
 
@@ -6074,7 +6241,7 @@ Defined in: [lib/core.ts:1451](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **pid**: `number`
 
-Defined in: [lib/core.ts:1453](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1453)
+Defined in: [lib/core.ts:1503](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1503)
 
 触发事件的进程 PID
 
@@ -6084,7 +6251,7 @@ Defined in: [lib/core.ts:1453](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **reasons**: `string`[]
 
-Defined in: [lib/core.ts:1461](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1461)
+Defined in: [lib/core.ts:1511](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1511)
 
 触发告警的指标原因列表
 
@@ -6094,7 +6261,7 @@ Defined in: [lib/core.ts:1461](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **source**: `"main"` \| `"watchdog"`
 
-Defined in: [lib/core.ts:1457](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1457)
+Defined in: [lib/core.ts:1507](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1507)
 
 事件来源：主线程监控或看门狗线程
 
@@ -6104,7 +6271,7 @@ Defined in: [lib/core.ts:1457](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **status**: `string`
 
-Defined in: [lib/core.ts:1459](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1459)
+Defined in: [lib/core.ts:1509](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1509)
 
 事件当前状态或结束原因
 
@@ -6114,7 +6281,7 @@ Defined in: [lib/core.ts:1459](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **time**: `number`
 
-Defined in: [lib/core.ts:1455](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1455)
+Defined in: [lib/core.ts:1505](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1505)
 
 事件确认时间戳，单位 ms
 
@@ -6129,7 +6296,7 @@ lib/core/interfaces/IMonitorFile.md
 
 # Interface: IMonitorFile
 
-Defined in: [lib/core.ts:1465](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1465)
+Defined in: [lib/core.ts:1515](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1515)
 
 监控文件元数据；复杂格式或超过 1 MiB 的文件不提供预览
 
@@ -6139,7 +6306,7 @@ Defined in: [lib/core.ts:1465](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **mtime**: `number`
 
-Defined in: [lib/core.ts:1473](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1473)
+Defined in: [lib/core.ts:1523](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1523)
 
 最后修改时间，单位 ms
 
@@ -6149,7 +6316,7 @@ Defined in: [lib/core.ts:1473](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **name**: `string`
 
-Defined in: [lib/core.ts:1469](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1469)
+Defined in: [lib/core.ts:1519](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1519)
 
 文件名
 
@@ -6159,7 +6326,7 @@ Defined in: [lib/core.ts:1469](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **path**: `string`
 
-Defined in: [lib/core.ts:1467](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1467)
+Defined in: [lib/core.ts:1517](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1517)
 
 文件相对路径
 
@@ -6169,7 +6336,7 @@ Defined in: [lib/core.ts:1467](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **preview**: `"text"` \| `"json"` \| `null`
 
-Defined in: [lib/core.ts:1475](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1475)
+Defined in: [lib/core.ts:1525](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1525)
 
 支持的在线预览格式，不可预览时为 null
 
@@ -6179,9 +6346,147 @@ Defined in: [lib/core.ts:1475](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **size**: `number`
 
-Defined in: [lib/core.ts:1471](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1471)
+Defined in: [lib/core.ts:1521](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1521)
 
 文件字节数
+
+lib/core/log/functions/enqueue.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/core/log](../index.md) / enqueue
+
+# Function: enqueue()
+
+> **enqueue**(`dir`, `filePath`, `line`, `isCsv`): `void`
+
+Defined in: lib/core/log.ts:84
+
+将单条日志加入缓冲队列，满足阈值或超时后批量追加写盘
+
+## Parameters
+
+### dir
+
+`string`
+
+日志目录路径（以 / 结尾）
+
+### filePath
+
+`string`
+
+日志文件完整路径
+
+### line
+
+`string`
+
+已格式化的单行日志（含末尾换行符）
+
+### isCsv
+
+`boolean`
+
+是否为 CSV 格式
+
+## Returns
+
+`void`
+
+lib/core/log/functions/flush.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/core/log](../index.md) / flush
+
+# Function: flush()
+
+> **flush**(): `Promise`\<`void`\>
+
+Defined in: lib/core/log.ts:114
+
+立即将当前所有缓冲日志刷入磁盘并等待落盘完成
+
+## Returns
+
+`Promise`\<`void`\>
+
+所有已入队日志写盘后完成
+
+lib/core/log/functions/resetCache.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/core/log](../index.md) / resetCache
+
+# Function: resetCache()
+
+> **resetCache**(): `void`
+
+Defined in: lib/core/log.ts:126
+
+清空目录与 CSV 表头缓存（主要用于测试或外部清理后重置状态）
+
+## Returns
+
+`void`
+
+lib/core/log/functions/setErrorReporter.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/core/log](../index.md) / setErrorReporter
+
+# Function: setErrorReporter()
+
+> **setErrorReporter**(`reporter`): `void`
+
+Defined in: lib/core/log.ts:73
+
+设置写盘失败时的错误上报函数
+
+## Parameters
+
+### reporter
+
+(`msg`, `err`) => `void`
+
+上报函数
+
+## Returns
+
+`void`
+
+lib/core/log/index.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / lib/core/log
+
+# lib/core/log
+
+## Functions
+
+- [enqueue](functions/enqueue.md)
+- [flush](functions/flush.md)
+- [resetCache](functions/resetCache.md)
+- [setErrorReporter](functions/setErrorReporter.md)
 
 lib/core/namespaces/v/classes/ValiError.md
 ---
@@ -115737,7 +116042,7 @@ lib/core/type-aliases/TPm2Action.md
 
 > **TPm2Action** = `"start"` \| `"stop"` \| `"restart"`
 
-Defined in: [lib/core.ts:900](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L900)
+Defined in: [lib/core.ts:921](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L921)
 
 PM2 操作类型
 
@@ -115754,7 +116059,7 @@ lib/core/variables/globalConfig.md
 
 > `const` **globalConfig**: [`IConfig`](../../../index/interfaces/IConfig.md) & `object`
 
-Defined in: [lib/core.ts:35](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L35)
+Defined in: [lib/core.ts:50](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L50)
 
 全局参数
 
@@ -115786,6 +116091,12 @@ Defined in: [lib/core.ts:35](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 日志格式，csv 或 jsonl，默认 jsonl
 
+### logRetention?
+
+> `optional` **logRetention?**: [`ILogRetentionConfig`](../interfaces/ILogRetentionConfig.md) \| `false`
+
+日志自动清理策略，设为 false 关闭自动清理
+
 ### max
 
 > **max**: `number`
@@ -115797,6 +116108,18 @@ Defined in: [lib/core.ts:35](https://github.com/maiyunnet/kebab/blob/master/lib/
 ### rpcSecret
 
 > **rpcSecret**: `string`
+
+### slowRequestMs?
+
+> `optional` **slowRequestMs?**: `number`
+
+慢接口日志阈值（ms），默认 1000，0 表示关闭
+
+### slowSqlMs?
+
+> `optional` **slowSqlMs?**: `number`
+
+慢 SQL 告警阈值（ms），默认 200，0 表示关闭
 
 lib/core/variables/global.md
 ---
@@ -115811,7 +116134,7 @@ lib/core/variables/global.md
 
 > `const` **global**: `Record`\<`string`, `any`\> = `{}`
 
-Defined in: [lib/core.ts:988](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L988)
+Defined in: [lib/core.ts:1009](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1009)
 
 跨进程全局变量
 
@@ -115828,7 +116151,7 @@ lib/core/variables/RANDOM_L.md
 
 > `const` **RANDOM\_L**: `"abcdefghijklmnopqrstuvwxyz"` = `'abcdefghijklmnopqrstuvwxyz'`
 
-Defined in: [lib/core.ts:131](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L131)
+Defined in: [lib/core.ts:152](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L152)
 
 小写字母字符集
 
@@ -115845,7 +116168,7 @@ lib/core/variables/RANDOM_LN.md
 
 > `const` **RANDOM\_LN**: `string`
 
-Defined in: [lib/core.ts:136](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L136)
+Defined in: [lib/core.ts:157](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L157)
 
 小写字母 + 数字字符集
 
@@ -115862,7 +116185,7 @@ lib/core/variables/RANDOM_LU.md
 
 > `const` **RANDOM\_LU**: `string`
 
-Defined in: [lib/core.ts:138](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L138)
+Defined in: [lib/core.ts:159](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L159)
 
 小写字母 + 大写字母字符集
 
@@ -115879,7 +116202,7 @@ lib/core/variables/RANDOM_LUN.md
 
 > `const` **RANDOM\_LUN**: `string`
 
-Defined in: [lib/core.ts:140](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L140)
+Defined in: [lib/core.ts:161](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L161)
 
 小写字母 + 大写字母 + 数字字符集
 
@@ -115896,7 +116219,7 @@ lib/core/variables/RANDOM_LUNS.md
 
 > `const` **RANDOM\_LUNS**: `string`
 
-Defined in: [lib/core.ts:144](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L144)
+Defined in: [lib/core.ts:165](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L165)
 
 小写字母 + 大写字母 + 数字字符集 + 特殊字符字符集
 
@@ -115913,7 +116236,7 @@ lib/core/variables/RANDOM_N.md
 
 > `const` **RANDOM\_N**: `"0123456789"` = `'0123456789'`
 
-Defined in: [lib/core.ts:127](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L127)
+Defined in: [lib/core.ts:148](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L148)
 
 数字字符集
 
@@ -115930,7 +116253,7 @@ lib/core/variables/RANDOM_U.md
 
 > `const` **RANDOM\_U**: `"ABCDEFGHIJKLMNOPQRSTUVWXYZ"` = `'ABCDEFGHIJKLMNOPQRSTUVWXYZ'`
 
-Defined in: [lib/core.ts:129](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L129)
+Defined in: [lib/core.ts:150](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L150)
 
 大写字母字符集
 
@@ -115947,7 +116270,7 @@ lib/core/variables/RANDOM_UN.md
 
 > `const` **RANDOM\_UN**: `string`
 
-Defined in: [lib/core.ts:134](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L134)
+Defined in: [lib/core.ts:155](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L155)
 
 大写字母 + 数字字符集
 
@@ -115964,7 +116287,7 @@ lib/core/variables/RANDOM_V.md
 
 > `const` **RANDOM\_V**: `"ACEFGHJKLMNPRSTWXY34567"` = `'ACEFGHJKLMNPRSTWXY34567'`
 
-Defined in: [lib/core.ts:142](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L142)
+Defined in: [lib/core.ts:163](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L163)
 
 验证码字符集
 
@@ -115981,7 +116304,7 @@ lib/core/variables/REAL_IP_CF.md
 
 > `const` **REAL\_IP\_CF**: `"cf-connecting-ip"` = `'cf-connecting-ip'`
 
-Defined in: [lib/core.ts:424](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L424)
+Defined in: [lib/core.ts:445](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L445)
 
 使用的是 Cloudflare
 
@@ -115998,7 +116321,7 @@ lib/core/variables/REAL_IP_EO.md
 
 > `const` **REAL\_IP\_EO**: `"eo-connecting-ip"` = `'eo-connecting-ip'`
 
-Defined in: [lib/core.ts:426](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L426)
+Defined in: [lib/core.ts:447](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L447)
 
 使用的是 EO
 
@@ -116015,7 +116338,7 @@ lib/core/variables/REAL_IP_X.md
 
 > `const` **REAL\_IP\_X**: `"x-forwarded-for"` = `'x-forwarded-for'`
 
-Defined in: [lib/core.ts:422](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L422)
+Defined in: [lib/core.ts:443](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L443)
 
 使用 X-Forwarded-For 的 CDN 厂商
 
@@ -117959,7 +118282,7 @@ Defined in: [lib/db/conn.ts:64](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **beginTransaction**(`logError?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/db/conn.ts:379](https://github.com/maiyunnet/kebab/blob/master/lib/db/conn.ts#L379)
+Defined in: [lib/db/conn.ts:383](https://github.com/maiyunnet/kebab/blob/master/lib/db/conn.ts#L383)
 
 开启事务，只能在独占连接中使用
 
@@ -117983,7 +118306,7 @@ Defined in: [lib/db/conn.ts:379](https://github.com/maiyunnet/kebab/blob/master/
 
 > **commit**(): `Promise`\<`boolean`\>
 
-Defined in: [lib/db/conn.ts:409](https://github.com/maiyunnet/kebab/blob/master/lib/db/conn.ts#L409)
+Defined in: [lib/db/conn.ts:413](https://github.com/maiyunnet/kebab/blob/master/lib/db/conn.ts#L413)
 
 #### Returns
 
@@ -117995,7 +118318,7 @@ Defined in: [lib/db/conn.ts:409](https://github.com/maiyunnet/kebab/blob/master/
 
 > **end**(): `Promise`\<`boolean`\>
 
-Defined in: [lib/db/conn.ts:362](https://github.com/maiyunnet/kebab/blob/master/lib/db/conn.ts#L362)
+Defined in: [lib/db/conn.ts:366](https://github.com/maiyunnet/kebab/blob/master/lib/db/conn.ts#L366)
 
 关闭连接，一般情况下不使用
 
@@ -118009,7 +118332,7 @@ Defined in: [lib/db/conn.ts:362](https://github.com/maiyunnet/kebab/blob/master/
 
 > **execute**(`sql`, `values?`): `Promise`\<[`IPacket`](../../interfaces/IPacket.md)\>
 
-Defined in: [lib/db/conn.ts:277](https://github.com/maiyunnet/kebab/blob/master/lib/db/conn.ts#L277)
+Defined in: [lib/db/conn.ts:279](https://github.com/maiyunnet/kebab/blob/master/lib/db/conn.ts#L279)
 
 执行一条 SQL 并获得影响行数对象 packet
 
@@ -118251,7 +118574,7 @@ Defined in: [lib/db/conn.ts:156](https://github.com/maiyunnet/kebab/blob/master/
 
 > **rollback**(): `Promise`\<`boolean`\>
 
-Defined in: [lib/db/conn.ts:429](https://github.com/maiyunnet/kebab/blob/master/lib/db/conn.ts#L429)
+Defined in: [lib/db/conn.ts:433](https://github.com/maiyunnet/kebab/blob/master/lib/db/conn.ts#L433)
 
 #### Returns
 
@@ -132557,7 +132880,7 @@ lib/undici/interfaces/IMproxyOptions.md
 
 # Interface: IMproxyOptions
 
-Defined in: [lib/undici.ts:1036](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1036)
+Defined in: [lib/undici.ts:1040](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1040)
 
 正向代理请求的传入参数选项
 
@@ -132567,7 +132890,7 @@ Defined in: [lib/undici.ts:1036](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **filter?**: (`h`) => `boolean`
 
-Defined in: [lib/undici.ts:1054](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1054)
+Defined in: [lib/undici.ts:1058](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1058)
 
 过滤 header，返回 true 则留下
 
@@ -132587,7 +132910,7 @@ Defined in: [lib/undici.ts:1054](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **follow?**: `number`
 
-Defined in: [lib/undici.ts:1042](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1042)
+Defined in: [lib/undici.ts:1046](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1046)
 
 追踪 location 次数，0 为不追踪，默认为 0
 
@@ -132597,7 +132920,7 @@ Defined in: [lib/undici.ts:1042](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **headers?**: [`THttpHeaders`](../type-aliases/THttpHeaders.md)
 
-Defined in: [lib/undici.ts:1048](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1048)
+Defined in: [lib/undici.ts:1052](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1052)
 
 自定义请求头
 
@@ -132607,7 +132930,7 @@ Defined in: [lib/undici.ts:1048](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
 
-Defined in: [lib/undici.ts:1044](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1044)
+Defined in: [lib/undici.ts:1048](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1048)
 
 自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
 
@@ -132617,7 +132940,7 @@ Defined in: [lib/undici.ts:1044](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **keepAliveTimeout?**: `number`
 
-Defined in: [lib/undici.ts:1050](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1050)
+Defined in: [lib/undici.ts:1054](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1054)
 
 空闲连接允许复用的最长秒数；非正数或无效值按未设置处理；默认无服务端提示时为 4 秒，有提示时采用提示值减 2 秒且最多 600 秒
 
@@ -132627,7 +132950,7 @@ Defined in: [lib/undici.ts:1050](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **local?**: `string`
 
-Defined in: [lib/undici.ts:1046](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1046)
+Defined in: [lib/undici.ts:1050](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1050)
 
 使用的本地网卡 IP
 
@@ -132637,7 +132960,7 @@ Defined in: [lib/undici.ts:1046](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **proxyMode?**: `"request"` \| `"passthrough"`
 
-Defined in: [lib/undici.ts:1038](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1038)
+Defined in: [lib/undici.ts:1042](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1042)
 
 默认 passthrough 保留已有来源头；request 清理来源头；两者均使用目标 Host
 
@@ -132647,7 +132970,7 @@ Defined in: [lib/undici.ts:1038](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **reuse?**: `string` \| `Agent` \| `ProxyAgent`
 
-Defined in: [lib/undici.ts:1056](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1056)
+Defined in: [lib/undici.ts:1060](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1060)
 
 默认为 default
 
@@ -132657,7 +132980,7 @@ Defined in: [lib/undici.ts:1056](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **reuseTimeout?**: `number`
 
-Defined in: [lib/undici.ts:1052](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1052)
+Defined in: [lib/undici.ts:1056](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1056)
 
 连接建立后允许承接新请求的最长秒数；非正数或无效值按未设置处理；达到后不再复用但不会中断在途请求，默认不限制
 
@@ -132667,7 +132990,7 @@ Defined in: [lib/undici.ts:1052](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **timeout?**: `number`
 
-Defined in: [lib/undici.ts:1040](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1040)
+Defined in: [lib/undici.ts:1044](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1044)
 
 秒数，默认 300 秒
 
@@ -132682,7 +133005,7 @@ lib/undici/interfaces/IRequestOptions.md
 
 # Interface: IRequestOptions
 
-Defined in: [lib/undici.ts:993](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L993)
+Defined in: [lib/undici.ts:997](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L997)
 
 请求的传入参数选项
 
@@ -132692,7 +133015,7 @@ Defined in: [lib/undici.ts:993](https://github.com/maiyunnet/kebab/blob/master/l
 
 > `optional` **cookie?**: `Record`\<`string`, [`ICookie`](../../cookie/interfaces/ICookie.md)\>
 
-Defined in: [lib/undici.ts:1028](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1028)
+Defined in: [lib/undici.ts:1032](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1032)
 
 cookie 托管对象
 
@@ -132702,7 +133025,7 @@ cookie 托管对象
 
 > `optional` **follow?**: `number`
 
-Defined in: [lib/undici.ts:1005](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1005)
+Defined in: [lib/undici.ts:1009](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1009)
 
 追踪 location 次数，0 为不追踪，默认为 0
 
@@ -132712,7 +133035,7 @@ Defined in: [lib/undici.ts:1005](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **headers?**: [`THttpHeaders`](../type-aliases/THttpHeaders.md)
 
-Defined in: [lib/undici.ts:1010](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1010)
+Defined in: [lib/undici.ts:1014](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1014)
 
 ***
 
@@ -132720,7 +133043,7 @@ Defined in: [lib/undici.ts:1010](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
 
-Defined in: [lib/undici.ts:1007](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1007)
+Defined in: [lib/undici.ts:1011](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1011)
 
 自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
 
@@ -132730,7 +133053,7 @@ Defined in: [lib/undici.ts:1007](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **keep?**: `boolean`
 
-Defined in: [lib/undici.ts:1020](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1020)
+Defined in: [lib/undici.ts:1024](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1024)
 
 连接是否保持长连接（即是否允许复用），默认为 true
 
@@ -132740,7 +133063,7 @@ Defined in: [lib/undici.ts:1020](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **keepAliveTimeout?**: `number`
 
-Defined in: [lib/undici.ts:1022](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1022)
+Defined in: [lib/undici.ts:1026](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1026)
 
 空闲连接允许复用的最长秒数；非正数或无效值按未设置处理；默认无服务端提示时为 4 秒，有提示时采用提示值减 2 秒且最多 600 秒；自定义 Agent 由其自身配置
 
@@ -132750,7 +133073,7 @@ Defined in: [lib/undici.ts:1022](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **local?**: `string`
 
-Defined in: [lib/undici.ts:1009](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1009)
+Defined in: [lib/undici.ts:1013](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1013)
 
 ***
 
@@ -132758,7 +133081,7 @@ Defined in: [lib/undici.ts:1009](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **log?**: `boolean`
 
-Defined in: [lib/undici.ts:1030](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1030)
+Defined in: [lib/undici.ts:1034](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1034)
 
 若有异常写入文件日志，默认为 true
 
@@ -132768,7 +133091,7 @@ Defined in: [lib/undici.ts:1030](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **method?**: `"GET"` \| `"POST"` \| `"PUT"` \| `"DELETE"` \| `"OPTIONS"`
 
-Defined in: [lib/undici.ts:994](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L994)
+Defined in: [lib/undici.ts:998](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L998)
 
 ***
 
@@ -132776,7 +133099,7 @@ Defined in: [lib/undici.ts:994](https://github.com/maiyunnet/kebab/blob/master/l
 
 > `optional` **mproxy?**: `object`
 
-Defined in: [lib/undici.ts:1012](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1012)
+Defined in: [lib/undici.ts:1016](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1016)
 
 正向 mproxy 代理，url 如 https://xxx/abc
 
@@ -132804,7 +133127,7 @@ Defined in: [lib/undici.ts:1012](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **retry?**: `number`
 
-Defined in: [lib/undici.ts:999](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L999)
+Defined in: [lib/undici.ts:1003](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1003)
 
 网络异常后的重试次数，默认 0；流式请求体不可重试，非幂等请求需由调用方保证安全
 
@@ -132814,7 +133137,7 @@ Defined in: [lib/undici.ts:999](https://github.com/maiyunnet/kebab/blob/master/l
 
 > `optional` **retryJson?**: `number`
 
-Defined in: [lib/undici.ts:1001](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1001)
+Defined in: [lib/undici.ts:1005](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1005)
 
 JSON 解析失败或重试验证未通过后的重试次数，默认 0；仅适用于 ResponseJson 快捷方法，非幂等请求需由调用方保证安全
 
@@ -132824,7 +133147,7 @@ JSON 解析失败或重试验证未通过后的重试次数，默认 0；仅适�
 
 > `optional` **retryJsonHandler?**: (`json`) => `boolean`
 
-Defined in: [lib/undici.ts:1003](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1003)
+Defined in: [lib/undici.ts:1007](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1007)
 
 JSON 重试验证方法；返回 false 时按 retryJson 的设置重试，耗尽后仍返回最后一次解析结果，业务结果由调用方判断；仅适用于 ResponseJson 快捷方法
 
@@ -132844,7 +133167,7 @@ JSON 重试验证方法；返回 false 时按 retryJson 的设置重试，耗尽
 
 > `optional` **reuse?**: `string` \| `Agent` \| `ProxyAgent`
 
-Defined in: [lib/undici.ts:1026](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1026)
+Defined in: [lib/undici.ts:1030](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1030)
 
 复用池名/Agent，默认为 default
 
@@ -132854,7 +133177,7 @@ Defined in: [lib/undici.ts:1026](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **reuseTimeout?**: `number`
 
-Defined in: [lib/undici.ts:1024](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1024)
+Defined in: [lib/undici.ts:1028](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1028)
 
 连接建立后允许承接新请求的最长秒数；非正数或无效值按未设置处理；达到后不再复用但不会中断在途请求，默认不限制；自定义 Agent 由其自身配置
 
@@ -132864,7 +133187,7 @@ Defined in: [lib/undici.ts:1024](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **save?**: `string`
 
-Defined in: [lib/undici.ts:1008](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1008)
+Defined in: [lib/undici.ts:1012](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1012)
 
 ***
 
@@ -132872,7 +133195,7 @@ Defined in: [lib/undici.ts:1008](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **signal?**: `AbortSignal`
 
-Defined in: [lib/undici.ts:1032](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1032)
+Defined in: [lib/undici.ts:1036](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1036)
 
 请求中止信号
 
@@ -132882,7 +133205,7 @@ Defined in: [lib/undici.ts:1032](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **timeout?**: `number`
 
-Defined in: [lib/undici.ts:997](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L997)
+Defined in: [lib/undici.ts:1001](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1001)
 
 秒数，默认 300 秒
 
@@ -132892,7 +133215,7 @@ Defined in: [lib/undici.ts:997](https://github.com/maiyunnet/kebab/blob/master/l
 
 > `optional` **type?**: `"form"` \| `"json"`
 
-Defined in: [lib/undici.ts:995](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L995)
+Defined in: [lib/undici.ts:999](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L999)
 
 lib/undici/interfaces/IRproxyOptions.md
 ---
@@ -132905,7 +133228,7 @@ lib/undici/interfaces/IRproxyOptions.md
 
 # Interface: IRproxyOptions
 
-Defined in: [lib/undici.ts:1060](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1060)
+Defined in: [lib/undici.ts:1064](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1064)
 
 反向代理请求的传入参数选项
 
@@ -132919,7 +133242,7 @@ Defined in: [lib/undici.ts:1060](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **body?**: `string` \| `Buffer`\<`ArrayBufferLike`\> \| `Readable`
 
-Defined in: [lib/undici.ts:1086](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1086)
+Defined in: [lib/undici.ts:1090](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1090)
 
 手动传入请求体（优先于原始 req 流），用于 req 流已消费后仍需转发 body 的场景
 
@@ -132929,7 +133252,7 @@ Defined in: [lib/undici.ts:1086](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **filter?**: (`h`) => `boolean`
 
-Defined in: [lib/undici.ts:1076](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1076)
+Defined in: [lib/undici.ts:1080](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1080)
 
 过滤 header，返回 true 则留下
 
@@ -132949,7 +133272,7 @@ Defined in: [lib/undici.ts:1076](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **follow?**: `number`
 
-Defined in: [lib/undici.ts:1064](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1064)
+Defined in: [lib/undici.ts:1068](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1068)
 
 追踪 location 次数，0 为不追踪，默认为 0
 
@@ -132959,7 +133282,7 @@ Defined in: [lib/undici.ts:1064](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **headers?**: [`THttpHeaders`](../type-aliases/THttpHeaders.md)
 
-Defined in: [lib/undici.ts:1070](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1070)
+Defined in: [lib/undici.ts:1074](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1074)
 
 自定义请求头
 
@@ -132969,7 +133292,7 @@ Defined in: [lib/undici.ts:1070](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
 
-Defined in: [lib/undici.ts:1066](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1066)
+Defined in: [lib/undici.ts:1070](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1070)
 
 自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
 
@@ -132979,7 +133302,7 @@ Defined in: [lib/undici.ts:1066](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **keepAliveTimeout?**: `number`
 
-Defined in: [lib/undici.ts:1072](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1072)
+Defined in: [lib/undici.ts:1076](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1076)
 
 空闲连接允许复用的最长秒数；非正数或无效值按未设置处理；默认无服务端提示时为 4 秒，有提示时采用提示值减 2 秒且最多 600 秒
 
@@ -132989,7 +133312,7 @@ Defined in: [lib/undici.ts:1072](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **local?**: `string`
 
-Defined in: [lib/undici.ts:1068](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1068)
+Defined in: [lib/undici.ts:1072](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1072)
 
 使用的本地网卡 IP
 
@@ -132999,7 +133322,7 @@ Defined in: [lib/undici.ts:1068](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **mproxy?**: `object`
 
-Defined in: [lib/undici.ts:1078](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1078)
+Defined in: [lib/undici.ts:1082](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1082)
 
 正向 mproxy 代理，url 如 https://xxx/abc
 
@@ -133044,7 +133367,7 @@ reverse 的协议和 IP 仅取实际连接，不信任来路代理头；可信�
 
 > `optional` **querys?**: `Record`\<`string`, `any`\>
 
-Defined in: [lib/undici.ts:1088](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1088)
+Defined in: [lib/undici.ts:1092](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1092)
 
 自定义 GET 查询参数，传入后直接替换代理目标 URL 的整个 query string
 
@@ -133054,7 +133377,7 @@ Defined in: [lib/undici.ts:1088](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **reuse?**: `string` \| `Agent` \| `ProxyAgent`
 
-Defined in: [lib/undici.ts:1090](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1090)
+Defined in: [lib/undici.ts:1094](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1094)
 
 默认为 default
 
@@ -133064,7 +133387,7 @@ Defined in: [lib/undici.ts:1090](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **reuseTimeout?**: `number`
 
-Defined in: [lib/undici.ts:1074](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1074)
+Defined in: [lib/undici.ts:1078](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1078)
 
 连接建立后允许承接新请求的最长秒数；非正数或无效值按未设置处理；达到后不再复用但不会中断在途请求，默认不限制
 
@@ -133074,7 +133397,7 @@ Defined in: [lib/undici.ts:1074](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **timeout?**: `number`
 
-Defined in: [lib/undici.ts:1062](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1062)
+Defined in: [lib/undici.ts:1066](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1066)
 
 秒数，默认 300 秒
 
@@ -133793,7 +134116,7 @@ lib/undici/type-aliases/THttpHeaders.md
 
 > **THttpHeaders** = `http.IncomingHttpHeaders` & `object`
 
-Defined in: [lib/undici.ts:1094](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1094)
+Defined in: [lib/undici.ts:1098](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1098)
 
 http headers
 
@@ -136961,7 +137284,7 @@ sys/ctr/classes/Ctr.md
 
 # Class: Ctr
 
-Defined in: [sys/ctr.ts:181](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L181)
+Defined in: [sys/ctr.ts:185](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L185)
 
 ## Constructors
 
@@ -136969,7 +137292,7 @@ Defined in: [sys/ctr.ts:181](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **new Ctr**(`config`, `req`, `res?`): `Ctr`
 
-Defined in: [sys/ctr.ts:246](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L246)
+Defined in: [sys/ctr.ts:275](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L275)
 
 #### Parameters
 
@@ -136995,7 +137318,7 @@ Defined in: [sys/ctr.ts:246](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_action**: `string` = `''`
 
-Defined in: [sys/ctr.ts:187](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L187)
+Defined in: [sys/ctr.ts:191](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L191)
 
 当前的 action 名
 
@@ -137005,7 +137328,7 @@ Defined in: [sys/ctr.ts:187](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_cacheTTL**: `number`
 
-Defined in: [sys/ctr.ts:217](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L217)
+Defined in: [sys/ctr.ts:221](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L221)
 
 页面浏览器客户端缓存（单位：秒）
 
@@ -137015,7 +137338,7 @@ Defined in: [sys/ctr.ts:217](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` `readonly` **\_config**: [`IConfig`](../../../index/interfaces/IConfig.md)
 
-Defined in: [sys/ctr.ts:232](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L232)
+Defined in: [sys/ctr.ts:261](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L261)
 
 vhost 的 kebab.json 以及全局常量
 
@@ -137025,7 +137348,7 @@ vhost 的 kebab.json 以及全局常量
 
 > `protected` **\_cookie**: `Record`\<`string`, `string`\> = `{}`
 
-Defined in: [sys/ctr.ts:208](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L208)
+Defined in: [sys/ctr.ts:212](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L212)
 
 Cookie 数组
 
@@ -137035,7 +137358,7 @@ Cookie 数组
 
 > `protected` **\_files**: `Record`\<`string`, [`IPostFile`](../../../index/interfaces/IPostFile.md) \| [`IPostFile`](../../../index/interfaces/IPostFile.md)[]\> = `{}`
 
-Defined in: [sys/ctr.ts:205](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L205)
+Defined in: [sys/ctr.ts:209](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L209)
 
 上传的文件列表
 
@@ -137045,7 +137368,7 @@ Defined in: [sys/ctr.ts:205](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_get**: `Record`\<`string`, `string`\>
 
-Defined in: [sys/ctr.ts:193](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L193)
+Defined in: [sys/ctr.ts:197](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L197)
 
 GET 数据
 
@@ -137055,7 +137378,7 @@ GET 数据
 
 > `protected` **\_headers**: `IncomingHttpHeaders` = `{}`
 
-Defined in: [sys/ctr.ts:190](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L190)
+Defined in: [sys/ctr.ts:194](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L194)
 
 请求的 header 列表，key 均为小写
 
@@ -137065,7 +137388,7 @@ Defined in: [sys/ctr.ts:190](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_httpCode**: `number` = `0`
 
-Defined in: [sys/ctr.ts:226](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L226)
+Defined in: [sys/ctr.ts:255](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L255)
 
 自定义 http code
 
@@ -137075,7 +137398,7 @@ Defined in: [sys/ctr.ts:226](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_input**: `string` = `''`
 
-Defined in: [sys/ctr.ts:202](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L202)
+Defined in: [sys/ctr.ts:206](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L206)
 
 原始 input 字符串
 
@@ -137085,7 +137408,7 @@ Defined in: [sys/ctr.ts:202](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_locale**: `string` = `'en'`
 
-Defined in: [sys/ctr.ts:229](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L229)
+Defined in: [sys/ctr.ts:258](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L258)
 
 当前语言名
 
@@ -137095,7 +137418,7 @@ Defined in: [sys/ctr.ts:229](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_localeData**: `Record`\<`string`, `Record`\<`string`, `string`\>\> = `{}`
 
-Defined in: [sys/ctr.ts:244](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L244)
+Defined in: [sys/ctr.ts:273](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L273)
 
 本 ctr 的 locale data
 
@@ -137105,7 +137428,7 @@ Defined in: [sys/ctr.ts:244](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_localeFiles**: `string`[] = `[]`
 
-Defined in: [sys/ctr.ts:241](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L241)
+Defined in: [sys/ctr.ts:270](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L270)
 
 本 ctr 已加载的语言文件列表
 
@@ -137115,9 +137438,31 @@ Defined in: [sys/ctr.ts:241](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_param**: `string`[] = `[]`
 
-Defined in: [sys/ctr.ts:184](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L184)
+Defined in: [sys/ctr.ts:188](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L188)
 
 路由参数序列数组
+
+***
+
+### \_perf?
+
+> `protected` `optional` **\_perf?**: `object`
+
+Defined in: [sys/ctr.ts:224](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L224)
+
+请求级性能与慢日志追踪对象，由 child 传入并在 middle 与控制器间共享
+
+#### rproxy?
+
+> `optional` **rproxy?**: `boolean`
+
+#### slowMs?
+
+> `optional` **slowMs?**: `number`
+
+#### staticFile?
+
+> `optional` **staticFile?**: `boolean`
 
 ***
 
@@ -137125,7 +137470,7 @@ Defined in: [sys/ctr.ts:184](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_post**: `Record`\<`string`, [`Json`](../../../index/type-aliases/Json.md)\> = `{}`
 
-Defined in: [sys/ctr.ts:199](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L199)
+Defined in: [sys/ctr.ts:203](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L203)
 
 POST 数据
 
@@ -137135,7 +137480,7 @@ POST 数据
 
 > `protected` **\_rawPost**: `Record`\<`string`, [`Json`](../../../index/type-aliases/Json.md)\> = `{}`
 
-Defined in: [sys/ctr.ts:196](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L196)
+Defined in: [sys/ctr.ts:200](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L200)
 
 原始 POST 数据
 
@@ -137145,7 +137490,7 @@ Defined in: [sys/ctr.ts:196](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` `readonly` **\_req**: `IncomingMessage` \| `Http2ServerRequest`
 
-Defined in: [sys/ctr.ts:234](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L234)
+Defined in: [sys/ctr.ts:263](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L263)
 
 ***
 
@@ -137153,7 +137498,7 @@ Defined in: [sys/ctr.ts:234](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` `readonly` **\_res**: `Http2ServerResponse`\<`Http2ServerRequest`\> \| `ServerResponse`\<`IncomingMessage`\>
 
-Defined in: [sys/ctr.ts:236](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L236)
+Defined in: [sys/ctr.ts:265](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L265)
 
 ***
 
@@ -137161,7 +137506,7 @@ Defined in: [sys/ctr.ts:236](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_responseRate**: `number` = `0`
 
-Defined in: [sys/ctr.ts:220](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L220)
+Defined in: [sys/ctr.ts:249](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L249)
 
 单个 HTTP 响应的正文限速，单位为字节/秒，默认 0 表示不限速
 
@@ -137171,7 +137516,7 @@ Defined in: [sys/ctr.ts:220](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_sess**: [`Session`](../../../lib/session/classes/Session.md) \| `null` = `null`
 
-Defined in: [sys/ctr.ts:214](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L214)
+Defined in: [sys/ctr.ts:218](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L218)
 
 Session --- 对象
 
@@ -137181,7 +137526,7 @@ Session --- 对象
 
 > `protected` **\_session**: `Record`\<`string`, `any`\> = `{}`
 
-Defined in: [sys/ctr.ts:211](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L211)
+Defined in: [sys/ctr.ts:215](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L215)
 
 Session 数组
 
@@ -137191,7 +137536,7 @@ Session 数组
 
 > `protected` `readonly` **\_socket**: [`Socket`](../../../lib/ws/classes/Socket.md)
 
-Defined in: [sys/ctr.ts:238](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L238)
+Defined in: [sys/ctr.ts:267](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L267)
 
 ***
 
@@ -137199,7 +137544,7 @@ Defined in: [sys/ctr.ts:238](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` `optional` **\_timer?**: `object`
 
-Defined in: [sys/ctr.ts:271](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L271)
+Defined in: [sys/ctr.ts:300](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L300)
 
 timeout 的 timer
 
@@ -137225,7 +137570,7 @@ timeout 的 timer
 
 > `protected` **\_xsrf**: `string` = `''`
 
-Defined in: [sys/ctr.ts:223](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L223)
+Defined in: [sys/ctr.ts:252](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L252)
 
 XSRF TOKEN 值
 
@@ -137237,7 +137582,7 @@ XSRF TOKEN 值
 
 > **get** `protected` **\_isAvail**(): `boolean`
 
-Defined in: [sys/ctr.ts:260](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L260)
+Defined in: [sys/ctr.ts:289](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L289)
 
 当前用户连接是否还在连接中
 
@@ -137247,13 +137592,47 @@ Defined in: [sys/ctr.ts:260](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 ***
 
+### \_slowMs
+
+#### Get Signature
+
+> **get** `protected` **\_slowMs**(): `number` \| `undefined`
+
+Defined in: [sys/ctr.ts:234](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L234)
+
+获取当前请求的慢接口日志阈值（单位：毫秒），undefined 沿用全局 slowRequestMs，0 表示不记录慢日志
+
+##### Returns
+
+`number` \| `undefined`
+
+#### Set Signature
+
+> **set** `protected` **\_slowMs**(`ms`): `void`
+
+Defined in: [sys/ctr.ts:239](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L239)
+
+设置当前请求的慢接口日志阈值（单位：毫秒），0 表示不记录慢日志
+
+##### Parameters
+
+###### ms
+
+`number` \| `undefined`
+
+##### Returns
+
+`void`
+
+***
+
 ### timeout
 
 #### Get Signature
 
 > **get** **timeout**(): `number`
 
-Defined in: [sys/ctr.ts:278](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L278)
+Defined in: [sys/ctr.ts:307](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L307)
 
 获取当前过期时间（毫秒）
 
@@ -137265,7 +137644,7 @@ Defined in: [sys/ctr.ts:278](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **set** **timeout**(`num`): `void`
 
-Defined in: [sys/ctr.ts:285](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L285)
+Defined in: [sys/ctr.ts:314](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L314)
 
 设置当前过期时间（毫秒）
 
@@ -137285,7 +137664,7 @@ Defined in: [sys/ctr.ts:285](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_asyncTask**(`func`): `void`
 
-Defined in: [sys/ctr.ts:319](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L319)
+Defined in: [sys/ctr.ts:348](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L348)
 
 执行一段跳出堆栈的异步代码，代码执行完成前，热更新不会杀死当面进程 且 ftmp 临时文件不会被清除
 
@@ -137307,7 +137686,7 @@ Defined in: [sys/ctr.ts:319](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_checkInput**(`input`, `rule`, `rtn`): `boolean`
 
-Defined in: [sys/ctr.ts:783](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L783)
+Defined in: [sys/ctr.ts:823](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L823)
 
 检测提交的数据类型
 
@@ -137341,7 +137720,7 @@ Defined in: [sys/ctr.ts:783](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_checkXInput**(`input`, `rule`, `rtn`, `ignore?`): `boolean`
 
-Defined in: [sys/ctr.ts:971](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L971)
+Defined in: [sys/ctr.ts:1011](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1011)
 
 检测提交的数据类型（会检测 XSRF）
 
@@ -137381,7 +137760,7 @@ Defined in: [sys/ctr.ts:971](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_cross**(`opt?`): `boolean`
 
-Defined in: [sys/ctr.ts:1233](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1233)
+Defined in: [sys/ctr.ts:1273](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1273)
 
 开启跨域请求
 
@@ -137426,7 +137805,7 @@ Defined in: [sys/ctr.ts:1233](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_device**(): `"unknown"` \| `"android"` \| `"linux"` \| `"windows"` \| `"macintosh"` \| `"ipad"`
 
-Defined in: [sys/ctr.ts:1024](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1024)
+Defined in: [sys/ctr.ts:1064](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1064)
 
 根据用户 ua 获取当前用户的设备类型
 
@@ -137440,7 +137819,7 @@ Defined in: [sys/ctr.ts:1024](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_enabledXsrf**(`opt?`): `void`
 
-Defined in: [sys/ctr.ts:991](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L991)
+Defined in: [sys/ctr.ts:1031](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1031)
 
 当前页面开启 XSRF 支持（主要检测 cookie 是否存在）
 如果当前页面有 CDN，请不要使用
@@ -137463,7 +137842,7 @@ Defined in: [sys/ctr.ts:991](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_end**(`code?`, `reason?`): `void`
 
-Defined in: [sys/ctr.ts:1344](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1344)
+Defined in: [sys/ctr.ts:1384](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1384)
 
 主动关闭当前 socket 连接
 
@@ -137491,7 +137870,7 @@ WebSocket 关闭码
 
 > `protected` **\_getBasicAuth**(`user`, `pwd`): `string`
 
-Defined in: [sys/ctr.ts:1017](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1017)
+Defined in: [sys/ctr.ts:1057](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1057)
 
 获取 Auth 字符串，用于客户端提交
 
@@ -137519,7 +137898,7 @@ Defined in: [sys/ctr.ts:1017](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_getLocale**(): `string`
 
-Defined in: [sys/ctr.ts:1224](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1224)
+Defined in: [sys/ctr.ts:1264](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1264)
 
 获取当前语言名
 
@@ -137533,7 +137912,7 @@ Defined in: [sys/ctr.ts:1224](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_getLocaleJsonString**(): `string`
 
-Defined in: [sys/ctr.ts:1212](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1212)
+Defined in: [sys/ctr.ts:1252](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1252)
 
 根据当前后台语言包设置情况获取 JSON 字符串传输到前台
 
@@ -137549,7 +137928,7 @@ string
 
 > `protected` **\_getMemoryUsage**(): `number`
 
-Defined in: [sys/ctr.ts:469](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L469)
+Defined in: [sys/ctr.ts:498](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L498)
 
 获取截止当前内存的使用情况
 
@@ -137563,7 +137942,7 @@ Defined in: [sys/ctr.ts:469](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_getRunTime**(`ms?`): `number`
 
-Defined in: [sys/ctr.ts:461](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L461)
+Defined in: [sys/ctr.ts:490](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L490)
 
 获取截止当前时间的总运行时间
 
@@ -137585,7 +137964,7 @@ Defined in: [sys/ctr.ts:461](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_handleFormData**(`events?`, `limits?`): `Promise`\<`boolean`\>
 
-Defined in: [sys/ctr.ts:1354](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1354)
+Defined in: [sys/ctr.ts:1394](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1394)
 
 获取 formdata 的信息
 
@@ -137615,7 +137994,7 @@ Defined in: [sys/ctr.ts:1354](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **\_l**(`key`, `data?`): `string`
 
-Defined in: [sys/ctr.ts:1277](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1277)
+Defined in: [sys/ctr.ts:1317](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1317)
 
 获取语言包值
 
@@ -137641,7 +138020,7 @@ Defined in: [sys/ctr.ts:1277](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_loadData**\<`T`\>(`dataPath`): `Promise`\<`false` \| `T` \| `null`\>
 
-Defined in: [sys/ctr.ts:1097](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1097)
+Defined in: [sys/ctr.ts:1137](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1137)
 
 获取 data JSON 数据
 
@@ -137669,7 +138048,7 @@ data 目录下的文件路径（不含 .json 扩展名）
 
 > `protected` **\_loadLocale**(`loc`, `pkg?`): `Promise`\<`boolean`\>
 
-Defined in: [sys/ctr.ts:1156](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1156)
+Defined in: [sys/ctr.ts:1196](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1196)
 
 设定语言并加载语言包
 
@@ -137697,7 +138076,7 @@ Defined in: [sys/ctr.ts:1156](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_loadReactPage**(`path`, `props?`, `opt?`): `Promise`\<`string`\>
 
-Defined in: [sys/ctr.ts:509](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L509)
+Defined in: [sys/ctr.ts:538](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L538)
 
 加载 React 全页面进行 SSR 渲染，组件需渲染完整 HTML 文档（含 html/head/body），无需 EJS
 框架自动注入 props：_urlBase/_urlFull/_urlStc/_staticVer/_staticPath/_staticPathFull
@@ -137734,7 +138113,7 @@ Defined in: [sys/ctr.ts:509](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_loadView**(`viewPath`, `data?`): `Promise`\<`string`\>
 
-Defined in: [sys/ctr.ts:478](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L478)
+Defined in: [sys/ctr.ts:507](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L507)
 
 加载视图
 
@@ -137760,7 +138139,7 @@ Defined in: [sys/ctr.ts:478](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_location**(`location`, `httpCode?`): `false`
 
-Defined in: [sys/ctr.ts:1122](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1122)
+Defined in: [sys/ctr.ts:1162](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1162)
 
 跳转，支持相对本项目根路径的路径或绝对路径
 
@@ -137788,7 +138167,7 @@ HTTP 重定向状态码，默认 302
 
 > `protected` **\_ping**(`data?`): `boolean`
 
-Defined in: [sys/ctr.ts:1327](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1327)
+Defined in: [sys/ctr.ts:1367](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1367)
 
 发送 socket ping
 
@@ -137810,7 +138189,7 @@ Defined in: [sys/ctr.ts:1327](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_pong**(`data?`): `boolean`
 
-Defined in: [sys/ctr.ts:1335](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1335)
+Defined in: [sys/ctr.ts:1375](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1375)
 
 发送 socket pong
 
@@ -137832,7 +138211,7 @@ Defined in: [sys/ctr.ts:1335](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_startSession**(`link`, `auth?`, `opt?`): `Promise`\<`boolean`\>
 
-Defined in: [sys/ctr.ts:1138](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1138)
+Defined in: [sys/ctr.ts:1178](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1178)
 
 开启 Session
 
@@ -137868,7 +138247,7 @@ Session 选项，cookie 为 false 时不读取或写入 Cookie
 
 > `protected` **\_valibot**\<`TSchema`\>(`schema`, `input`, `options?`): [`TValibotResult`](../type-aliases/TValibotResult.md)\<`TSchema`\>
 
-Defined in: [sys/ctr.ts:702](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L702)
+Defined in: [sys/ctr.ts:742](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L742)
 
 使用 Valibot schema 校验并解析输入，成功后 output 会自动推导类型
 
@@ -137910,7 +138289,7 @@ Valibot 配置和自定义客户端返回值
 
 > `protected` **\_valibotx**\<`TSchema`\>(`schema`, `input`, `options?`): [`TValibotResult`](../type-aliases/TValibotResult.md)\<`TSchema`, [`IValibotXsrfIssue`](../interfaces/IValibotXsrfIssue.md) \| [`InferIssue`](../../../lib/core/namespaces/v/type-aliases/InferIssue.md)\<`TSchema`\>\>
 
-Defined in: [sys/ctr.ts:726](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L726)
+Defined in: [sys/ctr.ts:766](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L766)
 
 使用 Valibot schema 校验并解析输入，同时检测 XSRF
 
@@ -137952,7 +138331,7 @@ Valibot 配置、自定义客户端返回值和 XSRF 选项
 
 > `protected` **\_writeBinary**(`data`): `boolean`
 
-Defined in: [sys/ctr.ts:1319](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1319)
+Defined in: [sys/ctr.ts:1359](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1359)
 
 发送 socket 二进制
 
@@ -137974,7 +138353,7 @@ Defined in: [sys/ctr.ts:1319](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_writeResult**(`data`): `boolean`
 
-Defined in: [sys/ctr.ts:1311](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1311)
+Defined in: [sys/ctr.ts:1351](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1351)
 
 发送结果对象文本
 
@@ -137996,7 +138375,7 @@ Defined in: [sys/ctr.ts:1311](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `protected` **\_writeText**(`data`): `boolean`
 
-Defined in: [sys/ctr.ts:1303](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1303)
+Defined in: [sys/ctr.ts:1343](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1343)
 
 发送 socket 文本
 
@@ -138018,7 +138397,7 @@ Defined in: [sys/ctr.ts:1303](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **getAuthorization**(): `false` \| \{ `pwd`: `string`; `type`: `"basic"`; `user`: `string`; \} \| \{ `token`: `string`; `type`: `"bearer"`; \}
 
-Defined in: [sys/ctr.ts:1046](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1046)
+Defined in: [sys/ctr.ts:1086](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L1086)
 
 按 Authorization、GET _auth、POST _auth 顺序读取鉴权信息，空值或格式错误不回退
 
@@ -138036,7 +138415,7 @@ Basic Auth、Bearer Token 或 false（未提供或格式无效）
 
 > **getPrototype**(`name`): [`IConfig`](../../../index/interfaces/IConfig.md)
 
-Defined in: [sys/ctr.ts:343](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L343)
+Defined in: [sys/ctr.ts:372](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L372)
 
 获取类内部的 prototype
 
@@ -138054,7 +138433,7 @@ Defined in: [sys/ctr.ts:343](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **getPrototype**(`name`): [`Session`](../../../lib/session/classes/Session.md) \| `null`
 
-Defined in: [sys/ctr.ts:344](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L344)
+Defined in: [sys/ctr.ts:373](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L373)
 
 获取类内部的 prototype
 
@@ -138072,7 +138451,7 @@ Defined in: [sys/ctr.ts:344](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **getPrototype**(`name`): `IncomingHttpHeaders`
 
-Defined in: [sys/ctr.ts:345](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L345)
+Defined in: [sys/ctr.ts:374](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L374)
 
 获取类内部的 prototype
 
@@ -138090,7 +138469,7 @@ Defined in: [sys/ctr.ts:345](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **getPrototype**(`name`): `IncomingMessage` \| `Http2ServerRequest`
 
-Defined in: [sys/ctr.ts:346](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L346)
+Defined in: [sys/ctr.ts:375](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L375)
 
 获取类内部的 prototype
 
@@ -138108,7 +138487,7 @@ Defined in: [sys/ctr.ts:346](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **getPrototype**(`name`): `Http2ServerResponse`\<`Http2ServerRequest`\> \| `ServerResponse`\<`IncomingMessage`\>
 
-Defined in: [sys/ctr.ts:347](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L347)
+Defined in: [sys/ctr.ts:376](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L376)
 
 获取类内部的 prototype
 
@@ -138126,7 +138505,7 @@ Defined in: [sys/ctr.ts:347](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **getPrototype**(`name`): [`Socket`](../../../lib/ws/classes/Socket.md)
 
-Defined in: [sys/ctr.ts:348](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L348)
+Defined in: [sys/ctr.ts:377](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L377)
 
 获取类内部的 prototype
 
@@ -138144,7 +138523,7 @@ Defined in: [sys/ctr.ts:348](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **getPrototype**(`name`): `Record`\<`string`, [`Json`](../../../index/type-aliases/Json.md)\>
 
-Defined in: [sys/ctr.ts:349](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L349)
+Defined in: [sys/ctr.ts:378](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L378)
 
 获取类内部的 prototype
 
@@ -138162,7 +138541,7 @@ Defined in: [sys/ctr.ts:349](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **getPrototype**(`name`): `string`
 
-Defined in: [sys/ctr.ts:350](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L350)
+Defined in: [sys/ctr.ts:379](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L379)
 
 获取类内部的 prototype
 
@@ -138180,7 +138559,7 @@ Defined in: [sys/ctr.ts:350](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **getPrototype**(`name`): `any`
 
-Defined in: [sys/ctr.ts:351](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L351)
+Defined in: [sys/ctr.ts:380](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L380)
 
 获取类内部的 prototype
 
@@ -138200,7 +138579,7 @@ Defined in: [sys/ctr.ts:351](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **onClose**(): `void` \| `Promise`\<`void`\>
 
-Defined in: [sys/ctr.ts:445](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L445)
+Defined in: [sys/ctr.ts:474](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L474)
 
 WebSocket 下连接被终止后会自动被调用的事件，可重写此方法
 
@@ -138214,7 +138593,7 @@ WebSocket 下连接被终止后会自动被调用的事件，可重写此方法
 
 > **onData**(`data`, `opcode`): `any`
 
-Defined in: [sys/ctr.ts:410](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L410)
+Defined in: [sys/ctr.ts:439](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L439)
 
 WebSocket 下当收到数据时会自动被调用的事件，即只文本和二进制数据，返回内容会被发送给 socket
 
@@ -138244,7 +138623,7 @@ WebSocket 下当收到数据时会自动被调用的事件，即只文本和二�
 
 > **onDrain**(): `void` \| `Promise`\<`void`\>
 
-Defined in: [sys/ctr.ts:431](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L431)
+Defined in: [sys/ctr.ts:460](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L460)
 
 WebSocket 下连接恢复可写入状态后会调用此事件，可重写此方法
 
@@ -138258,7 +138637,7 @@ WebSocket 下连接恢复可写入状态后会调用此事件，可重写此方�
 
 > **onEnd**(): `void` \| `Promise`\<`void`\>
 
-Defined in: [sys/ctr.ts:438](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L438)
+Defined in: [sys/ctr.ts:467](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L467)
 
 WebSocket 下连接被 end 后会自动被调用的事件，可重写此方法
 
@@ -138272,7 +138651,7 @@ WebSocket 下连接被 end 后会自动被调用的事件，可重写此方法
 
 > **onLoad**(): `string` \| `boolean` \| [`DbValue`](../../../index/type-aliases/DbValue.md)[] \| `Promise`\<`string` \| `boolean` \| [`DbValue`](../../../index/type-aliases/DbValue.md)[]\>
 
-Defined in: [sys/ctr.ts:369](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L369)
+Defined in: [sys/ctr.ts:398](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L398)
 
 实例化后会执行的方法，可重写此方法
 
@@ -138288,7 +138667,7 @@ Defined in: [sys/ctr.ts:369](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **onMessage**(`data`, `opcode`): `boolean` \| `Promise`\<`boolean` \| `undefined`\> \| `undefined`
 
-Defined in: [sys/ctr.ts:422](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L422)
+Defined in: [sys/ctr.ts:451](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L451)
 
 包含所有 opcode 的消息，若要发送数据需自行调用 write 方法，data 恒定为原始 buffer
 返回 false 则不会执行默认方法，一般请什么都不要返回
@@ -138318,7 +138697,7 @@ opcode
 
 > **onReady**(): `string` \| `boolean` \| [`DbValue`](../../../index/type-aliases/DbValue.md)[] \| `Promise`\<`string` \| `boolean` \| [`DbValue`](../../../index/type-aliases/DbValue.md)[]\>
 
-Defined in: [sys/ctr.ts:378](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L378)
+Defined in: [sys/ctr.ts:407](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L407)
 
 onLoad 执行后会执行的方法，可重写此方法
 
@@ -138334,7 +138713,7 @@ onLoad 执行后会执行的方法，可重写此方法
 
 > **onReqStart**(): `number` \| `Promise`\<`number`\>
 
-Defined in: [sys/ctr.ts:453](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L453)
+Defined in: [sys/ctr.ts:482](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L482)
 
 请求发送开始时调用（仅会在 middle 内触发）
 
@@ -138350,7 +138729,7 @@ Defined in: [sys/ctr.ts:453](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **onUnload**(`rtn`): `string` \| `boolean` \| [`DbValue`](../../../index/type-aliases/DbValue.md)[] \| `Promise`\<`string` \| `boolean` \| [`DbValue`](../../../index/type-aliases/DbValue.md)[]\>
 
-Defined in: [sys/ctr.ts:388](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L388)
+Defined in: [sys/ctr.ts:417](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L417)
 
 整个结束前会执行本方法，可重写此方法对输出结果再处理一次（Websocket 模式无效）
 
@@ -138374,7 +138753,7 @@ Defined in: [sys/ctr.ts:388](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **onUpgrade**(): `object`
 
-Defined in: [sys/ctr.ts:397](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L397)
+Defined in: [sys/ctr.ts:426](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L426)
 
 WebSocket 下在建立 Server 连接之前可对 WebSocket 的信息进行配置
 
@@ -138398,7 +138777,7 @@ WebSocket 配置参数，包含自定义 header 和超时时间
 
 > **setPrototype**(`name`, `val`): `void`
 
-Defined in: [sys/ctr.ts:357](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L357)
+Defined in: [sys/ctr.ts:386](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L386)
 
 设置类内部的 prototype
 
@@ -138429,7 +138808,7 @@ sys/ctr/functions/clearLocaleData.md
 
 > **clearLocaleData**(): `void`
 
-Defined in: [sys/ctr.ts:78](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L78)
+Defined in: [sys/ctr.ts:81](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L81)
 
 清除已经加载的 data 与语言包文件缓存
 
@@ -138450,7 +138829,7 @@ sys/ctr/functions/isHttpRequestAvailable.md
 
 > **isHttpRequestAvailable**(`req`, `res`): `boolean`
 
-Defined in: [sys/ctr.ts:162](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L162)
+Defined in: [sys/ctr.ts:166](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L166)
 
 判断当前 HTTP 请求是否仍可响应
 
@@ -138519,7 +138898,7 @@ sys/ctr/interfaces/IReactPageOptions.md
 
 # Interface: IReactPageOptions
 
-Defined in: [sys/ctr.ts:141](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L141)
+Defined in: [sys/ctr.ts:145](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L145)
 
 React SSR 页面选项
 
@@ -138529,7 +138908,7 @@ React SSR 页面选项
 
 > `optional` **hydrate?**: `boolean`
 
-Defined in: [sys/ctr.ts:143](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L143)
+Defined in: [sys/ctr.ts:147](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L147)
 
 是否注入客户端水合 bundle，默认 true；设为 false 时仅输出服务端渲染的 HTML
 
@@ -138539,7 +138918,7 @@ Defined in: [sys/ctr.ts:143](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `optional` **router?**: `"browser"`
 
-Defined in: [sys/ctr.ts:149](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L149)
+Defined in: [sys/ctr.ts:153](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L153)
 
 路由模式，不传则不注入任何 Router，组件自行管理路由（如 MemoryRouter）或无路由
 'browser'：服务端用 StaticRouter，客户端用 BrowserRouter，地址栏与路由联动
@@ -138551,7 +138930,7 @@ Defined in: [sys/ctr.ts:149](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `optional` **routerBase?**: `string`
 
-Defined in: [sys/ctr.ts:151](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L151)
+Defined in: [sys/ctr.ts:155](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L155)
 
 BrowserRouter 的 basename，相对于 urlBase，默认空字符串
 
@@ -138561,7 +138940,7 @@ BrowserRouter 的 basename，相对于 urlBase，默认空字符串
 
 > `optional` **staticPath?**: `string`
 
-Defined in: [sys/ctr.ts:153](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L153)
+Defined in: [sys/ctr.ts:157](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L157)
 
 静态资源基础路径，覆盖 config.set.staticPath（支持 CDN）
 
@@ -138576,7 +138955,7 @@ sys/ctr/interfaces/IValibotOptions.md
 
 # Interface: IValibotOptions\<TIssue\>
 
-Defined in: [sys/ctr.ts:95](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L95)
+Defined in: [sys/ctr.ts:99](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L99)
 
 Valibot 同步校验选项
 
@@ -138592,7 +138971,7 @@ Valibot 同步校验选项
 
 > `optional` **config?**: [`Config`](../../../lib/core/namespaces/v/interfaces/Config.md)\<`TIssue`\>
 
-Defined in: [sys/ctr.ts:97](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L97)
+Defined in: [sys/ctr.ts:101](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L101)
 
 传给 Valibot 的校验配置
 
@@ -138602,7 +138981,7 @@ Defined in: [sys/ctr.ts:97](https://github.com/maiyunnet/kebab/blob/master/sys/c
 
 > `optional` **response?**: [`TValibotResponse`](../type-aliases/TValibotResponse.md)\<`TIssue`\>
 
-Defined in: [sys/ctr.ts:99](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L99)
+Defined in: [sys/ctr.ts:103](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L103)
 
 校验失败时返回给客户端的内容，默认使用首个 issue 的消息
 
@@ -138612,7 +138991,7 @@ Defined in: [sys/ctr.ts:99](https://github.com/maiyunnet/kebab/blob/master/sys/c
 
 > `optional` **translate?**: [`TValibotTranslate`](../type-aliases/TValibotTranslate.md)
 
-Defined in: [sys/ctr.ts:101](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L101)
+Defined in: [sys/ctr.ts:105](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L105)
 
 使用完整 issue 路径翻译消息
 
@@ -138627,7 +139006,7 @@ sys/ctr/interfaces/IValibotXOptions.md
 
 # Interface: IValibotXOptions\<TIssue\>
 
-Defined in: [sys/ctr.ts:111](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L111)
+Defined in: [sys/ctr.ts:115](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L115)
 
 带 XSRF 检测的 Valibot 同步校验选项
 
@@ -138643,7 +139022,7 @@ Defined in: [sys/ctr.ts:111](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `optional` **config?**: [`Config`](../../../lib/core/namespaces/v/interfaces/Config.md)\<`TIssue`\>
 
-Defined in: [sys/ctr.ts:113](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L113)
+Defined in: [sys/ctr.ts:117](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L117)
 
 传给 Valibot 的校验配置
 
@@ -138653,7 +139032,7 @@ Defined in: [sys/ctr.ts:113](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `optional` **ignoreXsrf?**: `boolean`
 
-Defined in: [sys/ctr.ts:119](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L119)
+Defined in: [sys/ctr.ts:123](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L123)
 
 是否忽略 XSRF 检测
 
@@ -138663,7 +139042,7 @@ Defined in: [sys/ctr.ts:119](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `optional` **response?**: [`TValibotResponse`](../type-aliases/TValibotResponse.md)\<[`IValibotXsrfIssue`](IValibotXsrfIssue.md) \| `TIssue`\>
 
-Defined in: [sys/ctr.ts:115](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L115)
+Defined in: [sys/ctr.ts:119](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L119)
 
 校验失败时返回给客户端的内容，回调同时可能收到 XSRF issue
 
@@ -138673,7 +139052,7 @@ Defined in: [sys/ctr.ts:115](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `optional` **translate?**: [`TValibotTranslate`](../type-aliases/TValibotTranslate.md)
 
-Defined in: [sys/ctr.ts:117](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L117)
+Defined in: [sys/ctr.ts:121](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L121)
 
 使用完整 issue 路径翻译消息，包括 XSRF issue
 
@@ -138688,7 +139067,7 @@ sys/ctr/interfaces/IValibotXsrfIssue.md
 
 # Interface: IValibotXsrfIssue
 
-Defined in: [sys/ctr.ts:105](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L105)
+Defined in: [sys/ctr.ts:109](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L109)
 
 XSRF 校验失败的问题描述
 
@@ -138772,7 +139151,7 @@ The sub issues.
 
 > `readonly` **kind**: `"validation"`
 
-Defined in: [sys/ctr.ts:106](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L106)
+Defined in: [sys/ctr.ts:110](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L110)
 
 The issue kind.
 
@@ -138856,7 +139235,7 @@ The input requirement.
 
 > `readonly` **type**: `"xsrf"`
 
-Defined in: [sys/ctr.ts:107](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L107)
+Defined in: [sys/ctr.ts:111](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L111)
 
 The issue type.
 
@@ -138877,7 +139256,7 @@ sys/ctr/type-aliases/TRedirectHttpCode.md
 
 > **TRedirectHttpCode** = `301` \| `302` \| `303` \| `307` \| `308`
 
-Defined in: [sys/ctr.ts:92](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L92)
+Defined in: [sys/ctr.ts:96](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L96)
 
 HTTP 重定向状态码
 
@@ -138894,7 +139273,7 @@ sys/ctr/type-aliases/TValibotResponse.md
 
 > **TValibotResponse**\<`TIssue`\> = [`Json`](../../../index/type-aliases/Json.md)[] \| ((`issues`) => [`Json`](../../../index/type-aliases/Json.md)[])
 
-Defined in: [sys/ctr.ts:85](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L85)
+Defined in: [sys/ctr.ts:89](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L89)
 
 Valibot 校验失败时可直接返回给客户端的内容或生成函数
 
@@ -138917,7 +139296,7 @@ sys/ctr/type-aliases/TValibotResult.md
 
 > **TValibotResult**\<`TSchema`, `TIssue`\> = \{ `issues`: `undefined`; `output`: [`InferOutput`](../../../lib/core/namespaces/v/type-aliases/InferOutput.md)\<`TSchema`\>; `response`: `undefined`; `success`: `true`; `typed`: `true`; \} \| \{ `issues`: \[`TIssue`, `...TIssue[]`\]; `output`: `undefined`; `response`: [`Json`](../../../index/type-aliases/Json.md)[]; `success`: `false`; `typed`: `boolean`; \}
 
-Defined in: [sys/ctr.ts:123](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L123)
+Defined in: [sys/ctr.ts:127](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L127)
 
 Valibot 校验结果：仅成功分支提供 schema 推导后的 output
 
@@ -138944,7 +139323,7 @@ sys/ctr/type-aliases/TValibotTranslate.md
 
 > **TValibotTranslate** = (`key`, `issue`) => `string`
 
-Defined in: [sys/ctr.ts:89](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L89)
+Defined in: [sys/ctr.ts:93](https://github.com/maiyunnet/kebab/blob/master/sys/ctr.ts#L93)
 
 在 issue 路径完整后，根据 Kebab 生成的语言键翻译消息
 
@@ -139235,7 +139614,7 @@ Defined in: [sys/mod.ts:103](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_keyGenerator**(): `string`
 
-Defined in: [sys/mod.ts:2307](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2307)
+Defined in: [sys/mod.ts:2320](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2320)
 
 当 _key 不为空时，则依据继承此方法的方法自动生成填充 key
 
@@ -139251,7 +139630,7 @@ Defined in: [sys/mod.ts:2307](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **all**(): `Promise`\<`false` \| [`Rows`](Rows.md)\<`Mod` & [`TModRow`](../type-aliases/TModRow.md)\>\>
 
-Defined in: [sys/mod.ts:1442](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1442)
+Defined in: [sys/mod.ts:1455](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1455)
 
 查询模型列表，查询失败返回 false
 
@@ -139263,7 +139642,7 @@ Defined in: [sys/mod.ts:1442](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **all**(`key`): `Promise`\<`false` \| `Record`\<`string`, `Mod` & [`TModRow`](../type-aliases/TModRow.md)\>\>
 
-Defined in: [sys/mod.ts:1447](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1447)
+Defined in: [sys/mod.ts:1460](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1460)
 
 查询模型字典，查询失败返回 false
 
@@ -139283,7 +139662,7 @@ Defined in: [sys/mod.ts:1447](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **all**\<`TExtra`\>(): `Promise`\<`false` \| [`Rows`](Rows.md)\<`Mod` & `TExtra`\>\>
 
-Defined in: [sys/mod.ts:1449](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1449)
+Defined in: [sys/mod.ts:1462](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1462)
 
 查询模型列表，并为查询附加的字段指定类型，查询失败返回 false
 
@@ -139301,7 +139680,7 @@ Defined in: [sys/mod.ts:1449](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **all**\<`TExtra`\>(`key`): `Promise`\<`false` \| `Record`\<`string`, `Mod` & `TExtra`\>\>
 
-Defined in: [sys/mod.ts:1454](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1454)
+Defined in: [sys/mod.ts:1467](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1467)
 
 查询模型字典，并为查询附加的字段指定类型，查询失败返回 false
 
@@ -139331,7 +139710,7 @@ Defined in: [sys/mod.ts:1454](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **allArray**(): `Promise`\<`false` \| [`TModRow`](../type-aliases/TModRow.md)[]\>
 
-Defined in: [sys/mod.ts:1633](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1633)
+Defined in: [sys/mod.ts:1646](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1646)
 
 查询原生行列表，查询失败返回 false
 
@@ -139343,7 +139722,7 @@ Defined in: [sys/mod.ts:1633](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **allArray**(`key`): `Promise`\<`false` \| `Record`\<`string`, [`TModRow`](../type-aliases/TModRow.md)\>\>
 
-Defined in: [sys/mod.ts:1638](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1638)
+Defined in: [sys/mod.ts:1651](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1651)
 
 查询原生行字典，查询失败返回 false
 
@@ -139363,7 +139742,7 @@ Defined in: [sys/mod.ts:1638](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **allArray**\<`TRow`\>(): `Promise`\<`false` \| `TRow`[]\>
 
-Defined in: [sys/mod.ts:1640](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1640)
+Defined in: [sys/mod.ts:1653](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1653)
 
 查询指定行类型的原生行列表，查询失败返回 false
 
@@ -139381,7 +139760,7 @@ Defined in: [sys/mod.ts:1640](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **allArray**\<`TRow`\>(`key`): `Promise`\<`false` \| `Record`\<`string`, `TRow`\>\>
 
-Defined in: [sys/mod.ts:1645](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1645)
+Defined in: [sys/mod.ts:1658](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1658)
 
 查询指定行类型的原生行字典，查询失败返回 false
 
@@ -139409,7 +139788,7 @@ Defined in: [sys/mod.ts:1645](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **allCursor**\<`T`\>(`count`, `opt`): `Promise`\<`false` \| [`ICursorPage`](../interfaces/ICursorPage.md)\<`T`\>\>
 
-Defined in: [sys/mod.ts:1898](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1898)
+Defined in: [sys/mod.ts:1911](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1911)
 
 读取一批游标数据，多取一条判断后续记录，不使用 OFFSET，不修改原查询
 排序字段必须全部非空、同向，且组合唯一；SELECT 中须包含对应字段（同名或指定 keys）
@@ -139474,7 +139853,7 @@ SELECT 结果中对应的字段名，默认去掉 by 的表别名
 
 > **append**(`sql`): `this`
 
-Defined in: [sys/mod.ts:2214](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2214)
+Defined in: [sys/mod.ts:2227](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2227)
 
 在 sql 最后追加字符串
 
@@ -139494,7 +139873,7 @@ Defined in: [sys/mod.ts:2214](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **by**(`c`, `d?`): `this`
 
-Defined in: [sys/mod.ts:2146](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2146)
+Defined in: [sys/mod.ts:2159](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2159)
 
 ORDER BY
 
@@ -139522,7 +139901,7 @@ ORDER BY
 
 > **contain**(`contain`): `this`
 
-Defined in: [sys/mod.ts:2223](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2223)
+Defined in: [sys/mod.ts:2236](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2236)
 
 设置闭包含数据
 
@@ -139550,7 +139929,7 @@ Defined in: [sys/mod.ts:2223](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **count**(): `Promise`\<`number`\>
 
-Defined in: [sys/mod.ts:1979](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1979)
+Defined in: [sys/mod.ts:1992](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1992)
 
 根据当前条件，筛选出当前条目该有的数据条数
 
@@ -139564,7 +139943,7 @@ Defined in: [sys/mod.ts:1979](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **countSql**(): `string`
 
-Defined in: [sys/mod.ts:2003](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2003)
+Defined in: [sys/mod.ts:2016](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2016)
 
 获取当前条件下的 count 的 SQL 语句
 
@@ -139594,7 +139973,7 @@ true-成功,false-错误或重试耗尽,null-其他唯一冲突；PGSQL 的 SQL 
 
 > **crossJoin**(`f`, `s`, `index?`, `pre?`): `this`
 
-Defined in: [sys/mod.ts:2078](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2078)
+Defined in: [sys/mod.ts:2091](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2091)
 
 cross join 方法
 
@@ -139644,7 +140023,7 @@ ON 信息
 
 > **explain**(`all?`): `Promise`\<`string` \| `false`\>
 
-Defined in: [sys/mod.ts:1769](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1769)
+Defined in: [sys/mod.ts:1782](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1782)
 
 ##### Parameters
 
@@ -139660,7 +140039,7 @@ Defined in: [sys/mod.ts:1769](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **explain**(`all`): `Promise`\<`false` \| `Record`\<`string`, `any`\>\>
 
-Defined in: [sys/mod.ts:1770](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1770)
+Defined in: [sys/mod.ts:1783](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1783)
 
 ##### Parameters
 
@@ -139678,7 +140057,7 @@ Defined in: [sys/mod.ts:1770](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **filter**(`s`): `this`
 
-Defined in: [sys/mod.ts:2124](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2124)
+Defined in: [sys/mod.ts:2137](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2137)
 
 筛选器
 
@@ -139702,7 +140081,7 @@ Defined in: [sys/mod.ts:2124](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **first**(`lock`, `array`): `Promise`\<`false` \| [`TModRow`](../type-aliases/TModRow.md) \| `null`\>
 
-Defined in: [sys/mod.ts:1312](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1312)
+Defined in: [sys/mod.ts:1325](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1325)
 
 获取第一条原生记录，查询失败返回 false，未找到返回 null
 
@@ -139724,7 +140103,7 @@ Defined in: [sys/mod.ts:1312](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **first**(`lock?`, `array?`): `Promise`\<`false` \| `Mod` & [`TModRow`](../type-aliases/TModRow.md) \| `null`\>
 
-Defined in: [sys/mod.ts:1317](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1317)
+Defined in: [sys/mod.ts:1330](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1330)
 
 获取第一个模型实例，查询失败返回 false，未找到返回 null
 
@@ -139746,7 +140125,7 @@ Defined in: [sys/mod.ts:1317](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **first**\<`TRow`\>(`lock`, `array`): `Promise`\<`false` \| `TRow` \| `null`\>
 
-Defined in: [sys/mod.ts:1327](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1327)
+Defined in: [sys/mod.ts:1340](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1340)
 
 获取指定类型的第一条原生记录
 
@@ -139780,7 +140159,7 @@ Defined in: [sys/mod.ts:1327](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **first**\<`TExtra`\>(`lock?`, `array?`): `Promise`\<`false` \| `Mod` & `TExtra` \| `null`\>
 
-Defined in: [sys/mod.ts:1334](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1334)
+Defined in: [sys/mod.ts:1347](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1347)
 
 获取第一个模型实例，并为查询附加的字段指定类型
 
@@ -139818,7 +140197,7 @@ Defined in: [sys/mod.ts:1334](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **firstArray**(`lock?`): `Promise`\<`false` \| [`TModRow`](../type-aliases/TModRow.md) \| `null`\>
 
-Defined in: [sys/mod.ts:1373](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1373)
+Defined in: [sys/mod.ts:1386](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1386)
 
 获取数据库第一个原生对象
 
@@ -139840,7 +140219,7 @@ Defined in: [sys/mod.ts:1373](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **firstArray**\<`TRow`\>(`lock?`): `Promise`\<`false` \| `TRow` \| `null`\>
 
-Defined in: [sys/mod.ts:1375](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1375)
+Defined in: [sys/mod.ts:1388](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1388)
 
 获取指定类型的第一条原生记录，查询失败返回 false，未找到返回 null
 
@@ -139866,7 +140245,7 @@ Defined in: [sys/mod.ts:1375](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **format**(`sql?`, `data?`): `string`
 
-Defined in: [sys/mod.ts:2250](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2250)
+Defined in: [sys/mod.ts:2263](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2263)
 
 获取带 data 的 sql 语句
 
@@ -139894,7 +140273,7 @@ sql 语句
 
 > **fullJoin**(`f`, `s`, `index?`, `pre?`): `this`
 
-Defined in: [sys/mod.ts:2066](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2066)
+Defined in: [sys/mod.ts:2079](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2079)
 
 full join 方法
 
@@ -139984,7 +140363,7 @@ Defined in: [sys/mod.ts:998](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **getData**(): `any`[]
 
-Defined in: [sys/mod.ts:2241](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2241)
+Defined in: [sys/mod.ts:2254](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2254)
 
 获取全部 data
 
@@ -139998,7 +140377,7 @@ Defined in: [sys/mod.ts:2241](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **getError**(): `string`
 
-Defined in: [sys/mod.ts:2206](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2206)
+Defined in: [sys/mod.ts:2219](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2219)
 
 获取当前 SQL 构建错误，正常时为空字符串
 
@@ -140012,7 +140391,7 @@ Defined in: [sys/mod.ts:2206](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **getSql**(): `string`
 
-Defined in: [sys/mod.ts:2234](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2234)
+Defined in: [sys/mod.ts:2247](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2247)
 
 获取 sql 语句
 
@@ -140026,7 +140405,7 @@ Defined in: [sys/mod.ts:2234](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **group**(`c`): `this`
 
-Defined in: [sys/mod.ts:2155](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2155)
+Defined in: [sys/mod.ts:2168](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2168)
 
 GROUP BY
 
@@ -140048,7 +140427,7 @@ GROUP BY
 
 > **having**(`s`): `this`
 
-Defined in: [sys/mod.ts:2115](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2115)
+Defined in: [sys/mod.ts:2128](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2128)
 
 筛选器
 
@@ -140070,7 +140449,7 @@ Defined in: [sys/mod.ts:2115](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **hint**(`h`): `this`
 
-Defined in: [sys/mod.ts:2106](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2106)
+Defined in: [sys/mod.ts:2119](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2119)
 
 设置 MySQL 优化器 Hint
 内容会以 Optimizer Hint 注释语法注入到 SELECT 关键字后
@@ -140115,7 +140494,7 @@ Hint 内容
 
 > **innerJoin**(`f`, `s`, `index?`, `pre?`): `this`
 
-Defined in: [sys/mod.ts:2054](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2054)
+Defined in: [sys/mod.ts:2067](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2067)
 
 inner join 方法
 
@@ -140155,7 +140534,7 @@ ON 信息
 
 > **join**(`f`, `s?`, `type?`, `index?`, `pre?`): `this`
 
-Defined in: [sys/mod.ts:2018](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2018)
+Defined in: [sys/mod.ts:2031](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2031)
 
 #### Parameters
 
@@ -140199,7 +140578,7 @@ ON 信息
 
 > **langText**(`col`, `lang`): `string`
 
-Defined in: [sys/mod.ts:2287](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2287)
+Defined in: [sys/mod.ts:2300](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2300)
 
 获取字段的可用语种文本
 
@@ -140227,7 +140606,7 @@ Defined in: [sys/mod.ts:2287](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **leftJoin**(`f`, `s`, `index?`, `pre?`): `this`
 
-Defined in: [sys/mod.ts:2030](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2030)
+Defined in: [sys/mod.ts:2043](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2043)
 
 left join 方法
 
@@ -140267,7 +140646,7 @@ ON 信息
 
 > **limit**(`a`, `b?`): `this`
 
-Defined in: [sys/mod.ts:2168](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2168)
+Defined in: [sys/mod.ts:2181](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2181)
 
 LIMIT
 
@@ -140295,7 +140674,7 @@ LIMIT
 
 > **page**(`count`, `page?`): `this`
 
-Defined in: [sys/mod.ts:2186](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2186)
+Defined in: [sys/mod.ts:2199](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2199)
 
 分页
 
@@ -140323,7 +140702,7 @@ Defined in: [sys/mod.ts:2186](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **read**(`enable?`): `this`
 
-Defined in: [sys/mod.ts:1306](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1306)
+Defined in: [sys/mod.ts:1319](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1319)
 
 设置当前查询是否优先使用只读从库（加锁查询或事务内仍走主库）
 
@@ -140345,7 +140724,7 @@ Defined in: [sys/mod.ts:1306](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **refresh**(`lock?`): `Promise`\<`boolean` \| `null`\>
 
-Defined in: [sys/mod.ts:1211](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1211)
+Defined in: [sys/mod.ts:1220](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1220)
 
 刷新当前模型获取最新数据
 
@@ -140369,7 +140748,7 @@ true 成功，null 记录不存在，false 缺少定位字段或查询失败
 
 > **remove**(): `Promise`\<`boolean`\>
 
-Defined in: [sys/mod.ts:1281](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1281)
+Defined in: [sys/mod.ts:1294](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1294)
 
 按主键和分区字段删除当前记录
 
@@ -140385,7 +140764,7 @@ Defined in: [sys/mod.ts:1281](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **rightJoin**(`f`, `s`, `index?`, `pre?`): `this`
 
-Defined in: [sys/mod.ts:2042](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2042)
+Defined in: [sys/mod.ts:2055](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2055)
 
 right join 方法
 
@@ -140425,7 +140804,7 @@ ON 信息
 
 > **save**(`where?`): `Promise`\<`boolean`\>
 
-Defined in: [sys/mod.ts:1244](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1244)
+Defined in: [sys/mod.ts:1253](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1253)
 
 更新 set 的数据到数据库，有未保存数据时才保存
 
@@ -140525,7 +140904,7 @@ Defined in: [sys/mod.ts:958](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **toArray**(): [`TModRow`](../type-aliases/TModRow.md)
 
-Defined in: [sys/mod.ts:2255](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2255)
+Defined in: [sys/mod.ts:2268](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2268)
 
 将已加载和已设置的字段复制为一个普通对象
 
@@ -140537,7 +140916,7 @@ Defined in: [sys/mod.ts:2255](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **toArray**\<`TC`\>(): [`TOnlyProperties`](../type-aliases/TOnlyProperties.md)\<`InstanceType`\<`TC`\>\> & [`TModRow`](../type-aliases/TModRow.md)
 
-Defined in: [sys/mod.ts:2257](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2257)
+Defined in: [sys/mod.ts:2270](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2270)
 
 将字段复制为普通对象，按指定构造器的实例属性提供类型
 
@@ -140555,7 +140934,7 @@ Defined in: [sys/mod.ts:2257](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **toArray**\<`TRow`\>(): `TRow`
 
-Defined in: [sys/mod.ts:2259](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2259)
+Defined in: [sys/mod.ts:2272](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2272)
 
 将字段复制为指定类型的普通对象
 
@@ -140575,7 +140954,7 @@ Defined in: [sys/mod.ts:2259](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **total**(`f?`): `Promise`\<`number`\>
 
-Defined in: [sys/mod.ts:1830](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1830)
+Defined in: [sys/mod.ts:1843](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1843)
 
 获取总条数，自动抛弃 LIMIT，仅用于获取数据的情况（select）
 
@@ -140595,7 +140974,7 @@ Defined in: [sys/mod.ts:1830](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **totalEstimate**(): `Promise`\<`number` \| `false`\>
 
-Defined in: [sys/mod.ts:1859](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1859)
+Defined in: [sys/mod.ts:1872](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1872)
 
 从 PostgreSQL 执行计划估算查询总行数，移除外层排序和分页，不执行数据扫描
 请在应用游标条件前调用；非 PostgreSQL、框架分表联查或查询失败返回 false，绝不回退到 COUNT
@@ -140612,7 +140991,7 @@ Defined in: [sys/mod.ts:1859](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **union**(`f`, `type?`): `this`
 
-Defined in: [sys/mod.ts:1385](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1385)
+Defined in: [sys/mod.ts:1398](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1398)
 
 联合查询表数据
 
@@ -140640,7 +141019,7 @@ Defined in: [sys/mod.ts:1385](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **unionAll**(`f`): `this`
 
-Defined in: [sys/mod.ts:1415](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1415)
+Defined in: [sys/mod.ts:1428](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1428)
 
 所有联合查询表数据
 
@@ -140662,7 +141041,7 @@ Defined in: [sys/mod.ts:1415](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **unsaved**(): `boolean`
 
-Defined in: [sys/mod.ts:2278](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2278)
+Defined in: [sys/mod.ts:2291](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2291)
 
 当前是否设置了未保存
 
@@ -140676,7 +141055,7 @@ Defined in: [sys/mod.ts:2278](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **updates**(): `Record`\<`string`, `any`\>
 
-Defined in: [sys/mod.ts:2267](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2267)
+Defined in: [sys/mod.ts:2280](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2280)
 
 获取当前设置要提交的数据
 
@@ -140690,7 +141069,7 @@ Defined in: [sys/mod.ts:2267](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **upsert**(`conflict`): `Promise`\<`boolean`\>
 
-Defined in: [sys/mod.ts:1123](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1123)
+Defined in: [sys/mod.ts:1127](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1127)
 
 插入数据，如果业务唯一键已存在则更新，保留已有主键和自动 key
 PGSQL 为原子 UPSERT，自动 key 只生成一次，SQL 错误需回滚事务
@@ -140716,7 +141095,7 @@ MySQL 分步执行；自动 key 有多个唯一索引时须配置 _$index，整�
 
 > **where**(`s`): `this`
 
-Defined in: [sys/mod.ts:2135](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2135)
+Defined in: [sys/mod.ts:2148](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2148)
 
 是 filter 的别名
 
@@ -142176,7 +142555,7 @@ sys/mod/interfaces/IModUnionItem.md
 
 # Interface: IModUnionItem
 
-Defined in: [sys/mod.ts:2322](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2322)
+Defined in: [sys/mod.ts:2335](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2335)
 
 ## Properties
 
@@ -142184,7 +142563,7 @@ Defined in: [sys/mod.ts:2322](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **field**: `string`
 
-Defined in: [sys/mod.ts:2323](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2323)
+Defined in: [sys/mod.ts:2336](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2336)
 
 ***
 
@@ -142192,7 +142571,7 @@ Defined in: [sys/mod.ts:2323](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `optional` **where?**: `any`
 
-Defined in: [sys/mod.ts:2324](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2324)
+Defined in: [sys/mod.ts:2337](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2337)
 
 sys/mod/interfaces/IRows.md
 ---
@@ -142205,7 +142584,7 @@ sys/mod/interfaces/IRows.md
 
 # Interface: IRows\<T\>
 
-Defined in: [sys/mod.ts:2316](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2316)
+Defined in: [sys/mod.ts:2329](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2329)
 
 模型记录集合接口
 
@@ -142225,7 +142604,7 @@ Defined in: [sys/mod.ts:2316](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `readonly` **length**: `number`
 
-Defined in: [sys/mod.ts:2317](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2317)
+Defined in: [sys/mod.ts:2330](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2330)
 
 ## Methods
 
@@ -142233,7 +142612,7 @@ Defined in: [sys/mod.ts:2317](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **item**(`index`): `T`
 
-Defined in: [sys/mod.ts:2318](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2318)
+Defined in: [sys/mod.ts:2331](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2331)
 
 #### Parameters
 
@@ -142251,7 +142630,7 @@ Defined in: [sys/mod.ts:2318](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **toArray**(): `Record`\<`string`, `any`\>[]
 
-Defined in: [sys/mod.ts:2319](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2319)
+Defined in: [sys/mod.ts:2332](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2332)
 
 #### Returns
 
@@ -142331,7 +142710,7 @@ sys/route/functions/getFormData.md
 
 > **getFormData**(`req`, `events?`, `limits?`): `Promise`\<`false` \| \{ `files`: `Record`\<`string`, [`IPostFile`](../../../index/interfaces/IPostFile.md) \| [`IPostFile`](../../../index/interfaces/IPostFile.md)[]\>; `post`: `Record`\<`string`, [`Json`](../../../index/type-aliases/Json.md)\>; \}\>
 
-Defined in: [sys/route.ts:1167](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1167)
+Defined in: [sys/route.ts:1183](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1183)
 
 获取 formdata 的 post
 
@@ -142374,7 +142753,7 @@ sys/route/functions/getPost.md
 
 > **getPost**(`req`): `Promise`\<`false` \| \{ `input`: `string`; `post`: `Record`\<`string`, `any`\>; `raw`: `Record`\<`string`, `any`\>; \}\>
 
-Defined in: [sys/route.ts:1002](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1002)
+Defined in: [sys/route.ts:1018](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1018)
 
 获取 post 对象（通常已自动获取），如果是文件上传（formdata）的情况则不获取
 
@@ -142405,7 +142784,7 @@ sys/route/functions/run.md
 
 > **run**(`data`): `Promise`\<`boolean`\>
 
-Defined in: [sys/route.ts:150](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L150)
+Defined in: [sys/route.ts:160](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L160)
 
 若为动态路径则执行此函数，此函数不进行判断 kebab.json 是否存在
 
@@ -142426,6 +142805,12 @@ WebSocket 的 head 数据
 `string`
 
 前面不带 /，末尾不一定，以用户请求为准
+
+#### perf?
+
+[`IRequestPerf`](../interfaces/IRequestPerf.md)
+
+请求级性能与慢日志追踪对象
 
 #### req
 
@@ -142492,7 +142877,7 @@ sys/route/functions/unlinkUploadFiles.md
 
 > **unlinkUploadFiles**(`cctr`): `Promise`\<`void`\>
 
-Defined in: [sys/route.ts:960](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L960)
+Defined in: [sys/route.ts:976](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L976)
 
 删除本次请求所有已上传的临时文件
 
@@ -142521,7 +142906,7 @@ sys/route/functions/waitCtr.md
 
 > **waitCtr**(`cctr`): `Promise`\<`void`\>
 
-Defined in: [sys/route.ts:980](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L980)
+Defined in: [sys/route.ts:996](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L996)
 
 等待异步任务结束，并删除临时文件，如果结束后还有事务没关闭，则会在本函数中打印控制台并且写入 log 文件
 此时其实已经给客户端返回了，此处等待不消耗客户端的等待时间
@@ -142554,6 +142939,7 @@ sys/route/index.md
 - [IFormDataError](interfaces/IFormDataError.md)
 - [IFormDataEvents](interfaces/IFormDataEvents.md)
 - [IFormDataLimits](interfaces/IFormDataLimits.md)
+- [IRequestPerf](interfaces/IRequestPerf.md)
 
 ## Functions
 
@@ -142575,7 +142961,7 @@ sys/route/interfaces/IFormDataError.md
 
 # Interface: IFormDataError
 
-Defined in: [sys/route.ts:1122](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1122)
+Defined in: [sys/route.ts:1138](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1138)
 
 解析上传数据时的失败原因，只提供错误码和限制值，不带临时路径或异常对象
 
@@ -142585,7 +142971,7 @@ Defined in: [sys/route.ts:1122](https://github.com/maiyunnet/kebab/blob/master/s
 
 > **code**: `"TIMEOUT"` \| `"INVALID_BOUNDARY"` \| `"FILE_TOO_LARGE"` \| `"TOTAL_TOO_LARGE"` \| `"FIELD_TOO_LARGE"` \| `"HEADER_TOO_LARGE"` \| `"TOO_MANY_PARTS"` \| `"FILE_TYPE"` \| `"TEMP_FILE_ERROR"` \| `"REQUEST_ERROR"` \| `"REQUEST_ABORTED"`
 
-Defined in: [sys/route.ts:1123](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1123)
+Defined in: [sys/route.ts:1139](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1139)
 
 ***
 
@@ -142593,7 +142979,7 @@ Defined in: [sys/route.ts:1123](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **limit?**: `number`
 
-Defined in: [sys/route.ts:1127](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1127)
+Defined in: [sys/route.ts:1143](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1143)
 
 超出的限制值：大小用字节，超时用毫秒，字段和文件数量用个
 
@@ -142608,7 +142994,7 @@ sys/route/interfaces/IFormDataEvents.md
 
 # Interface: IFormDataEvents
 
-Defined in: [sys/route.ts:1131](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1131)
+Defined in: [sys/route.ts:1147](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1147)
 
 multipart 文件处理及失败通知
 
@@ -142618,7 +143004,7 @@ multipart 文件处理及失败通知
 
 > `optional` **onerror?**: (`error`) => `void`
 
-Defined in: [sys/route.ts:1139](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1139)
+Defined in: [sys/route.ts:1155](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1155)
 
 首次失败时调用一次，getFormData 返回 false；若连接已断开，可能无法回复客户端
 
@@ -142638,7 +143024,7 @@ Defined in: [sys/route.ts:1139](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **onfiledata?**: (`chunk`) => `void`
 
-Defined in: [sys/route.ts:1135](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1135)
+Defined in: [sys/route.ts:1151](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1151)
 
 文件上传时触发，仅 start 返回 true 时触发
 
@@ -142658,7 +143044,7 @@ Defined in: [sys/route.ts:1135](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **onfileend?**: () => `void`
 
-Defined in: [sys/route.ts:1137](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1137)
+Defined in: [sys/route.ts:1153](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1153)
 
 文件上传结束时触发，仅 start 返回 true 时触发
 
@@ -142672,7 +143058,7 @@ Defined in: [sys/route.ts:1137](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **onfilestart?**: (`name`) => `boolean` \| `undefined`
 
-Defined in: [sys/route.ts:1133](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1133)
+Defined in: [sys/route.ts:1149](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1149)
 
 文件开始上传时触发，返回 true 则跳过该文件的保存
 
@@ -142697,7 +143083,7 @@ sys/route/interfaces/IFormDataLimits.md
 
 # Interface: IFormDataLimits
 
-Defined in: [sys/route.ts:1143](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1143)
+Defined in: [sys/route.ts:1159](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1159)
 
 multipart 上传限制
 
@@ -142707,7 +143093,7 @@ multipart 上传限制
 
 > `optional` **allowedExts?**: `string`[]
 
-Defined in: [sys/route.ts:1147](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1147)
+Defined in: [sys/route.ts:1163](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1163)
 
 允许的文件扩展名（含点号），如 ['.jpg', '.png', '.pdf']
 
@@ -142717,7 +143103,7 @@ Defined in: [sys/route.ts:1147](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **maxFieldSize?**: `number`
 
-Defined in: [sys/route.ts:1149](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1149)
+Defined in: [sys/route.ts:1165](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1165)
 
 单个字段（非文件）最大字节数，默认 1 MB
 
@@ -142727,7 +143113,7 @@ Defined in: [sys/route.ts:1149](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **maxFileSize?**: `number`
 
-Defined in: [sys/route.ts:1145](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1145)
+Defined in: [sys/route.ts:1161](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1161)
 
 单个文件最大字节数
 
@@ -142737,7 +143123,7 @@ Defined in: [sys/route.ts:1145](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **maxHeaderSize?**: `number`
 
-Defined in: [sys/route.ts:1153](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1153)
+Defined in: [sys/route.ts:1169](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1169)
 
 每个字段或文件的 multipart 头部最多多少字节，默认 16 KB
 
@@ -142747,7 +143133,7 @@ Defined in: [sys/route.ts:1153](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **maxParts?**: `number`
 
-Defined in: [sys/route.ts:1155](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1155)
+Defined in: [sys/route.ts:1171](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1171)
 
 multipart 字段与文件总数量，默认 1000
 
@@ -142757,7 +143143,7 @@ multipart 字段与文件总数量，默认 1000
 
 > `optional` **maxTotalSize?**: `number`
 
-Defined in: [sys/route.ts:1151](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1151)
+Defined in: [sys/route.ts:1167](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1167)
 
 整体请求最大字节数，不设置或设为 0 则不限制
 
@@ -142767,6 +143153,51 @@ Defined in: [sys/route.ts:1151](https://github.com/maiyunnet/kebab/blob/master/s
 
 > `optional` **timeout?**: `number`
 
-Defined in: [sys/route.ts:1157](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1157)
+Defined in: [sys/route.ts:1173](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1173)
 
 整体请求超时时间（毫秒），默认 5 分钟，设为 0 禁用超时
+
+sys/route/interfaces/IRequestPerf.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [sys/route](../index.md) / IRequestPerf
+
+# Interface: IRequestPerf
+
+Defined in: [sys/route.ts:147](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L147)
+
+单次请求的性能与慢日志追踪对象，由 child 传入并在 middle 与控制器间共享
+
+## Properties
+
+### rproxy?
+
+> `optional` **rproxy?**: `boolean`
+
+Defined in: [sys/route.ts:151](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L151)
+
+是否经过反向代理
+
+***
+
+### slowMs?
+
+> `optional` **slowMs?**: `number`
+
+Defined in: [sys/route.ts:149](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L149)
+
+当前请求的慢接口阈值（ms），undefined 沿用全局 slowRequestMs，0 表示不记录慢日志
+
+***
+
+### staticFile?
+
+> `optional` **staticFile?**: `boolean`
+
+Defined in: [sys/route.ts:153](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L153)
+
+是否由静态文件直出处理

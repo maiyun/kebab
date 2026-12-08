@@ -8,7 +8,7 @@
 
 > **sleep**(`ms`): `Promise`\<`void`\>
 
-Defined in: [lib/core.ts:610](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L610)
+Defined in: [lib/core.ts:631](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L631)
 
 间隔一段时间
 

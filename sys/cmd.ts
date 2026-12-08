@@ -297,6 +297,16 @@ async function run(): Promise<void> {
         config.hosts ??= [];
         config.ind ??= [];
         config.logFormat ??= 'jsonl';
+        config.slowRequestMs ??= 1000;
+        config.slowSqlMs ??= 200;
+        if (config.logRetention !== false) {
+            config.logRetention ??= {};
+            config.logRetention.visitDays ??= 14;
+            config.logRetention.defaultDays ??= 30;
+            config.logRetention.monitorDays ??= 14;
+            config.logRetention.monitorMaxMb ??= 1024;
+            config.logRetention.intervalHours ??= 12;
+        }
         // --- config - set ---
         config.set ??= {};
         config.set.timezone ??= 8;

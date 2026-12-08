@@ -8,7 +8,7 @@
 
 > **clone**\<`T`\>(`obj`): `T`
 
-Defined in: [lib/core.ts:1641](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1641)
+Defined in: [lib/core.ts:1691](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1691)
 
 完整的克隆一份数组/对象
 

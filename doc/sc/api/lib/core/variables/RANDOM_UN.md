@@ -8,6 +8,6 @@
 
 > `const` **RANDOM\_UN**: `string`
 
-Defined in: [lib/core.ts:134](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L134)
+Defined in: [lib/core.ts:155](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L155)
 
 大写字母 + 数字字符集

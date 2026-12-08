@@ -11,6 +11,7 @@
 - [IFormDataError](interfaces/IFormDataError.md)
 - [IFormDataEvents](interfaces/IFormDataEvents.md)
 - [IFormDataLimits](interfaces/IFormDataLimits.md)
+- [IRequestPerf](interfaces/IRequestPerf.md)
 
 ## Functions
 

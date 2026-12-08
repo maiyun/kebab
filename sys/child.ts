@@ -261,6 +261,29 @@ async function requestHandler(
     res: http2.Http2ServerResponse | http.ServerResponse,
     https: boolean
 ): Promise<void> {
+    const startTime = process.hrtime.bigint();
+    let resEndTime: bigint | null = null;
+    let aborted = false;
+    let timedOut = false;
+    const perf: sRoute.IRequestPerf = {};
+    let visitInfo: {
+        'req': http2.Http2ServerRequest | http.IncomingMessage;
+        'headers': http.IncomingHttpHeaders;
+        'hostname': string;
+        'urlFull': string;
+        'path': string;
+    } | null = null;
+    if (typeof res.once === 'function') {
+        res.once('finish', () => {
+            resEndTime ??= process.hrtime.bigint();
+        });
+        res.once('close', () => {
+            if (resEndTime === null) {
+                resEndTime = process.hrtime.bigint();
+                aborted = !res.writableFinished;
+            }
+        });
+    }
     // --- 打开计时器 ---
     const timer = {
         'timer': {} as NodeJS.Timeout,
@@ -274,6 +297,7 @@ async function requestHandler(
                 // --- 已经开始输出的，需要用户自行处理 ---
                 return;
             }
+            timedOut = true;
             const content = '<h1>504 Gateway Timeout</h1>';
             res.setHeader('content-length', Buffer.byteLength(content));
             lCore.writeHead(res, 504);
@@ -311,14 +335,14 @@ async function requestHandler(
             res.end('403 Forbidden');
             return;
         }
-        // --- 匹配虚拟主机后即记录，反代和提前响应也属于访问 ---
-        lCore.log({
+        // --- 匹配虚拟主机后暂存访问信息，请求结束后统一记录状态码、耗时与慢日志 ---
+        visitInfo = {
             'req': req,
             'headers': req.headers,
             'hostname': uri.hostname ?? '',
             'urlFull': `${uri.protocol ?? ''}//${uri.host ?? ''}`,
             'path': uri.path ?? '/',
-        }, '', '-visit');
+        };
         // --- 配置来自 JSON，仅布尔值 true 开放内置示例 ---
         const debug: unknown = lCore.globalConfig.debug;
         if (debug !== true && await isExamplePath(vhost.real)) {
@@ -371,7 +395,8 @@ async function requestHandler(
                                 'rootPath': vhost.real + now,
                                 'urlBase': '/' + now,
                                 'path': subPath,
-                                'timer': timer
+                                'timer': timer,
+                                'perf': perf,
                             })) {
                                 return;
                             }
@@ -400,6 +425,7 @@ async function requestHandler(
                 }
                 else if (stat.isFile()) {
                     // --- 普通文件，直接输出并结束（拒绝符号链接与特殊文件） ---
+                    perf.staticFile = true;
                     await lFs.readToResponse(vhost.real + now + item, req, res, stat);
                     return;
                 }
@@ -430,6 +456,7 @@ async function requestHandler(
                             'urlBase': '/' + now,
                             'path': path.slice(1),
                             'timer': timer,
+                            'perf': perf,
                         })) {
                             return;
                         }
@@ -455,6 +482,7 @@ async function requestHandler(
         for (const indexFile of indexFiles) {
             const stat = await lFs.isFile(vhost.real + now + indexFile);
             if (stat) {
+                perf.staticFile = true;
                 await lFs.readToResponse(vhost.real + now + indexFile, req, res, stat);
                 return;
             }
@@ -467,6 +495,46 @@ async function requestHandler(
     }
     finally {
         clearTimeout(timer.timer);
+        if (visitInfo) {
+            const endTime = process.hrtime.bigint();
+            const costMs = Math.round(Number((resEndTime ?? endTime) - startTime) / 100_000) / 10;
+            const totalMs = Math.round(Number(endTime - startTime) / 100_000) / 10;
+            const asyncMs = resEndTime !== null
+                ? Math.max(0, Math.round((totalMs - costMs) * 10) / 10)
+                : 0;
+            const method = req.method ?? 'GET';
+            const status = res.statusCode ?? 0;
+            const logOpt: lCore.ILogOptions = {
+                ...visitInfo,
+                'method': method,
+                'status': status,
+                'costMs': costMs,
+                ...(asyncMs > 0 ? { 'asyncMs': asyncMs } : {}),
+                ...(aborted ? { 'aborted': true } : {}),
+                ...(perf.rproxy ? { 'rproxy': true } : {}),
+            };
+            lCore.log(logOpt, '', '-visit');
+            const globalSlowMs = lCore.globalConfig.slowRequestMs ?? 1_000;
+            const slowMs = perf.slowMs ?? globalSlowMs;
+            if (!perf.staticFile && ((slowMs > 0 && costMs >= slowMs) || timedOut)) {
+                const tags: string[] = [];
+                if (asyncMs > 0) {
+                    tags.push(`async:${asyncMs}ms`);
+                }
+                if (perf.rproxy) {
+                    tags.push('[rproxy]');
+                }
+                if (aborted) {
+                    tags.push('[aborted]');
+                }
+                if (timedOut) {
+                    tags.push('[timeout]');
+                }
+                const suffix = tags.length ? ' ' + tags.join(' ') : '';
+                const slowMsg = `[SLOW] ${method} ${status} ${costMs}ms (limit:${slowMs}ms)${suffix}`;
+                lCore.log(logOpt, slowMsg, '-slow');
+            }
+        }
     }
 }
 
@@ -729,6 +797,7 @@ async function gracefulStop(waitForever = false): Promise<void> {
                 break;
             }
         }
+        await lCore.flushLog();
         process.exit();
     })();
     return stopPromise;

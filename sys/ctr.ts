@@ -220,6 +220,31 @@ export class Ctr {
     /** --- 页面浏览器客户端缓存（单位：秒） --- */
     protected _cacheTTL!: number;
 
+    /** --- 请求级性能与慢日志追踪对象，由 child 传入并在 middle 与控制器间共享 --- */
+    protected _perf?: {
+        'slowMs'?: number;
+        'rproxy'?: boolean;
+        'staticFile'?: boolean;
+    };
+
+    /** --- 未绑定 _perf 时的慢接口阈值兜底 --- */
+    private _slowMsValue?: number;
+
+    /** --- 获取当前请求的慢接口日志阈值（单位：毫秒），undefined 沿用全局 slowRequestMs，0 表示不记录慢日志 --- */
+    protected get _slowMs(): number | undefined {
+        return this._perf ? this._perf.slowMs : this._slowMsValue;
+    }
+
+    /** --- 设置当前请求的慢接口日志阈值（单位：毫秒），0 表示不记录慢日志 --- */
+    protected set _slowMs(ms: number | undefined) {
+        if (this._perf) {
+            this._perf.slowMs = ms;
+        }
+        else {
+            this._slowMsValue = ms;
+        }
+    }
+
     /** --- 单个 HTTP 响应的正文限速，单位为字节/秒，默认 0 表示不限速 --- */
     protected _responseRate: number = 0;
 
