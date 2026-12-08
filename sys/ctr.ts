@@ -38,6 +38,9 @@ let localeData: Record<
     Record<string, string>
 > = {};
 
+/** --- 非 debug 模式下已验证存在的 React 页面及水合产物路径，避免每次请求重复 stat --- */
+const verifiedReactFiles = new Set<string>();
+
 /**
  * --- 将相对路径安全解析到指定基目录内，禁止目录穿越、空字符与绝对路径 ---
  * @param baseDir 允许的基目录
@@ -79,6 +82,7 @@ export function clearLocaleData(): void {
     loadedData = {};
     localeFiles = [];
     localeData = {};
+    verifiedReactFiles.clear();
 }
 
 /** --- Valibot 校验失败时可直接返回给客户端的内容或生成函数 --- */
@@ -519,13 +523,24 @@ export class Ctr {
         if (!componentPath || !bundlePath) {
             return this._reactPageError(`invalid page path: ${path}`);
         }
-        if (!await lFs.isFile(componentPath)) {
-            return this._reactPageError(`componentPath ${componentPath} is not a file`);
+        const isDebug = Boolean(lCore.globalConfig.debug);
+        if (isDebug || !verifiedReactFiles.has(componentPath)) {
+            if (!await lFs.isFile(componentPath)) {
+                return this._reactPageError(`componentPath ${componentPath} is not a file`);
+            }
+            if (!isDebug) {
+                verifiedReactFiles.add(componentPath);
+            }
         }
-        if (hydrate && !await lFs.isFile(bundlePath)) {
-            return this._reactPageError(
-                `bundlePath ${bundlePath} is not a file; run "npx kebab build -d ${this._config.const.rootPath}stc"`
-            );
+        if (hydrate && (isDebug || !verifiedReactFiles.has(bundlePath))) {
+            if (!await lFs.isFile(bundlePath)) {
+                return this._reactPageError(
+                    `bundlePath ${bundlePath} is not a file; run "npx kebab build -d ${this._config.const.rootPath}stc"`
+                );
+            }
+            if (!isDebug) {
+                verifiedReactFiles.add(bundlePath);
+            }
         }
 
         try {

@@ -605,6 +605,8 @@ async function reload(): Promise<void> {
     for (const key in config) {
         lCore.globalConfig[key] = config[key];
     }
+    // --- 未显式指定 NODE_ENV 时按框架 debug 开关设置，供 React SSR 等依赖区分生产/开发构建 ---
+    process.env.NODE_ENV ??= lCore.globalConfig.debug ? 'development' : 'production';
     // --- 重新加载 VHOST 信息（/conf/vhost/） ---
     const files = await lFs.readDir(kebab.VHOST_CWD);
     vhosts = [];
