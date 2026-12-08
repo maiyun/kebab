@@ -1026,14 +1026,17 @@ export default class Mod {
         if ((cstr._$key !== '') && (updates[cstr._$key] === undefined)) {
             const keyFields = Array.isArray(keyIndex) ? keyIndex : [keyIndex || cstr._$key as string];
             if (service === lDb.ESERVICE.PGSQL && !keyFields.includes(cstr._$key as string)) {
+                lCore.log(this._ctr ?? {}, `[MOD][create0][${cstr._$table}] PGSQL _$index must include _$key (${cstr._$key as string})`, '-error');
                 return false;
             }
             if (service === lDb.ESERVICE.MYSQL && Array.isArray(keyIndex)) {
+                lCore.log(this._ctr ?? {}, `[MOD][create0][${cstr._$table}] MySQL _$index does not support array`, '-error');
                 return false;
             }
             let count: number = 0;
             while (true) {
                 if (count === 3) {
+                    lCore.log(this._ctr ?? {}, `[MOD][create0][${cstr._$table}] auto key retry exhausted (${count}) - ${this._sql.format()}`, '-error');
                     return false;
                 }
                 updates[cstr._$key] = this._keyGenerator();
@@ -1109,6 +1112,7 @@ export default class Mod {
             return true;
         }
         else {
+            lCore.log(this._ctr ?? {}, `[MOD][create][${cstr._$table}] no rows affected (packet: ${lText.stringifyJson(r.packet)}) - ${this._sql.format()}`, '-error');
             return false;
         }
     }
@@ -1128,11 +1132,13 @@ export default class Mod {
         const updates = { ...inserts };
         const where: Record<string, kebab.DbValue> = {};
         if (!conflicts.length) {
+            lCore.log(this._ctr ?? {}, `[MOD][upsert][${cstr._$table}] invalid conflict fields`, '-error');
             return false;
         }
         for (const field of conflicts) {
             if (!field || field === cstr._$key || field === cstr._$primary ||
                 !this._updates[field] || inserts[field] === null) {
+                lCore.log(this._ctr ?? {}, `[MOD][upsert][${cstr._$table}] invalid conflict field: ${field}`, '-error');
                 return false;
             }
             where[field] = inserts[field];
@@ -1141,6 +1147,7 @@ export default class Mod {
         delete updates[cstr._$primary];
         delete updates[cstr._$key];
         if (!Object.keys(updates).length) {
+            lCore.log(this._ctr ?? {}, `[MOD][upsert][${cstr._$table}] no updatable fields`, '-error');
             return false;
         }
 
@@ -1170,11 +1177,12 @@ export default class Mod {
         }
         const result = await this._db.query(this._sql.getSql(), this._sql.getData());
         if (result.error) {
-            lCore.log(this._ctr ?? {}, `[MOD][upsert][${cstr._$table}] database error: ${result.error.errno}`, '-error');
+            lCore.log(this._ctr ?? {}, `[MOD][upsert][${cstr._$table}] database error (${result.error.errno}): ${result.error.message}`, '-error');
             return false;
         }
         const row = result.rows?.[0];
         if (!row) {
+            lCore.log(this._ctr ?? {}, `[MOD][upsert][${cstr._$table}] no row returned`, '-error');
             return false;
         }
         if (mysql) {
@@ -1185,10 +1193,11 @@ export default class Mod {
             }
             const saved = await this._db.execute(this._sql.getSql(), this._sql.getData());
             if (saved.error) {
-                lCore.log(this._ctr ?? {}, `[MOD][upsert][${cstr._$table}] database error: ${saved.error.errno}`, '-error');
+                lCore.log(this._ctr ?? {}, `[MOD][upsert][${cstr._$table}] database error (${saved.error.errno}): ${saved.error.message}`, '-error');
                 return false;
             }
             if (!saved.packet?.affected) {
+                lCore.log(this._ctr ?? {}, `[MOD][upsert][${cstr._$table}] no rows affected`, '-error');
                 return false;
             }
         }
@@ -1255,7 +1264,11 @@ export default class Mod {
         this._sql.update(cstr._$table + (this._index ? ('_' + this._index[0]) : ''), [updates]);
         const updateSql = this._sql.getSql();
         this._sql.where(filter);
-        if (this._sql.getError() || this._sql.getSql() === updateSql) {
+        if (this._sql.getError()) {
+            return false;
+        }
+        if (this._sql.getSql() === updateSql) {
+            lCore.log(this._ctr ?? {}, `[MOD][save][${cstr._$table}] empty where condition`, '-error');
             return false;
         }
         const r = await this._db.execute(this._sql.getSql(), this._sql.getData());
