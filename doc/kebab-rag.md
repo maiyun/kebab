@@ -1999,7 +1999,7 @@ index/variables/VER.md
 
 # Variable: VER
 
-> `const` **VER**: `"11.6.0"` = `'11.6.0'`
+> `const` **VER**: `"11.7.0"` = `'11.7.0'`
 
 Defined in: [index.ts:10](https://github.com/maiyunnet/kebab/blob/master/index.ts#L10)
 
@@ -6363,7 +6363,7 @@ lib/core/log/functions/enqueue.md
 
 > **enqueue**(`dir`, `filePath`, `line`, `isCsv`): `void`
 
-Defined in: lib/core/log.ts:84
+Defined in: [lib/core/log.ts:84](https://github.com/maiyunnet/kebab/blob/master/lib/core/log.ts#L84)
 
 将单条日志加入缓冲队列，满足阈值或超时后批量追加写盘
 
@@ -6410,7 +6410,7 @@ lib/core/log/functions/flush.md
 
 > **flush**(): `Promise`\<`void`\>
 
-Defined in: lib/core/log.ts:114
+Defined in: [lib/core/log.ts:114](https://github.com/maiyunnet/kebab/blob/master/lib/core/log.ts#L114)
 
 立即将当前所有缓冲日志刷入磁盘并等待落盘完成
 
@@ -6433,7 +6433,7 @@ lib/core/log/functions/resetCache.md
 
 > **resetCache**(): `void`
 
-Defined in: lib/core/log.ts:126
+Defined in: [lib/core/log.ts:126](https://github.com/maiyunnet/kebab/blob/master/lib/core/log.ts#L126)
 
 清空目录与 CSV 表头缓存（主要用于测试或外部清理后重置状态）
 
@@ -6454,7 +6454,7 @@ lib/core/log/functions/setErrorReporter.md
 
 > **setErrorReporter**(`reporter`): `void`
 
-Defined in: lib/core/log.ts:73
+Defined in: [lib/core/log.ts:73](https://github.com/maiyunnet/kebab/blob/master/lib/core/log.ts#L73)
 
 设置写盘失败时的错误上报函数
 

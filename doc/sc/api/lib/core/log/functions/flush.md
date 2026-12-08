@@ -8,7 +8,7 @@
 
 > **flush**(): `Promise`\<`void`\>
 
-Defined in: lib/core/log.ts:114
+Defined in: [lib/core/log.ts:114](https://github.com/maiyunnet/kebab/blob/master/lib/core/log.ts#L114)
 
 立即将当前所有缓冲日志刷入磁盘并等待落盘完成
 

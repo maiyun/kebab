@@ -8,7 +8,7 @@
 
 > **enqueue**(`dir`, `filePath`, `line`, `isCsv`): `void`
 
-Defined in: lib/core/log.ts:84
+Defined in: [lib/core/log.ts:84](https://github.com/maiyunnet/kebab/blob/master/lib/core/log.ts#L84)
 
 将单条日志加入缓冲队列，满足阈值或超时后批量追加写盘
 

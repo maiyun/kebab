@@ -8,7 +8,7 @@
 
 > **resetCache**(): `void`
 
-Defined in: lib/core/log.ts:126
+Defined in: [lib/core/log.ts:126](https://github.com/maiyunnet/kebab/blob/master/lib/core/log.ts#L126)
 
 清空目录与 CSV 表头缓存（主要用于测试或外部清理后重置状态）
 

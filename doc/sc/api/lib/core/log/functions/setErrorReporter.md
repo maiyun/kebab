@@ -8,7 +8,7 @@
 
 > **setErrorReporter**(`reporter`): `void`
 
-Defined in: lib/core/log.ts:73
+Defined in: [lib/core/log.ts:73](https://github.com/maiyunnet/kebab/blob/master/lib/core/log.ts#L73)
 
 设置写盘失败时的错误上报函数
 
