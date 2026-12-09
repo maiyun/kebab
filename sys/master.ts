@@ -559,7 +559,7 @@ function createRpcListener(): void {
                         }).catch((e: unknown) => {
                             lCore.display(`[master] PM2 ${msg.pm2Action} ${msg.name} failed.`, e);
                         });
-                    }, 1_000);
+                    }, 5_000);
                     return;
                 }
                 case 'npm': {
