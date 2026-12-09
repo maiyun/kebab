@@ -48,7 +48,7 @@ const CODE_UPLOAD_RULES = {
         'temp',
         'abox',
     ]),
-    'project': new Set(['ctr', 'data', 'stc', 'view', 'lib']),
+    'project': new Set(['ctr', 'data', 'stc', 'view', 'lib', 'ws', 'mod']),
     'files': new Set(['agents.md']),
     'suffixes': ['.js.map', '.ts', '.tsx', '.scss', '.gitignore', '.ds_store'],
     'paths': new Set(['conf/config.json']),

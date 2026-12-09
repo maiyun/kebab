@@ -1056,10 +1056,12 @@ test('WhoRU full sync clears old abox contents even if the ZIP includes filtered
     await target.put(project + 'legacy/config.json');
     await target.put(project + 'legacy/old.ts');
     await target.put('sibling/abox/keep.js');
-    const files = ['ctr/index.js', 'abox/test/incoming.js', 'abox/test.cga', 'backup/legacy.cga']
+    const files = ['ctr/index.js', 'ws/tr.js', 'mod/item.js', 'abox/test/incoming.js', 'abox/test.cga', 'backup/legacy.cga']
         .map(file => project + file);
     assert.equal(await target.deploy(files, undefined, '/'), 'Done');
-    assert.equal(await target.read(files[1]), null);
+    assert.equal(await target.read(project + 'ws/tr.js'), 'new');
+    assert.equal(await target.read(project + 'mod/item.js'), 'new');
+    assert.equal(await target.read(project + 'abox/test/incoming.js'), null);
     assert.equal(await target.read(project + 'abox/test/old.ts'), 'old');
     assert.equal(await target.deploy(files, [project], '/'), 'Done');
     for (const dir of ['abox', 'ctr/ABOX', 'backup']) {
@@ -1069,7 +1071,9 @@ test('WhoRU full sync clears old abox contents even if the ZIP includes filtered
     for (const file of [project + 'node_modules/abox/keep.js', project + 'legacy/config.json', 'sibling/abox/keep.js']) {
         assert.equal(await target.read(file), 'old');
     }
-    assert.equal(await target.read(files[0]), 'new');
+    for (const file of [project + 'ctr/index.js', project + 'ws/tr.js', project + 'mod/item.js']) {
+        assert.equal(await target.read(file), 'new');
+    }
     await target.put(project + 'abox/old.sql');
     assert.equal(await target.deploy([files[0]], [project], '/'), 'Done');
     await assert.rejects(fs.promises.lstat(path.join(target.root, project, 'abox')), { code: 'ENOENT' });
