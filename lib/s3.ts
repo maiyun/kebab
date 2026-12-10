@@ -5,6 +5,7 @@
  */
 
 // --- 系统 ---
+import * as crypto from 'crypto';
 import * as stream from 'stream';
 // --- 第三方 ---
 import * as s3 from '@aws-sdk/client-s3';
@@ -371,19 +372,56 @@ export class S3 {
     }
 
     /**
-     * --- 批量删除对象 ---
+     * --- 批量删除对象，自动按 1000 条分批并补充 Content-MD5 以兼容腾讯云 COS 等服务商 ---
      * @param keys 批量对象路径
      * @param bucket bucket 名
+     * @returns 全部删除成功返回 true，任一批或单项失败返回 false
      */
     public async deleteObjects(keys: string[], bucket?: string): Promise<boolean> {
+        if (!keys.length) {
+            return true;
+        }
         try {
-            const doc = new s3.DeleteObjectsCommand({
-                'Bucket': bucket ?? this._bucket,
-                'Delete': {
-                    'Objects': keys.map((key) => ({ 'Key': key }))
+            const targetBucket = bucket ?? this._bucket;
+            for (let offset = 0; offset < keys.length; offset += 1000) {
+                const chunk = keys.slice(offset, offset + 1000);
+                const doc = new s3.DeleteObjectsCommand({
+                    'Bucket': targetBucket,
+                    'Delete': {
+                        'Objects': chunk.map((key) => ({ 'Key': key })),
+                    },
+                });
+                // --- AWS SDK v3 新版默认发 CRC32 不发 Content-MD5，在签名之前补齐 Content-MD5 兼容 COS/OSS ---
+                doc.middlewareStack.add((next) => async (args) => {
+                    const req = args.request as {
+                        'body'?: unknown;
+                        'headers'?: Record<string, string>;
+                    };
+                    if (req.headers && (typeof req.body === 'string' || req.body instanceof Uint8Array)) {
+                        const buf = typeof req.body === 'string' ? Buffer.from(req.body, 'utf8') : req.body;
+                        req.headers['content-md5'] = crypto.createHash('md5').update(buf).digest('base64');
+                        delete req.headers['x-amz-checksum-crc32'];
+                        delete req.headers['x-amz-sdk-checksum-algorithm'];
+                    }
+                    return next(args);
+                }, {
+                    'step': 'build',
+                    'priority': 'low',
+                    'name': 'kebabDeleteObjectsContentMd5',
+                });
+                const r = await this._link.send(doc);
+                if (r.Errors?.length) {
+                    const detail = r.Errors.slice(0, 5)
+                        .map((item) => `${item.Key ?? ''}:${item.Code ?? item.Message ?? 'error'}`)
+                        .join(',');
+                    lCore.log(
+                        this._ctr,
+                        '[LIB][S3][deleteObjects] ' + lText.stringifyJson(detail).slice(1, -1).replace(/"/g, '""'),
+                        '-error'
+                    );
+                    return false;
                 }
-            });
-            await this._link.send(doc);
+            }
             return true;
         }
         catch (e: any) {
