@@ -1999,7 +1999,7 @@ index/variables/VER.md
 
 # Variable: VER
 
-> `const` **VER**: `"11.7.1"` = `'11.7.1'`
+> `const` **VER**: `"11.7.2"` = `'11.7.2'`
 
 Defined in: [index.ts:10](https://github.com/maiyunnet/kebab/blob/master/index.ts#L10)
 
@@ -124535,7 +124535,7 @@ lib/s3/classes/S3.md
 
 # Class: S3
 
-Defined in: [lib/s3.ts:81](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L81)
+Defined in: [lib/s3.ts:82](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L82)
 
 ## Constructors
 
@@ -124543,7 +124543,7 @@ Defined in: [lib/s3.ts:81](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > **new S3**(`ctr`, `opt`): `S3`
 
-Defined in: [lib/s3.ts:92](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L92)
+Defined in: [lib/s3.ts:93](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L93)
 
 #### Parameters
 
@@ -124565,7 +124565,7 @@ Defined in: [lib/s3.ts:92](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > **deleteObject**(`key`, `bucket?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/s3.ts:358](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L358)
+Defined in: [lib/s3.ts:359](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L359)
 
 删除对象
 
@@ -124593,9 +124593,9 @@ bucket 名
 
 > **deleteObjects**(`keys`, `bucket?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/s3.ts:378](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L378)
+Defined in: [lib/s3.ts:380](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L380)
 
-批量删除对象
+批量删除对象，自动按 1000 条分批并补充 Content-MD5 以兼容腾讯云 COS 等服务商
 
 #### Parameters
 
@@ -124615,13 +124615,15 @@ bucket 名
 
 `Promise`\<`boolean`\>
 
+全部删除成功返回 true，任一批或单项失败返回 false
+
 ***
 
 ### destroy()
 
 > **destroy**(): `void`
 
-Defined in: [lib/s3.ts:420](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L420)
+Defined in: [lib/s3.ts:458](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L458)
 
 销毁连接，释放资源
 一般会自动垃圾回收，但高频接口也可主动调用
@@ -124636,7 +124638,7 @@ Defined in: [lib/s3.ts:420](https://github.com/maiyunnet/kebab/blob/master/lib/s
 
 > **getObject**(`key`, `bucket?`): `Promise`\<`false` \| `Readable` & `SdkStreamMixin` \| `Blob` & `SdkStreamMixin` \| `ReadableStream`\<`any`\> & `SdkStreamMixin` \| `undefined`\>
 
-Defined in: [lib/s3.ts:314](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L314)
+Defined in: [lib/s3.ts:315](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L315)
 
 获取对象流，可通过流获取 buffer 或 text
 
@@ -124664,7 +124666,7 @@ bucket 名
 
 > **getObjectBuffer**(`key`, `bucket?`): `Promise`\<`false` \| `Buffer`\<`ArrayBufferLike`\>\>
 
-Defined in: [lib/s3.ts:335](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L335)
+Defined in: [lib/s3.ts:336](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L336)
 
 获取对象 Buffer
 
@@ -124694,7 +124696,7 @@ bucket 名
 
 > **headObject**(`key`, `bucket?`): `Promise`\<`false` \| `HeadObjectCommandOutput`\>
 
-Defined in: [lib/s3.ts:400](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L400)
+Defined in: [lib/s3.ts:438](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L438)
 
 检测对象是否存在
 
@@ -124722,7 +124724,7 @@ bucket 名
 
 > **putObject**(`key`, `content`, `length?`, `bucket?`): `Promise`\<`false` \| `CompleteMultipartUploadCommandOutput`\>
 
-Defined in: [lib/s3.ts:144](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L144)
+Defined in: [lib/s3.ts:145](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L145)
 
 上传对象，流内容可省略 length
 
@@ -124806,7 +124808,7 @@ bucket 名
 
 > **putObjects**(`items`, `options?`): `Promise`\<[`IPutObjectsItemResult`](../interfaces/IPutObjectsItemResult.md)[]\>
 
-Defined in: [lib/s3.ts:262](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L262)
+Defined in: [lib/s3.ts:263](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L263)
 
 批量上传对象，并发控制，单次失败不影响其他项
 
@@ -124834,7 +124836,7 @@ Defined in: [lib/s3.ts:262](https://github.com/maiyunnet/kebab/blob/master/lib/s
 
 > **setBucket**(`bucket`): `void`
 
-Defined in: [lib/s3.ts:132](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L132)
+Defined in: [lib/s3.ts:133](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L133)
 
 修改预定义 bucket
 
@@ -124861,7 +124863,7 @@ lib/s3/enumerations/ESERVICE.md
 
 # Enumeration: ESERVICE
 
-Defined in: [lib/s3.ts:22](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L22)
+Defined in: [lib/s3.ts:23](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L23)
 
 服务商定义
 
@@ -124871,7 +124873,7 @@ Defined in: [lib/s3.ts:22](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > **ALIBABA**: `2`
 
-Defined in: [lib/s3.ts:25](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L25)
+Defined in: [lib/s3.ts:26](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L26)
 
 ***
 
@@ -124879,7 +124881,7 @@ Defined in: [lib/s3.ts:25](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > **AMAZON**: `0`
 
-Defined in: [lib/s3.ts:23](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L23)
+Defined in: [lib/s3.ts:24](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L24)
 
 ***
 
@@ -124887,7 +124889,7 @@ Defined in: [lib/s3.ts:23](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > **CF**: `3`
 
-Defined in: [lib/s3.ts:26](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L26)
+Defined in: [lib/s3.ts:27](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L27)
 
 ***
 
@@ -124895,7 +124897,7 @@ Defined in: [lib/s3.ts:26](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > **TENCENT**: `1`
 
-Defined in: [lib/s3.ts:24](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L24)
+Defined in: [lib/s3.ts:25](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L25)
 
 lib/s3/functions/get.md
 ---
@@ -124910,7 +124912,7 @@ lib/s3/functions/get.md
 
 > **get**(`ctr`, `opt`): [`S3`](../classes/S3.md)
 
-Defined in: [lib/s3.ts:430](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L430)
+Defined in: [lib/s3.ts:468](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L468)
 
 创建一个对象存储对象
 
@@ -124971,7 +124973,7 @@ lib/s3/interfaces/IOptions.md
 
 # Interface: IOptions
 
-Defined in: [lib/s3.ts:30](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L30)
+Defined in: [lib/s3.ts:31](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L31)
 
 选项
 
@@ -124981,7 +124983,7 @@ Defined in: [lib/s3.ts:30](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > `optional` **account?**: `string`
 
-Defined in: [lib/s3.ts:34](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L34)
+Defined in: [lib/s3.ts:35](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L35)
 
 cf r2 使用
 
@@ -124991,7 +124993,7 @@ cf r2 使用
 
 > `optional` **bucket?**: `string`
 
-Defined in: [lib/s3.ts:42](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L42)
+Defined in: [lib/s3.ts:43](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L43)
 
 预定义 bucket
 
@@ -125001,7 +125003,7 @@ Defined in: [lib/s3.ts:42](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > `optional` **region?**: `string`
 
-Defined in: [lib/s3.ts:40](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L40)
+Defined in: [lib/s3.ts:41](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L41)
 
 区域
 
@@ -125011,7 +125013,7 @@ Defined in: [lib/s3.ts:40](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > `optional` **secretId?**: `string`
 
-Defined in: [lib/s3.ts:36](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L36)
+Defined in: [lib/s3.ts:37](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L37)
 
 密钥键
 
@@ -125021,7 +125023,7 @@ Defined in: [lib/s3.ts:36](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > `optional` **secretKey?**: `string`
 
-Defined in: [lib/s3.ts:38](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L38)
+Defined in: [lib/s3.ts:39](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L39)
 
 密钥值
 
@@ -125031,7 +125033,7 @@ Defined in: [lib/s3.ts:38](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > **service**: [`ESERVICE`](../enumerations/ESERVICE.md)
 
-Defined in: [lib/s3.ts:32](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L32)
+Defined in: [lib/s3.ts:33](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L33)
 
 服务商 -
 
@@ -125046,7 +125048,7 @@ lib/s3/interfaces/IPutObjectItem.md
 
 # Interface: IPutObjectItem
 
-Defined in: [lib/s3.ts:46](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L46)
+Defined in: [lib/s3.ts:47](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L47)
 
 批量上传单项
 
@@ -125056,7 +125058,7 @@ Defined in: [lib/s3.ts:46](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > `optional` **bucket?**: `string`
 
-Defined in: [lib/s3.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L58)
+Defined in: [lib/s3.ts:59](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L59)
 
 bucket 名，优先级高于 options.bucket
 
@@ -125066,7 +125068,7 @@ bucket 名，优先级高于 options.bucket
 
 > **content**: `string` \| `Buffer`\<`ArrayBufferLike`\> \| `Readable`
 
-Defined in: [lib/s3.ts:50](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L50)
+Defined in: [lib/s3.ts:51](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L51)
 
 内容
 
@@ -125076,7 +125078,7 @@ Defined in: [lib/s3.ts:50](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > `optional` **disposition?**: `string`
 
-Defined in: [lib/s3.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L56)
+Defined in: [lib/s3.ts:57](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L57)
 
 content-disposition
 
@@ -125086,7 +125088,7 @@ content-disposition
 
 > **key**: `string`
 
-Defined in: [lib/s3.ts:48](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L48)
+Defined in: [lib/s3.ts:49](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L49)
 
 对象路径
 
@@ -125096,7 +125098,7 @@ Defined in: [lib/s3.ts:48](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > `optional` **length?**: `number`
 
-Defined in: [lib/s3.ts:52](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L52)
+Defined in: [lib/s3.ts:53](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L53)
 
 contentLength，流模式需要设置
 
@@ -125106,7 +125108,7 @@ contentLength，流模式需要设置
 
 > `optional` **type?**: `string`
 
-Defined in: [lib/s3.ts:54](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L54)
+Defined in: [lib/s3.ts:55](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L55)
 
 content-type，如 application/javascript
 
@@ -125121,7 +125123,7 @@ lib/s3/interfaces/IPutObjectsItemResult.md
 
 # Interface: IPutObjectsItemResult
 
-Defined in: [lib/s3.ts:70](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L70)
+Defined in: [lib/s3.ts:71](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L71)
 
 批量上传单项结果
 
@@ -125131,7 +125133,7 @@ Defined in: [lib/s3.ts:70](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > `optional` **error?**: `string`
 
-Defined in: [lib/s3.ts:78](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L78)
+Defined in: [lib/s3.ts:79](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L79)
 
 错误信息，失败时返回
 
@@ -125141,7 +125143,7 @@ Defined in: [lib/s3.ts:78](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > **key**: `string`
 
-Defined in: [lib/s3.ts:72](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L72)
+Defined in: [lib/s3.ts:73](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L73)
 
 对象路径
 
@@ -125151,7 +125153,7 @@ Defined in: [lib/s3.ts:72](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > `optional` **location?**: `string`
 
-Defined in: [lib/s3.ts:76](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L76)
+Defined in: [lib/s3.ts:77](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L77)
 
 对象访问地址，成功时返回
 
@@ -125161,7 +125163,7 @@ Defined in: [lib/s3.ts:76](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > **success**: `boolean`
 
-Defined in: [lib/s3.ts:74](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L74)
+Defined in: [lib/s3.ts:75](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L75)
 
 是否成功
 
@@ -125176,7 +125178,7 @@ lib/s3/interfaces/IPutObjectsOptions.md
 
 # Interface: IPutObjectsOptions
 
-Defined in: [lib/s3.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L62)
+Defined in: [lib/s3.ts:63](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L63)
 
 批量上传选项
 
@@ -125186,7 +125188,7 @@ Defined in: [lib/s3.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > `optional` **bucket?**: `string`
 
-Defined in: [lib/s3.ts:66](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L66)
+Defined in: [lib/s3.ts:67](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L67)
 
 bucket 名
 
@@ -125196,7 +125198,7 @@ bucket 名
 
 > `optional` **concurrency?**: `number`
 
-Defined in: [lib/s3.ts:64](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L64)
+Defined in: [lib/s3.ts:65](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L65)
 
 并发数，默认 5
 
