@@ -7,6 +7,7 @@
 import * as http from 'http';
 import * as childProcess from 'child_process';
 import * as crypto from 'node:crypto';
+import * as nodePath from 'node:path';
 import { fileURLToPath } from 'url';
 // --- 库和定义 ---
 import * as kebab from '#kebab/index.js';
@@ -180,12 +181,14 @@ async function buildStcGroup(
         // --- 目录不可读时跳过 ---
     }
 
-    // --- 执行 esbuild 打包并重命名为 *.bundle.js ---
+    // --- 执行 esbuild 打包并重命名为 *.bundle.js，收集实际依赖供 Tailwind 扫描 ---
+    const bundledSources = new Set<string>();
     try {
-        await esbuild.build({
+        const result = await esbuild.build({
             'entryPoints': tempFiles,
             'bundle': true,
             'splitting': true,
+            'metafile': true,
             'format': 'esm',
             'jsx': 'automatic',
             'jsxImportSource': 'react',
@@ -197,6 +200,15 @@ async function buildStcGroup(
             'entryNames': '[dir]/[name]',
             'chunkNames': 'chunk-[hash]',
         });
+        for (const inputPath of Object.keys(result.metafile?.inputs ?? {})) {
+            const abs = nodePath.resolve(inputPath);
+            if (abs.includes(`${nodePath.sep}node_modules${nodePath.sep}`) ||
+                abs.endsWith('.hydrate.tsx') ||
+                !/\.[tj]sx?$/.test(abs)) {
+                continue;
+            }
+            bundledSources.add(abs);
+        }
         for (const tempFile of tempFiles) {
             const hydrateJs = tempFile.replace(/\.tsx$/, '.js');
             const bundleJs = hydrateJs.replace(/\.hydrate\.js$/, '.bundle.js');
@@ -213,14 +225,25 @@ async function buildStcGroup(
         }
     }
 
-    // --- 为每个入口单独构建 Tailwind CSS ---
+    // --- 为每个入口单独构建 Tailwind CSS，自动纳入跨目录共享组件源码 ---
     const twJsUser = kebab.ROOT_CWD + 'node_modules/@tailwindcss/cli/dist/index.mjs';
     const twJsSelf = fileURLToPath(new URL('../node_modules/@tailwindcss/cli/dist/index.mjs', import.meta.url));
     const twJs = await lFs.isFile(twJsUser) ? twJsUser : twJsSelf;
     for (const entry of entries) {
+        const entryDir = nodePath.dirname(entry);
         const cssOut = entry.replace(/\.tsx$/, '.css');
         const tmpCss = entry + '.__tw__.css';
-        await lFs.putContent(tmpCss, '@import "tailwindcss";\n@source "./**/*.tsx";\n');
+        const sources = ['@import "tailwindcss";', '@source "./**/*.tsx";'];
+        for (const src of bundledSources) {
+            const rel = nodePath.relative(entryDir, src).split(nodePath.sep).join('/');
+            // --- 跳过已被当前目录通配符覆盖的 .tsx，保留跨目录与非 .tsx 依赖 ---
+            if (!rel.startsWith('..') && rel.endsWith('.tsx')) {
+                continue;
+            }
+            const formatted = rel.startsWith('.') ? rel : `./${rel}`;
+            sources.push(`@source "${formatted}";`);
+        }
+        await lFs.putContent(tmpCss, `${sources.join('\n')}\n`);
         try {
             await new Promise<void>((resolve, reject) => {
                 const proc = childProcess.spawn(
