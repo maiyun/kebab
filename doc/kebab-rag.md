@@ -130583,6 +130583,37 @@ readonly `string`[]
 
 处理后的文本；原文区分大小写，从左向右匹配，同一位置优先最长串，匹配范围不重叠
 
+lib/text/functions/sanitizeSvg.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [lib/text](../index.md) / sanitizeSvg
+
+# Function: sanitizeSvg()
+
+> **sanitizeSvg**(`raw`): `string` \| `null`
+
+Defined in: [lib/text.ts:968](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L968)
+
+清洗 SVG 文本，剥离脚本、事件属性、外链与危险标签并保留矢量图形与内部引用
+
+## Parameters
+
+### raw
+
+`string`
+
+原始 SVG 字符串
+
+## Returns
+
+`string` \| `null`
+
+清洗后的安全 SVG 字符串；输入非合法 SVG 或残留危险协议时返回 null
+
 lib/text/functions/sizeFormat.md
 ---
 
@@ -130946,6 +130977,7 @@ lib/text/index.md
 - [queryParse](functions/queryParse.md)
 - [queryStringify](functions/queryStringify.md)
 - [redact](functions/redact.md)
+- [sanitizeSvg](functions/sanitizeSvg.md)
 - [sizeFormat](functions/sizeFormat.md)
 - [str2int](functions/str2int.md)
 - [stringifyBuffer](functions/stringifyBuffer.md)

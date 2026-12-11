@@ -959,3 +959,38 @@ export function redact(value: string, secrets: readonly string[], options: {
 } = {}): string {
     return textUtil.redact(value, secrets, options.replacement ?? '[REDACTED]', options.encoded ?? true);
 }
+
+/**
+ * --- 清洗 SVG 文本，剥离脚本、事件属性、外链与危险标签并保留矢量图形与内部引用 ---
+ * @param raw 原始 SVG 字符串
+ * @returns 清洗后的安全 SVG 字符串；输入非合法 SVG 或残留危险协议时返回 null
+ */
+export function sanitizeSvg(raw: string): string | null {
+    let clean = raw.trim();
+    if (!/<svg[\s>]/i.test(clean) || !/<\/svg>\s*$/i.test(clean)) {
+        return null;
+    }
+    // --- 移除 DOCTYPE 与实体声明，防止 XML 实体展开 ---
+    clean = clean.replace(/<!DOCTYPE\b[^>]*(\[[\s\S]*?\])?\s*>/gi, '');
+    // --- 循环剥离危险标签、事件属性与外部链接，避免嵌套绕过 ---
+    const dangerousTags = 'script|foreignObject|iframe|object|embed|applet|audio|video|meta|link|base|form|set';
+    const pairTagRe = new RegExp(`<(${dangerousTags})\\b[\\s\\S]*?<\\/\\1>`, 'gi');
+    const selfTagRe = new RegExp(`<(${dangerousTags})\\b[^>]*\\/?>`, 'gi');
+    let prev = '';
+    while (clean !== prev) {
+        prev = clean;
+        clean = clean
+            .replace(pairTagRe, '')
+            .replace(selfTagRe, '')
+            .replace(/@import\b[^;]*;?/gi, '')
+            .replace(/expression\s*\([^)]*\)/gi, '')
+            .replace(/url\(\s*(['"]?)\s*(?!#)[^)]+\1\s*\)/gi, 'none')
+            .replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+            .replace(/\s+(?:xlink:)?(?:href|src|action|formaction)\s*=\s*(?:"\s*(?!#)[^"]*"|'\s*(?!#)[^']*'|(?!["'#])[^\s>]+)/gi, '');
+    }
+    if (/javascript\s*:|vbscript\s*:|data\s*:\s*text\/html/i.test(clean)) {
+        return null;
+    }
+    clean = clean.trim();
+    return /<svg[\s>]/i.test(clean) && /<\/svg>\s*$/i.test(clean) ? clean : null;
+}
