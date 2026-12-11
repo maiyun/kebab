@@ -7,7 +7,7 @@
 import type * as tls from 'node:tls';
 
 /** --- 当前系统版本号 --- */
-export const VER = '11.7.3';
+export const VER = '11.7.4';
 
 // --- 服务端用的路径 ---
 
