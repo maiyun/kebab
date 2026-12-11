@@ -16,7 +16,7 @@
 
 簡單，易用，功能完整開袋即食的 Node.js 框架。
 
-> 專案聲明：本專案於 2019 年 2 月 25 日首次提交到 GitHub（前身 Mutton 框架於 2015 年 7 月 13 日首次提交，且在提交前已開發數年），於 2026 年正式引入 AI 進行輔助開發並進行 AI 適配改造，但專案依然由軟體工程師主導、審查、驗證與測試，並非許願式 AI 自動生成。非中文部分藉助柏軟翻譯進行輔助翻譯，因此語氣可能會有 AI 感。
+> 專案聲明：本專案於 2019 年 2 月 25 日首次提交到 GitHub（前身 Mutton 框架於 2015 年 7 月 13 日首次提交，且在提交前已開發數年），於 2026 年正式引入 AI 進行輔助開發並進行 AI 適配改造，但專案依然由軟體工程師主導、審查、驗證與測試，並不是許願式 AI 自動生成。
 
 > GitHub 的發行版本可能不全，2.0.0 之後的版本以 NPM 為準：[NPM](https://www.npmjs.com/package/@maiyunnet/kebab?activeTab=versions)
 
@@ -74,7 +74,7 @@ const res = await lUndici.get('https://example.com/test');
 const content = await res.getContent();
 ```
 
-只需要 JSON 回應時，使用對應的快捷方法；請求或讀取失敗回傳 `null`，JSON 解析失敗回傳 `false`：
+只需要 JSON 回應時，使用對應的快捷方法。請求或讀取失敗回傳 `null`，JSON 解析失敗回傳 `false`：
 
 ```typescript
 const data = await lUndici.getResponseJson('https://example.com/data');
