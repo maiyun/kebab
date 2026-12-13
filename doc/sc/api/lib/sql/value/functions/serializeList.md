@@ -8,7 +8,7 @@
 
 > **serializeList**(`values?`): [`DbValue`](../../../../index/type-aliases/DbValue.md)[] \| `undefined`
 
-Defined in: [lib/sql/value.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L62)
+Defined in: [lib/sql/value.ts:168](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L168)
 
 在进入数据库驱动前序列化特殊参数，不修改调用方数组
 

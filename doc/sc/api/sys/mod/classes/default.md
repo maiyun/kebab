@@ -16,7 +16,7 @@ Defined in: [sys/mod.ts:100](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **new default**(`opt`): `Mod`
 
-Defined in: [sys/mod.ts:167](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L167)
+Defined in: [sys/mod.ts:173](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L173)
 
 构造函数
 
@@ -80,7 +80,7 @@ MySQL 表前缀或 PostgreSQL Schema 名，优先级：选项 > 类属性 > 配�
 
 ###### select?
 
-`string` \| `string`[]
+`string` \| (`string` \| `any`[] \| [`IRawValue`](../../../lib/sql/interfaces/IRawValue.md))[]
 
 ###### where?
 
@@ -96,7 +96,7 @@ MySQL 表前缀或 PostgreSQL Schema 名，优先级：选项 > 类属性 > 配�
 
 > `protected` **\_contain**: \{ `key`: `string`; `list`: `string`[]; \} \| `null` = `null`
 
-Defined in: [sys/mod.ts:140](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L140)
+Defined in: [sys/mod.ts:146](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L146)
 
 必须追加的数据筛选 key 与 values，仅单表模式有效
 
@@ -106,7 +106,7 @@ Defined in: [sys/mod.ts:140](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` `optional` **\_ctr?**: [`Ctr`](../../ctr/classes/Ctr.md) = `undefined`
 
-Defined in: [sys/mod.ts:155](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L155)
+Defined in: [sys/mod.ts:161](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L161)
 
 ctr 对象
 
@@ -116,7 +116,7 @@ ctr 对象
 
 > `protected` **\_data**: `Record`\<`string`, `any`\> = `{}`
 
-Defined in: [sys/mod.ts:131](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L131)
+Defined in: [sys/mod.ts:137](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L137)
 
 模型获取的属性
 
@@ -126,7 +126,7 @@ Defined in: [sys/mod.ts:131](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_db**: [`Transaction`](../../../lib/db/tran/classes/Transaction.md) \| [`Pool`](../../../lib/db/pool/classes/Pool.md)
 
-Defined in: [sys/mod.ts:149](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L149)
+Defined in: [sys/mod.ts:155](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L155)
 
 数据库连接对象
 
@@ -136,7 +136,7 @@ Defined in: [sys/mod.ts:149](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_fieldPrefix**: `string` = `''`
 
-Defined in: [sys/mod.ts:158](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L158)
+Defined in: [sys/mod.ts:164](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L164)
 
 主表筛选前缀，优先 alias，其次表名
 
@@ -146,7 +146,7 @@ Defined in: [sys/mod.ts:158](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_index**: `string`[] \| `null` = `null`
 
-Defined in: [sys/mod.ts:137](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L137)
+Defined in: [sys/mod.ts:143](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L143)
 
 当前选择的分表 _ 后缀，多个代表联查
 
@@ -156,7 +156,7 @@ Defined in: [sys/mod.ts:137](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_jsonUpdates**: `Record`\<`string`, `boolean`\> = `{}`
 
-Defined in: [sys/mod.ts:128](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L128)
+Defined in: [sys/mod.ts:131](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L131)
 
 要在数据库边界序列化的 JSON 字段
 
@@ -166,7 +166,7 @@ Defined in: [sys/mod.ts:128](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_read**: `boolean` = `false`
 
-Defined in: [sys/mod.ts:161](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L161)
+Defined in: [sys/mod.ts:167](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L167)
 
 当前查询是否优先使用只读从库
 
@@ -176,7 +176,7 @@ Defined in: [sys/mod.ts:161](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_sql**: [`Sql`](../../../lib/sql/classes/Sql.md)
 
-Defined in: [sys/mod.ts:152](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L152)
+Defined in: [sys/mod.ts:158](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L158)
 
 Sql 对象
 
@@ -186,7 +186,7 @@ Sql 对象
 
 > `protected` **\_total**: `number`[] = `[]`
 
-Defined in: [sys/mod.ts:146](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L146)
+Defined in: [sys/mod.ts:152](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L152)
 
 已算出的 total
 
@@ -196,9 +196,19 @@ Defined in: [sys/mod.ts:146](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `protected` **\_updates**: `Record`\<`string`, `boolean`\> = `{}`
 
-Defined in: [sys/mod.ts:125](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L125)
+Defined in: [sys/mod.ts:128](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L128)
 
 要 update 的内容
+
+***
+
+### \_vectorUpdates
+
+> `protected` **\_vectorUpdates**: `Record`\<`string`, `boolean`\> = `{}`
+
+Defined in: [sys/mod.ts:134](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L134)
+
+要在数据库边界序列化的向量字段
 
 ***
 
@@ -262,13 +272,23 @@ Defined in: [sys/mod.ts:103](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 表名
 
+***
+
+### \_$vectors
+
+> `protected` `static` **\_$vectors**: `string`[] = `[]`
+
+Defined in: [sys/mod.ts:125](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L125)
+
+声明为 pgvector 向量列的字段名列表；写入时自动按 ::vector 序列化，读取时自动解析为 number[]
+
 ## Methods
 
 ### \_keyGenerator()
 
 > `protected` **\_keyGenerator**(): `string`
 
-Defined in: [sys/mod.ts:2320](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2320)
+Defined in: [sys/mod.ts:2458](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2458)
 
 当 _key 不为空时，则依据继承此方法的方法自动生成填充 key
 
@@ -284,7 +304,7 @@ Defined in: [sys/mod.ts:2320](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **all**(): `Promise`\<`false` \| [`Rows`](Rows.md)\<`Mod` & [`TModRow`](../type-aliases/TModRow.md)\>\>
 
-Defined in: [sys/mod.ts:1455](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1455)
+Defined in: [sys/mod.ts:1553](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1553)
 
 查询模型列表，查询失败返回 false
 
@@ -296,7 +316,7 @@ Defined in: [sys/mod.ts:1455](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **all**(`key`): `Promise`\<`false` \| `Record`\<`string`, `Mod` & [`TModRow`](../type-aliases/TModRow.md)\>\>
 
-Defined in: [sys/mod.ts:1460](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1460)
+Defined in: [sys/mod.ts:1558](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1558)
 
 查询模型字典，查询失败返回 false
 
@@ -316,7 +336,7 @@ Defined in: [sys/mod.ts:1460](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **all**\<`TExtra`\>(): `Promise`\<`false` \| [`Rows`](Rows.md)\<`Mod` & `TExtra`\>\>
 
-Defined in: [sys/mod.ts:1462](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1462)
+Defined in: [sys/mod.ts:1560](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1560)
 
 查询模型列表，并为查询附加的字段指定类型，查询失败返回 false
 
@@ -334,7 +354,7 @@ Defined in: [sys/mod.ts:1462](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **all**\<`TExtra`\>(`key`): `Promise`\<`false` \| `Record`\<`string`, `Mod` & `TExtra`\>\>
 
-Defined in: [sys/mod.ts:1467](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1467)
+Defined in: [sys/mod.ts:1565](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1565)
 
 查询模型字典，并为查询附加的字段指定类型，查询失败返回 false
 
@@ -364,7 +384,7 @@ Defined in: [sys/mod.ts:1467](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **allArray**(): `Promise`\<`false` \| [`TModRow`](../type-aliases/TModRow.md)[]\>
 
-Defined in: [sys/mod.ts:1646](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1646)
+Defined in: [sys/mod.ts:1746](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1746)
 
 查询原生行列表，查询失败返回 false
 
@@ -376,7 +396,7 @@ Defined in: [sys/mod.ts:1646](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **allArray**(`key`): `Promise`\<`false` \| `Record`\<`string`, [`TModRow`](../type-aliases/TModRow.md)\>\>
 
-Defined in: [sys/mod.ts:1651](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1651)
+Defined in: [sys/mod.ts:1751](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1751)
 
 查询原生行字典，查询失败返回 false
 
@@ -396,7 +416,7 @@ Defined in: [sys/mod.ts:1651](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **allArray**\<`TRow`\>(): `Promise`\<`false` \| `TRow`[]\>
 
-Defined in: [sys/mod.ts:1653](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1653)
+Defined in: [sys/mod.ts:1753](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1753)
 
 查询指定行类型的原生行列表，查询失败返回 false
 
@@ -414,7 +434,7 @@ Defined in: [sys/mod.ts:1653](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **allArray**\<`TRow`\>(`key`): `Promise`\<`false` \| `Record`\<`string`, `TRow`\>\>
 
-Defined in: [sys/mod.ts:1658](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1658)
+Defined in: [sys/mod.ts:1758](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1758)
 
 查询指定行类型的原生行字典，查询失败返回 false
 
@@ -442,7 +462,7 @@ Defined in: [sys/mod.ts:1658](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **allCursor**\<`T`\>(`count`, `opt`): `Promise`\<`false` \| [`ICursorPage`](../interfaces/ICursorPage.md)\<`T`\>\>
 
-Defined in: [sys/mod.ts:1911](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1911)
+Defined in: [sys/mod.ts:2018](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2018)
 
 读取一批游标数据，多取一条判断后续记录，不使用 OFFSET，不修改原查询
 排序字段必须全部非空、同向，且组合唯一；SELECT 中须包含对应字段（同名或指定 keys）
@@ -507,7 +527,7 @@ SELECT 结果中对应的字段名，默认去掉 by 的表别名
 
 > **append**(`sql`): `this`
 
-Defined in: [sys/mod.ts:2227](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2227)
+Defined in: [sys/mod.ts:2365](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2365)
 
 在 sql 最后追加字符串
 
@@ -527,7 +547,7 @@ Defined in: [sys/mod.ts:2227](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **by**(`c`, `d?`): `this`
 
-Defined in: [sys/mod.ts:2159](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2159)
+Defined in: [sys/mod.ts:2266](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2266)
 
 ORDER BY
 
@@ -535,9 +555,9 @@ ORDER BY
 
 ##### c
 
-`string` \| (`string` \| `string`[])[]
+`string` \| [`IRawValue`](../../../lib/sql/interfaces/IRawValue.md) \| (`string` \| [`IRawValue`](../../../lib/sql/interfaces/IRawValue.md) \| (`string` \| [`IRawValue`](../../../lib/sql/interfaces/IRawValue.md))[])[]
 
-字段字符串或数组
+字段字符串、raw() 表达式或排序项数组
 
 ##### d?
 
@@ -555,7 +575,7 @@ ORDER BY
 
 > **contain**(`contain`): `this`
 
-Defined in: [sys/mod.ts:2236](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2236)
+Defined in: [sys/mod.ts:2374](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2374)
 
 设置闭包含数据
 
@@ -583,7 +603,7 @@ Defined in: [sys/mod.ts:2236](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **count**(): `Promise`\<`number`\>
 
-Defined in: [sys/mod.ts:1992](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1992)
+Defined in: [sys/mod.ts:2099](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2099)
 
 根据当前条件，筛选出当前条目该有的数据条数
 
@@ -597,7 +617,7 @@ Defined in: [sys/mod.ts:1992](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **countSql**(): `string`
 
-Defined in: [sys/mod.ts:2016](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2016)
+Defined in: [sys/mod.ts:2123](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2123)
 
 获取当前条件下的 count 的 SQL 语句
 
@@ -611,7 +631,7 @@ Defined in: [sys/mod.ts:2016](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **create**(): `Promise`\<`boolean` \| `null`\>
 
-Defined in: [sys/mod.ts:1019](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1019)
+Defined in: [sys/mod.ts:1111](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1111)
 
 创建数据，自动 key 最多尝试 3 次；PGSQL 仅忽略指定字段的唯一冲突
 
@@ -627,7 +647,7 @@ true-成功,false-错误或重试耗尽,null-其他唯一冲突；PGSQL 的 SQL 
 
 > **crossJoin**(`f`, `s`, `index?`, `pre?`): `this`
 
-Defined in: [sys/mod.ts:2091](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2091)
+Defined in: [sys/mod.ts:2198](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2198)
 
 cross join 方法
 
@@ -677,7 +697,7 @@ ON 信息
 
 > **explain**(`all?`): `Promise`\<`string` \| `false`\>
 
-Defined in: [sys/mod.ts:1782](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1782)
+Defined in: [sys/mod.ts:1889](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1889)
 
 ##### Parameters
 
@@ -693,7 +713,7 @@ Defined in: [sys/mod.ts:1782](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **explain**(`all`): `Promise`\<`false` \| `Record`\<`string`, `any`\>\>
 
-Defined in: [sys/mod.ts:1783](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1783)
+Defined in: [sys/mod.ts:1890](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1890)
 
 ##### Parameters
 
@@ -711,7 +731,7 @@ Defined in: [sys/mod.ts:1783](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **filter**(`s`): `this`
 
-Defined in: [sys/mod.ts:2137](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2137)
+Defined in: [sys/mod.ts:2244](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2244)
 
 筛选器
 
@@ -735,7 +755,7 @@ Defined in: [sys/mod.ts:2137](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **first**(`lock`, `array`): `Promise`\<`false` \| [`TModRow`](../type-aliases/TModRow.md) \| `null`\>
 
-Defined in: [sys/mod.ts:1325](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1325)
+Defined in: [sys/mod.ts:1421](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1421)
 
 获取第一条原生记录，查询失败返回 false，未找到返回 null
 
@@ -757,7 +777,7 @@ Defined in: [sys/mod.ts:1325](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **first**(`lock?`, `array?`): `Promise`\<`false` \| `Mod` & [`TModRow`](../type-aliases/TModRow.md) \| `null`\>
 
-Defined in: [sys/mod.ts:1330](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1330)
+Defined in: [sys/mod.ts:1426](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1426)
 
 获取第一个模型实例，查询失败返回 false，未找到返回 null
 
@@ -779,7 +799,7 @@ Defined in: [sys/mod.ts:1330](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **first**\<`TRow`\>(`lock`, `array`): `Promise`\<`false` \| `TRow` \| `null`\>
 
-Defined in: [sys/mod.ts:1340](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1340)
+Defined in: [sys/mod.ts:1436](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1436)
 
 获取指定类型的第一条原生记录
 
@@ -813,7 +833,7 @@ Defined in: [sys/mod.ts:1340](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **first**\<`TExtra`\>(`lock?`, `array?`): `Promise`\<`false` \| `Mod` & `TExtra` \| `null`\>
 
-Defined in: [sys/mod.ts:1347](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1347)
+Defined in: [sys/mod.ts:1443](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1443)
 
 获取第一个模型实例，并为查询附加的字段指定类型
 
@@ -851,7 +871,7 @@ Defined in: [sys/mod.ts:1347](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **firstArray**(`lock?`): `Promise`\<`false` \| [`TModRow`](../type-aliases/TModRow.md) \| `null`\>
 
-Defined in: [sys/mod.ts:1386](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1386)
+Defined in: [sys/mod.ts:1484](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1484)
 
 获取数据库第一个原生对象
 
@@ -873,7 +893,7 @@ Defined in: [sys/mod.ts:1386](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **firstArray**\<`TRow`\>(`lock?`): `Promise`\<`false` \| `TRow` \| `null`\>
 
-Defined in: [sys/mod.ts:1388](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1388)
+Defined in: [sys/mod.ts:1486](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1486)
 
 获取指定类型的第一条原生记录，查询失败返回 false，未找到返回 null
 
@@ -899,7 +919,7 @@ Defined in: [sys/mod.ts:1388](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **format**(`sql?`, `data?`): `string`
 
-Defined in: [sys/mod.ts:2263](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2263)
+Defined in: [sys/mod.ts:2401](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2401)
 
 获取带 data 的 sql 语句
 
@@ -927,7 +947,7 @@ sql 语句
 
 > **fullJoin**(`f`, `s`, `index?`, `pre?`): `this`
 
-Defined in: [sys/mod.ts:2079](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2079)
+Defined in: [sys/mod.ts:2186](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2186)
 
 full join 方法
 
@@ -969,7 +989,7 @@ ON 信息
 
 > **get**(`n`): `any`
 
-Defined in: [sys/mod.ts:996](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L996)
+Defined in: [sys/mod.ts:1080](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1080)
 
 获取一个已加载的字段值
 
@@ -991,7 +1011,7 @@ Defined in: [sys/mod.ts:996](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **get**\<`T`\>(`n`): `T` \| `undefined`
 
-Defined in: [sys/mod.ts:998](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L998)
+Defined in: [sys/mod.ts:1082](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1082)
 
 按指定类型获取一个已加载的字段值，未加载时返回 undefined
 
@@ -1017,7 +1037,7 @@ Defined in: [sys/mod.ts:998](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **getData**(): `any`[]
 
-Defined in: [sys/mod.ts:2254](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2254)
+Defined in: [sys/mod.ts:2392](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2392)
 
 获取全部 data
 
@@ -1031,7 +1051,7 @@ Defined in: [sys/mod.ts:2254](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **getError**(): `string`
 
-Defined in: [sys/mod.ts:2219](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2219)
+Defined in: [sys/mod.ts:2357](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2357)
 
 获取当前 SQL 构建错误，正常时为空字符串
 
@@ -1045,7 +1065,7 @@ Defined in: [sys/mod.ts:2219](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **getSql**(): `string`
 
-Defined in: [sys/mod.ts:2247](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2247)
+Defined in: [sys/mod.ts:2385](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2385)
 
 获取 sql 语句
 
@@ -1059,7 +1079,7 @@ Defined in: [sys/mod.ts:2247](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **group**(`c`): `this`
 
-Defined in: [sys/mod.ts:2168](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2168)
+Defined in: [sys/mod.ts:2306](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2306)
 
 GROUP BY
 
@@ -1081,7 +1101,7 @@ GROUP BY
 
 > **having**(`s`): `this`
 
-Defined in: [sys/mod.ts:2128](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2128)
+Defined in: [sys/mod.ts:2235](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2235)
 
 筛选器
 
@@ -1103,7 +1123,7 @@ Defined in: [sys/mod.ts:2128](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **hint**(`h`): `this`
 
-Defined in: [sys/mod.ts:2119](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2119)
+Defined in: [sys/mod.ts:2226](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2226)
 
 设置 MySQL 优化器 Hint
 内容会以 Optimizer Hint 注释语法注入到 SELECT 关键字后
@@ -1148,7 +1168,7 @@ Hint 内容
 
 > **innerJoin**(`f`, `s`, `index?`, `pre?`): `this`
 
-Defined in: [sys/mod.ts:2067](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2067)
+Defined in: [sys/mod.ts:2174](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2174)
 
 inner join 方法
 
@@ -1188,7 +1208,7 @@ ON 信息
 
 > **join**(`f`, `s?`, `type?`, `index?`, `pre?`): `this`
 
-Defined in: [sys/mod.ts:2031](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2031)
+Defined in: [sys/mod.ts:2138](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2138)
 
 #### Parameters
 
@@ -1232,7 +1252,7 @@ ON 信息
 
 > **langText**(`col`, `lang`): `string`
 
-Defined in: [sys/mod.ts:2300](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2300)
+Defined in: [sys/mod.ts:2438](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2438)
 
 获取字段的可用语种文本
 
@@ -1260,7 +1280,7 @@ Defined in: [sys/mod.ts:2300](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **leftJoin**(`f`, `s`, `index?`, `pre?`): `this`
 
-Defined in: [sys/mod.ts:2043](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2043)
+Defined in: [sys/mod.ts:2150](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2150)
 
 left join 方法
 
@@ -1300,7 +1320,7 @@ ON 信息
 
 > **limit**(`a`, `b?`): `this`
 
-Defined in: [sys/mod.ts:2181](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2181)
+Defined in: [sys/mod.ts:2319](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2319)
 
 LIMIT
 
@@ -1324,11 +1344,73 @@ LIMIT
 
 ***
 
+### near()
+
+#### Call Signature
+
+> **near**(`field`, `vec`, `opt?`): `this`
+
+Defined in: [sys/mod.ts:2280](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2280)
+
+结构化 pgvector 向量相似度检索（显式指定向量列）
+
+##### Parameters
+
+###### field
+
+`string`
+
+向量列名（支持表别名，如 c.embedding）
+
+###### vec
+
+`number`[]
+
+查询向量
+
+###### opt?
+
+[`IVectorNearOptions`](../../../lib/sql/interfaces/IVectorNearOptions.md)
+
+检索选项（metric 默认 COSINE，as 默认 'distance'，order 默认 true）
+
+##### Returns
+
+`this`
+
+#### Call Signature
+
+> **near**(`vec`, `opt?`): `this`
+
+Defined in: [sys/mod.ts:2286](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2286)
+
+结构化 pgvector 向量相似度检索（自动使用模型唯一声明的 _$vectors[0]）
+
+##### Parameters
+
+###### vec
+
+`number`[]
+
+查询向量
+
+###### opt?
+
+[`IVectorNearOptions`](../../../lib/sql/interfaces/IVectorNearOptions.md)
+
+检索选项（metric 默认 COSINE，as 默认 'distance'，order 默认 true）
+
+##### Returns
+
+`this`
+
+***
+
 ### page()
 
 > **page**(`count`, `page?`): `this`
 
-Defined in: [sys/mod.ts:2199](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2199)
+Defined in: [sys/mod.ts:2337](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2337)
 
 分页
 
@@ -1356,7 +1438,7 @@ Defined in: [sys/mod.ts:2199](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **read**(`enable?`): `this`
 
-Defined in: [sys/mod.ts:1319](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1319)
+Defined in: [sys/mod.ts:1415](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1415)
 
 设置当前查询是否优先使用只读从库（加锁查询或事务内仍走主库）
 
@@ -1378,7 +1460,7 @@ Defined in: [sys/mod.ts:1319](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **refresh**(`lock?`): `Promise`\<`boolean` \| `null`\>
 
-Defined in: [sys/mod.ts:1220](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1220)
+Defined in: [sys/mod.ts:1314](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1314)
 
 刷新当前模型获取最新数据
 
@@ -1402,7 +1484,7 @@ true 成功，null 记录不存在，false 缺少定位字段或查询失败
 
 > **remove**(): `Promise`\<`boolean`\>
 
-Defined in: [sys/mod.ts:1294](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1294)
+Defined in: [sys/mod.ts:1390](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1390)
 
 按主键和分区字段删除当前记录
 
@@ -1418,7 +1500,7 @@ Defined in: [sys/mod.ts:1294](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **rightJoin**(`f`, `s`, `index?`, `pre?`): `this`
 
-Defined in: [sys/mod.ts:2055](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2055)
+Defined in: [sys/mod.ts:2162](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2162)
 
 right join 方法
 
@@ -1458,7 +1540,7 @@ ON 信息
 
 > **save**(`where?`): `Promise`\<`boolean`\>
 
-Defined in: [sys/mod.ts:1253](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1253)
+Defined in: [sys/mod.ts:1348](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1348)
 
 更新 set 的数据到数据库，有未保存数据时才保存
 
@@ -1498,7 +1580,7 @@ Defined in: [sys/mod.ts:1253](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **set**\<`T`, `TK`\>(`n`): `void`
 
-Defined in: [sys/mod.ts:957](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L957)
+Defined in: [sys/mod.ts:1041](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1041)
 
 ##### Type Parameters
 
@@ -1524,7 +1606,7 @@ Defined in: [sys/mod.ts:957](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **set**\<`T`, `TK`\>(`n`, `v`): `void`
 
-Defined in: [sys/mod.ts:958](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L958)
+Defined in: [sys/mod.ts:1042](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1042)
 
 ##### Type Parameters
 
@@ -1558,7 +1640,7 @@ Defined in: [sys/mod.ts:958](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > **toArray**(): [`TModRow`](../type-aliases/TModRow.md)
 
-Defined in: [sys/mod.ts:2268](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2268)
+Defined in: [sys/mod.ts:2406](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2406)
 
 将已加载和已设置的字段复制为一个普通对象
 
@@ -1570,7 +1652,7 @@ Defined in: [sys/mod.ts:2268](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **toArray**\<`TC`\>(): [`TOnlyProperties`](../type-aliases/TOnlyProperties.md)\<`InstanceType`\<`TC`\>\> & [`TModRow`](../type-aliases/TModRow.md)
 
-Defined in: [sys/mod.ts:2270](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2270)
+Defined in: [sys/mod.ts:2408](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2408)
 
 将字段复制为普通对象，按指定构造器的实例属性提供类型
 
@@ -1588,7 +1670,7 @@ Defined in: [sys/mod.ts:2270](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **toArray**\<`TRow`\>(): `TRow`
 
-Defined in: [sys/mod.ts:2272](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2272)
+Defined in: [sys/mod.ts:2410](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2410)
 
 将字段复制为指定类型的普通对象
 
@@ -1608,7 +1690,7 @@ Defined in: [sys/mod.ts:2272](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **total**(`f?`): `Promise`\<`number`\>
 
-Defined in: [sys/mod.ts:1843](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1843)
+Defined in: [sys/mod.ts:1950](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1950)
 
 获取总条数，自动抛弃 LIMIT，仅用于获取数据的情况（select）
 
@@ -1628,7 +1710,7 @@ Defined in: [sys/mod.ts:1843](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **totalEstimate**(): `Promise`\<`number` \| `false`\>
 
-Defined in: [sys/mod.ts:1872](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1872)
+Defined in: [sys/mod.ts:1979](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1979)
 
 从 PostgreSQL 执行计划估算查询总行数，移除外层排序和分页，不执行数据扫描
 请在应用游标条件前调用；非 PostgreSQL、框架分表联查或查询失败返回 false，绝不回退到 COUNT
@@ -1645,7 +1727,7 @@ Defined in: [sys/mod.ts:1872](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **union**(`f`, `type?`): `this`
 
-Defined in: [sys/mod.ts:1398](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1398)
+Defined in: [sys/mod.ts:1496](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1496)
 
 联合查询表数据
 
@@ -1673,7 +1755,7 @@ Defined in: [sys/mod.ts:1398](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **unionAll**(`f`): `this`
 
-Defined in: [sys/mod.ts:1428](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1428)
+Defined in: [sys/mod.ts:1526](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1526)
 
 所有联合查询表数据
 
@@ -1695,7 +1777,7 @@ Defined in: [sys/mod.ts:1428](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **unsaved**(): `boolean`
 
-Defined in: [sys/mod.ts:2291](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2291)
+Defined in: [sys/mod.ts:2429](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2429)
 
 当前是否设置了未保存
 
@@ -1709,7 +1791,7 @@ Defined in: [sys/mod.ts:2291](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **updates**(): `Record`\<`string`, `any`\>
 
-Defined in: [sys/mod.ts:2280](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2280)
+Defined in: [sys/mod.ts:2418](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2418)
 
 获取当前设置要提交的数据
 
@@ -1723,7 +1805,7 @@ Defined in: [sys/mod.ts:2280](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > **upsert**(`conflict`): `Promise`\<`boolean`\>
 
-Defined in: [sys/mod.ts:1127](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1127)
+Defined in: [sys/mod.ts:1220](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L1220)
 
 插入数据，如果业务唯一键已存在则更新，保留已有主键和自动 key
 PGSQL 为原子 UPSERT，自动 key 只生成一次，SQL 错误需回滚事务
@@ -1749,7 +1831,7 @@ MySQL 分步执行；自动 key 有多个唯一索引时须配置 _$index，整�
 
 > **where**(`s`): `this`
 
-Defined in: [sys/mod.ts:2148](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2148)
+Defined in: [sys/mod.ts:2255](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L2255)
 
 是 filter 的别名
 
@@ -1771,7 +1853,7 @@ Defined in: [sys/mod.ts:2148](https://github.com/maiyunnet/kebab/blob/master/sys
 
 > `static` **column**(`field`): `object`
 
-Defined in: [sys/mod.ts:236](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L236)
+Defined in: [sys/mod.ts:244](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L244)
 
 创建字段对象
 
@@ -1803,7 +1885,7 @@ Defined in: [sys/mod.ts:236](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **find**\<`T`\>(`db`, `val`, `opt?`): `Promise`\<`false` \| `T` & `Record`\<`string`, `any`\> \| `null`\>
 
-Defined in: [sys/mod.ts:720](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L720)
+Defined in: [sys/mod.ts:794](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L794)
 
 根据主键（或 key 字段）获取对象
 
@@ -1873,7 +1955,7 @@ Defined in: [sys/mod.ts:720](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **getCreate**\<`T`\>(`db`, `opt?`): `T`
 
-Defined in: [sys/mod.ts:702](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L702)
+Defined in: [sys/mod.ts:776](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L776)
 
 获取创建对象，通常用于新建数据库条目
 
@@ -1917,7 +1999,7 @@ Defined in: [sys/mod.ts:702](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **insert**(`db`, `cs`, `vs?`, `opt?`): `Promise`\<`boolean` \| `null`\>
 
-Defined in: [sys/mod.ts:280](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L280)
+Defined in: [sys/mod.ts:321](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L321)
 
 添加一个序列（允许超过 65536 的占位符会被拆分多次执行）
 
@@ -1971,7 +2053,7 @@ Defined in: [sys/mod.ts:280](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **insertSql**(`db`, `cs`, `vs?`, `opt?`): `string`
 
-Defined in: [sys/mod.ts:349](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L349)
+Defined in: [sys/mod.ts:423](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L423)
 
 获取添加一个序列的模拟 SQL
 
@@ -2025,7 +2107,7 @@ Defined in: [sys/mod.ts:349](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **json**\<`T`\>(`obj`): `T`
 
-Defined in: [sys/mod.ts:254](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L254)
+Defined in: [sys/mod.ts:262](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L262)
 
 标记 JSON 字段；模型内保持原始对象，写入数据库时再序列化
 
@@ -2053,7 +2135,7 @@ Defined in: [sys/mod.ts:254](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **one**(`db`, `s`, `opt`): `Promise`\<`false` \| [`TModRow`](../type-aliases/TModRow.md) \| `null`\>
 
-Defined in: [sys/mod.ts:753](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L753)
+Defined in: [sys/mod.ts:827](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L827)
 
 按条件读取一条原生记录，查询失败返回 false，未找到返回 null
 
@@ -2079,7 +2161,7 @@ Defined in: [sys/mod.ts:753](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **one**\<`T`\>(`db`, `s`, `opt?`): `Promise`\<`false` \| `T` & [`TModRow`](../type-aliases/TModRow.md) \| `null`\>
 
-Defined in: [sys/mod.ts:759](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L759)
+Defined in: [sys/mod.ts:833](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L833)
 
 按条件读取一个模型实例，查询失败返回 false，未找到返回 null
 
@@ -2111,7 +2193,7 @@ Defined in: [sys/mod.ts:759](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **one**\<`TRow`\>(`db`, `s`, `opt`): `Promise`\<`false` \| `TRow` \| `null`\>
 
-Defined in: [sys/mod.ts:765](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L765)
+Defined in: [sys/mod.ts:839](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L839)
 
 按条件读取一条指定类型的原生记录，查询失败返回 false，未找到返回 null
 
@@ -2147,7 +2229,7 @@ Defined in: [sys/mod.ts:765](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **oneArray**(`db`, `s`, `opt?`): `Promise`\<`false` \| [`TModRow`](../type-aliases/TModRow.md) \| `null`\>
 
-Defined in: [sys/mod.ts:825](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L825)
+Defined in: [sys/mod.ts:899](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L899)
 
 通过 where 条件筛选单条数据返回原生对象
 
@@ -2181,7 +2263,7 @@ Defined in: [sys/mod.ts:825](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **oneArray**\<`TRow`\>(`db`, `s`, `opt?`): `Promise`\<`false` \| `TRow` \| `null`\>
 
-Defined in: [sys/mod.ts:831](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L831)
+Defined in: [sys/mod.ts:905](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L905)
 
 按条件读取一条指定类型的原生记录，查询失败返回 false，未找到返回 null
 
@@ -2215,7 +2297,7 @@ Defined in: [sys/mod.ts:831](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **op**(`operator`, `value`): [`IWhereValue`](../../../lib/sql/interfaces/IWhereValue.md)
 
-Defined in: [sys/mod.ts:264](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L264)
+Defined in: [sys/mod.ts:305](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L305)
 
 创建对象筛选条件的显式操作符值，如 { 'price': Mod.op('<', 0) }
 
@@ -2241,11 +2323,31 @@ SQL 或 JSON 查询操作符
 
 ***
 
+### parseVector()
+
+> `static` **parseVector**(`val`): `number`[] \| `null`
+
+Defined in: [sys/mod.ts:272](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L272)
+
+将 pgvector 文本格式或数值数组解析为 number[]
+
+#### Parameters
+
+##### val
+
+`unknown`
+
+#### Returns
+
+`number`[] \| `null`
+
+***
+
 ### primarys()
 
 > `static` **primarys**(`db`, `where?`, `opt?`): `Promise`\<`false` \| `any`[]\>
 
-Defined in: [sys/mod.ts:850](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L850)
+Defined in: [sys/mod.ts:924](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L924)
 
 根据 where 条件获取主键值列表
 
@@ -2293,7 +2395,7 @@ where 条件
 
 > `static` **raw**(`sql`, `params?`): [`IRawValue`](../../../lib/sql/interfaces/IRawValue.md)
 
-Defined in: [sys/mod.ts:269](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L269)
+Defined in: [sys/mod.ts:310](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L310)
 
 创建显式 SQL 表达式值，用于写入函数或 CASE 等原生表达式
 
@@ -2317,7 +2419,7 @@ Defined in: [sys/mod.ts:269](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **removeByWhere**(`db`, `where`, `opt?`): `Promise`\<`number` \| `false` \| `null`\>
 
-Defined in: [sys/mod.ts:376](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L376)
+Defined in: [sys/mod.ts:450](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L450)
 
 根据条件移除条目，禁止无 WHERE 条件的全表删除
 
@@ -2371,7 +2473,7 @@ Defined in: [sys/mod.ts:376](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **removeByWhereSql**(`db`, `where`, `opt?`): [`Sql`](../../../lib/sql/classes/Sql.md)
 
-Defined in: [sys/mod.ts:423](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L423)
+Defined in: [sys/mod.ts:497](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L497)
 
 根据条件移除条目（仅获取 SQL 对象）
 
@@ -2423,7 +2525,7 @@ Defined in: [sys/mod.ts:423](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **select**\<`T`\>(`db`, `c`, `opt?`): `T`
 
-Defined in: [sys/mod.ts:635](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L635)
+Defined in: [sys/mod.ts:709](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L709)
 
 select 自定字段
 
@@ -2443,7 +2545,7 @@ select 自定字段
 
 ##### c
 
-`string` \| `string`[]
+`string` \| (`string` \| `any`[] \| [`IRawValue`](../../../lib/sql/interfaces/IRawValue.md))[]
 
 字段字符串或字段数组
 
@@ -2499,7 +2601,7 @@ select 自定字段
 
 > `static` **toArrayByRecord**\<`T`\>(`obj`): `Record`\<`string`, [`TModRow`](../type-aliases/TModRow.md)\>
 
-Defined in: [sys/mod.ts:881](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L881)
+Defined in: [sys/mod.ts:955](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L955)
 
 将模型字典转换为普通对象字典，沿用原有键
 
@@ -2527,7 +2629,7 @@ Defined in: [sys/mod.ts:881](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **toArrayByRecord**\<`TRow`\>(`obj`): `Record`\<`string`, `TRow`\>
 
-Defined in: [sys/mod.ts:885](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L885)
+Defined in: [sys/mod.ts:959](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L959)
 
 将模型字典转换为指定行类型的普通对象字典
 
@@ -2553,7 +2655,7 @@ Defined in: [sys/mod.ts:885](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **updateByWhere**(`db`, `data`, `where`, `opt?`): `Promise`\<`number` \| `false` \| `null`\>
 
-Defined in: [sys/mod.ts:457](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L457)
+Defined in: [sys/mod.ts:531](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L531)
 
 根据条件更新数据，禁止无 WHERE 条件的全表更新
 
@@ -2613,7 +2715,7 @@ Defined in: [sys/mod.ts:457](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **updateByWhereSql**(`db`, `data`, `where`, `opt?`): [`Sql`](../../../lib/sql/classes/Sql.md)
 
-Defined in: [sys/mod.ts:506](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L506)
+Defined in: [sys/mod.ts:580](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L580)
 
 根据条件更新数据（仅获取 SQL 对象）
 
@@ -2671,7 +2773,7 @@ Defined in: [sys/mod.ts:506](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **updateList**(`db`, `data`, `key`, `opt?`): `Promise`\<`boolean` \| `null`\>
 
-Defined in: [sys/mod.ts:544](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L544)
+Defined in: [sys/mod.ts:618](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L618)
 
 批量更新数据
 
@@ -2729,7 +2831,7 @@ Defined in: [sys/mod.ts:544](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 > `static` **value**(`val`): `object`
 
-Defined in: [sys/mod.ts:245](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L245)
+Defined in: [sys/mod.ts:253](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L253)
 
 创建字面量值对象，用于 where 条件中 v[0] 需要是值而非字段名的场景
 
@@ -2757,11 +2859,31 @@ Defined in: [sys/mod.ts:245](https://github.com/maiyunnet/kebab/blob/master/sys/
 
 ***
 
+### vector()
+
+> `static` **vector**(`vec`): `number`[]
+
+Defined in: [sys/mod.ts:267](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L267)
+
+标记 pgvector 向量字段；模型内保持 number[]，写入数据库时再序列化
+
+#### Parameters
+
+##### vec
+
+`number`[]
+
+#### Returns
+
+`number`[]
+
+***
+
 ### where()
 
 > `static` **where**\<`T`\>(`db`, `s?`, `opt?`): `T`
 
-Defined in: [sys/mod.ts:669](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L669)
+Defined in: [sys/mod.ts:743](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L743)
 
 通过 where 条件获取模型
 

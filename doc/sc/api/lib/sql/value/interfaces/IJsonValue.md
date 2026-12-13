@@ -6,7 +6,7 @@
 
 # Interface: IJsonValue\<T\>
 
-Defined in: [lib/sql/value.ts:12](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L12)
+Defined in: [lib/sql/value.ts:15](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L15)
 
 延迟到数据库边界序列化的 JSON 参数
 
@@ -22,7 +22,7 @@ Defined in: [lib/sql/value.ts:12](https://github.com/maiyunnet/kebab/blob/master
 
 > `readonly` **\[jsonValueSymbol\]**: `true`
 
-Defined in: [lib/sql/value.ts:13](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L13)
+Defined in: [lib/sql/value.ts:16](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L16)
 
 ***
 
@@ -30,4 +30,4 @@ Defined in: [lib/sql/value.ts:13](https://github.com/maiyunnet/kebab/blob/master
 
 > `readonly` **value**: `T`
 
-Defined in: [lib/sql/value.ts:14](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L14)
+Defined in: [lib/sql/value.ts:17](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L17)

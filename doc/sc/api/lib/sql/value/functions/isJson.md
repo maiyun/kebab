@@ -8,7 +8,7 @@
 
 > **isJson**(`value`): `value is IJsonValue<unknown>`
 
-Defined in: [lib/sql/value.ts:34](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L34)
+Defined in: [lib/sql/value.ts:43](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L43)
 
 判断是否为 JSON 包装值
 

@@ -10,6 +10,7 @@
 
 - [EJSON](enumerations/EJSON.md)
 - [ESERVICE](enumerations/ESERVICE.md)
+- [EVECTOR](enumerations/EVECTOR.md)
 
 ## Classes
 
@@ -18,6 +19,7 @@
 ## Interfaces
 
 - [IRawValue](interfaces/IRawValue.md)
+- [IVectorNearOptions](interfaces/IVectorNearOptions.md)
 - [IWhereValue](interfaces/IWhereValue.md)
 
 ## Type Aliases
@@ -33,5 +35,7 @@
 - [get](functions/get.md)
 - [json](functions/json.md)
 - [op](functions/op.md)
+- [parseVector](functions/parseVector.md)
 - [raw](functions/raw.md)
 - [value](functions/value.md)
+- [vector](functions/vector.md)

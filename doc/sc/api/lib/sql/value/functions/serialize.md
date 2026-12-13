@@ -8,7 +8,7 @@
 
 > **serialize**(`value`): `any`
 
-Defined in: [lib/sql/value.ts:53](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L53)
+Defined in: [lib/sql/value.ts:153](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L153)
 
 将单个 SQL 参数转换为数据库驱动可识别的值
 

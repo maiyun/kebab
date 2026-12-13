@@ -8,7 +8,7 @@
 
 > **json**\<`T`\>(`value`): [`IJsonValue`](../interfaces/IJsonValue.md)\<`T`\>
 
-Defined in: [lib/sql/value.ts:22](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L22)
+Defined in: [lib/sql/value.ts:31](https://github.com/maiyunnet/kebab/blob/master/lib/sql/value.ts#L31)
 
 创建延迟序列化的 JSON 参数
 
