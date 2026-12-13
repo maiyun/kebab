@@ -37,6 +37,30 @@ export enum EJSON {
     'OVERLAPS' = 'json_overlaps',
 }
 
+/** --- pgvector 向量距离度量枚举 --- */
+export enum EVECTOR {
+    /** --- 余弦距离 <=>（推荐用于语义向量） --- */
+    'COSINE' = '<=>',
+    /** --- L2 欧氏距离 <-> --- */
+    'L2' = '<->',
+    /** --- 负内积 <#> --- */
+    'INNER' = '<#>',
+    /** --- L1 曼哈顿距离 <+> --- */
+    'L1' = '<+>',
+}
+
+/** --- near() 向量相似度检索选项 --- */
+export interface IVectorNearOptions {
+    /** --- 距离度量，默认 EVECTOR.COSINE (<=>) --- */
+    'metric'?: EVECTOR | 'cosine' | 'l2' | 'inner' | 'l1';
+    /** --- 追加到 SELECT 的距离列别名，默认 'distance'；传 false 不追加 --- */
+    'as'?: string | false;
+    /** --- 最大距离阈值，自动追加 WHERE 距离 < maxDistance --- */
+    'maxDistance'?: number;
+    /** --- 是否追加 ORDER BY 距离 ASC（用于命中 HNSW 索引），默认 true --- */
+    'order'?: boolean;
+}
+
 /** --- column() 内部私有标记，防止通过外部 JSON 伪造字段对象注入 SQL --- */
 const columnSymbol: unique symbol = Symbol('kebab.sql.column');
 
@@ -67,6 +91,7 @@ export interface IRawValue {
 /** --- WHERE 条件支持的操作符（SQL 运算符、JSON 操作符及 NULL 比较别名） --- */
 export type TWhereOperator =
     | '=' | '!=' | '<>' | '>' | '>=' | '<' | '<=' | '<=>'
+    | '<->' | '<#>' | '<+>'
     | 'LIKE' | 'NOT LIKE' | 'ILIKE' | 'NOT ILIKE'
     | 'IN' | 'NOT IN' | 'IS' | 'IS NOT' | 'IS DISTINCT FROM' | 'IS NOT DISTINCT FROM'
     | 'REGEXP' | 'NOT REGEXP' | 'RLIKE' | 'NOT RLIKE'
@@ -82,6 +107,7 @@ export type TWhereOperator =
 /** --- 允许的 WHERE 运算符白名单 --- */
 const WHERE_OPERATORS: ReadonlySet<string> = new Set<TWhereOperator>([
     '=', '!=', '<>', '>', '>=', '<', '<=', '<=>',
+    '<->', '<#>', '<+>',
     'LIKE', 'NOT LIKE', 'ILIKE', 'NOT ILIKE',
     'IN', 'NOT IN', 'IS', 'IS NOT', 'IS DISTINCT FROM', 'IS NOT DISTINCT FROM',
     'REGEXP', 'NOT REGEXP', 'RLIKE', 'NOT RLIKE',
@@ -107,6 +133,26 @@ const WHERE_JSON_OPERATORS: ReadonlySet<string> = new Set(Object.values(EJSON));
 const UPDATE_OPERATORS = new Set([
     '=', '+', '-', '*', '/', '%', '||', '&', '|', '^', '<<', '>>',
 ]);
+
+/** --- pgvector 距离度量映射 --- */
+const VECTOR_METRICS: ReadonlyMap<string, EVECTOR> = new Map([
+    ['<=>', EVECTOR.COSINE],
+    ['cosine', EVECTOR.COSINE],
+    ['<->', EVECTOR.L2],
+    ['l2', EVECTOR.L2],
+    ['<#>', EVECTOR.INNER],
+    ['inner', EVECTOR.INNER],
+    ['<+>', EVECTOR.L1],
+    ['l1', EVECTOR.L1],
+]);
+
+/** --- 校验并规范化 pgvector 距离度量，无效返回 null --- */
+function parseVectorMetric(metric: unknown): EVECTOR | null {
+    if (typeof metric !== 'string') {
+        return null;
+    }
+    return VECTOR_METRICS.get(metric.trim().toLowerCase()) ?? null;
+}
 
 /** --- 允许的 JOIN 类型白名单 --- */
 const JOIN_TYPES = new Set([
@@ -471,7 +517,7 @@ export class Sql {
      * @param c 字段字符串或字段数组
      * @param f 表，允许多张表
      */
-    public select(c: string | Array<string | any[]>, f: string | string[]): this {
+    public select(c: string | Array<string | IRawValue | any[]>, f: string | string[]): this {
         this._error = this._hintError;
         this._data = [];
         this._placeholderCounter = 1;
@@ -480,12 +526,17 @@ export class Sql {
             sql += this.field(c);
         }
         else {
-            // --- c: ['id', 'name'] ---
+            // --- c: ['id', 'name'] 或含 raw() 表达式 ---
             for (const i of c) {
                 if (Array.isArray(i)) {
                     // --- i: ['xx', ['x']] ---
                     sql += this.field(i[0].replace(/\?/g, () => this._placeholder())) + ', ';
                     this._data.push(...i[1]);
+                }
+                else if (this._isRaw(i)) {
+                    const res = this._processValue(i);
+                    sql += res.sql + ', ';
+                    this._data.push(...res.data);
                 }
                 else {
                     sql += this.field(i) + ', ';
@@ -561,8 +612,8 @@ export class Sql {
                     sql += op === '=' ? `${col} = ${target}, ` : `${col} = ${col} ${op} ${target}, `;
                 }
                 else {
-                    // --- JSON 标记值需要生成 ::jsonb；普通运算值保持原占位符行为 ---
-                    const res = lSqlValue.isJson(val) ? this._processValue(val) : {
+                    // --- JSON / 向量标记值需要生成类型转换；普通运算值保持原占位符行为 ---
+                    const res = lSqlValue.isJson(val) || lSqlValue.isVector(val) ? this._processValue(val) : {
                         'sql': this._placeholder(),
                         'data': [val],
                     };
@@ -810,10 +861,13 @@ export class Sql {
      * @returns 条件条数
      */
     private _countConditions(cond: kebab.Json): number {
+        if (this._isRaw(cond)) {
+            return 1;
+        }
         if (Array.isArray(cond)) {
             let count = 0;
             for (const item of cond) {
-                if (Array.isArray(item)) {
+                if (Array.isArray(item) || this._isRaw(item)) {
                     ++count;
                 }
                 else if (item && typeof item === 'object') {
@@ -911,7 +965,7 @@ export class Sql {
         if (this._isField(val)) {
             return `${leftSql} ${op} ${this.field(val.value)} AND `;
         }
-        const res = lSqlValue.isJson(val) ? this._processValue(val) : {
+        const res = lSqlValue.isJson(val) || lSqlValue.isVector(val) ? this._processValue(val) : {
             'sql': this._placeholder(),
             'data': [val],
         };
@@ -959,7 +1013,7 @@ export class Sql {
         if (val === null) {
             return `${this.field(key)} IS NULL AND `;
         }
-        if (lSqlValue.isJson(val)) {
+        if (lSqlValue.isJson(val) || lSqlValue.isVector(val)) {
             const res = this._processValue(val);
             data.push(...res.data);
             return `${this.field(key)} = ${res.sql} AND `;
@@ -988,7 +1042,14 @@ export class Sql {
         let sql = '';
         const items: unknown[] = Array.isArray(s) ? s : [s];
         for (const item of items) {
-            if (Array.isArray(item)) {
+            if (this._isRaw(item)) {
+                const res = this._processValue(item);
+                if (!this._error && res.sql) {
+                    data.push(...res.data);
+                    sql += `${res.sql} AND `;
+                }
+            }
+            else if (Array.isArray(item)) {
                 sql += this._whereArrayItem(item, data);
             }
             else if (item && typeof item === 'object') {
@@ -1046,10 +1107,13 @@ export class Sql {
 
     /**
      * --- ORDER BY ---
-     * @param c 字段字符串或数组
+     * @param c 字段字符串、raw() 表达式或排序项数组
      * @param d 排序规则
      */
-    public by(c: string | Array<string | string[]>, d: 'DESC' | 'ASC' = 'DESC'): this {
+    public by(
+        c: string | IRawValue | Array<string | IRawValue | Array<string | IRawValue>>,
+        d: 'DESC' | 'ASC' = 'DESC'
+    ): this {
         const dir = parseOrderDir(d);
         if (dir === null) {
             this._setError('Invalid SQL ORDER BY direction');
@@ -1059,10 +1123,20 @@ export class Sql {
         if (typeof c === 'string') {
             sql += `${this.field(c)} ${dir}`;
         }
+        else if (this._isRaw(c)) {
+            const res = this._processValue(c);
+            this._data.push(...res.data);
+            sql += `${res.sql} ${dir}`;
+        }
         else {
             for (const item of c) {
                 if (typeof item === 'string' || typeof item === 'number') {
                     sql += `${this.field(item)} ${dir}, `;
+                }
+                else if (this._isRaw(item)) {
+                    const res = this._processValue(item);
+                    this._data.push(...res.data);
+                    sql += `${res.sql} ${dir}, `;
                 }
                 else {
                     const subDir = parseOrderDir(item[1]);
@@ -1070,7 +1144,14 @@ export class Sql {
                         this._setError('Invalid SQL ORDER BY direction');
                         return this;
                     }
-                    sql += `${this.field(item[0])} ${subDir}, `;
+                    if (this._isRaw(item[0])) {
+                        const res = this._processValue(item[0]);
+                        this._data.push(...res.data);
+                        sql += `${res.sql} ${subDir}, `;
+                    }
+                    else {
+                        sql += `${this.field(item[0])} ${subDir}, `;
+                    }
                 }
             }
             sql = sql.slice(0, -2);
@@ -1135,6 +1216,89 @@ export class Sql {
             this._whereDataPosition[1] = this._data.length;
         }
         return this.by(fields, dir);
+    }
+
+    /**
+     * --- 结构化 pgvector 向量相似度检索：自动追加距离列、可选距离阈值筛选及 ORDER BY 排序 ---
+     * --- 仅支持 PGSQL，且多个子句复用同一个 $N::vector 占位符，避免重复传输大向量 ---
+     * @param field 向量列名（支持表别名，如 c.embedding）
+     * @param vec 查询向量（非空有限数值数组）
+     * @param opt 检索选项（metric 默认 COSINE，as 默认 'distance'，order 默认 true）
+     * @returns 当前 SQL 对象；参数非法时记录构建错误并失败关闭
+     */
+    public near(field: string, vec: number[], opt: IVectorNearOptions = {}): this {
+        if (this._service !== ESERVICE.PGSQL) {
+            this._setError('Vector near() is only supported in PGSQL');
+            return this;
+        }
+        if (!/^[a-zA-Z_][a-zA-Z0-9_]*(\.[a-zA-Z_][a-zA-Z0-9_]*)?$/.test(field)) {
+            this._setError('Invalid SQL vector field');
+            return this;
+        }
+        const serialized = lSqlValue.serializeVector(vec);
+        if (serialized === null) {
+            this._setError('Invalid SQL vector value');
+            return this;
+        }
+        const metric = parseVectorMetric(opt.metric ?? EVECTOR.COSINE);
+        if (metric === null) {
+            this._setError(`Invalid SQL vector metric: ${String(opt.metric)}`);
+            return this;
+        }
+        const alias = opt.as ?? 'distance';
+        if (alias !== false && !/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(alias)) {
+            this._setError('Invalid SQL vector alias');
+            return this;
+        }
+        if (opt.maxDistance !== undefined && (typeof opt.maxDistance !== 'number' || !Number.isFinite(opt.maxDistance))) {
+            this._setError('Invalid SQL maxDistance');
+            return this;
+        }
+        const withOrder = opt.order !== false;
+        const head = this._sql[0] ?? '';
+        if (!head.startsWith('SELECT ')) {
+            this._setError('near() requires a SELECT query');
+            return this;
+        }
+        if (withOrder && this._sql.some(part => /^ (ORDER BY|LIMIT|UNION|FOR UPDATE)\b/i.test(part))) {
+            this._setError('near() must be called before ORDER BY, LIMIT, UNION or FOR UPDATE');
+            return this;
+        }
+
+        const vecHolder = `${this._placeholder()}::vector`;
+        this._data.push(serialized);
+        const distExpr = `${this.field(field)} ${metric} ${vecHolder}`;
+
+        if (alias !== false) {
+            const fromIdx = head.indexOf(' FROM ');
+            if (fromIdx === -1) {
+                this._setError('near() requires a SELECT query with FROM');
+                return this;
+            }
+            const selectPart = head.slice(7, fromIdx).trim();
+            const prefix = selectPart ? `${head.slice(0, fromIdx)}, ` : 'SELECT ';
+            this._sql[0] = `${prefix}${distExpr} AS ${this.field(alias)}${head.slice(fromIdx)}`;
+        }
+
+        if (opt.maxDistance !== undefined) {
+            const maxHolder = this._placeholder();
+            this._data.push(opt.maxDistance);
+            const cond = `${distExpr} < ${maxHolder}`;
+            const idx = this._sql.findIndex(part => part.startsWith(' WHERE '));
+            if (idx === -1) {
+                this._whereDataPosition[0] = this._data.length - 1;
+                this._sql.push(` WHERE ${cond}`);
+            }
+            else {
+                this._sql[idx] = ` WHERE (${this._sql[idx].slice(7)}) AND ${cond}`;
+            }
+            this._whereDataPosition[1] = this._data.length;
+        }
+
+        if (withOrder) {
+            this._sql.push(` ORDER BY ${distExpr} ASC`);
+        }
+        return this;
     }
 
     /**
@@ -1627,6 +1791,17 @@ export class Sql {
                 'data': [lSqlValue.serialize(v)]
             };
         }
+        else if (lSqlValue.isVector(v)) {
+            const serialized = lSqlValue.serializeVector(v.value);
+            if (serialized === null) {
+                this._setError('Invalid SQL vector value');
+                return { 'sql': 'NULL', 'data': [] };
+            }
+            return {
+                'sql': this._placeholder() + (this._service === ESERVICE.PGSQL ? '::vector' : ''),
+                'data': [serialized],
+            };
+        }
         else if (typeof v === 'string' || typeof v === 'number') {
             return { 'sql': this._placeholder(), 'data': [v] };
         }
@@ -1781,10 +1956,9 @@ export function format(sql: string, data: kebab.DbValue[], service: ESERVICE = E
         return mysql2.format(sql, data);
     }
     // --- PGSQL ---
-    // --- PostgreSQL 手动替换占位符 ---
-    let index = 0;
-    return sql.replace(/\$\d+/g, () => {
-        const val = data[index++];
+    // --- PostgreSQL 按 $N 占位符编号替换，支持同一参数在多个子句复用 ---
+    return sql.replace(/\$(\d+)/g, (_, num: string) => {
+        const val = data[Number(num) - 1];
         if (val === null) {
             return 'NULL';
         }
@@ -1889,6 +2063,24 @@ export function value(val: kebab.DbValue): {
  */
 export function json<T>(obj: T): T {
     return lSqlValue.json(obj) as T;
+}
+
+/**
+ * --- 标记需要写入 pgvector 向量字段的值；实际序列化延迟到数据库边界 ---
+ * @param vec 数值向量数组
+ * @returns 类型保持不变的向量包装值
+ */
+export function vector(vec: number[]): number[] {
+    return lSqlValue.vector(vec) as unknown as number[];
+}
+
+/**
+ * --- 将 pgvector 文本格式或数值数组解析为 number[] ---
+ * @param val 数据库返回的向量字符串或已有数值数组
+ * @returns 合法向量数组，非合法向量或空值返回 null
+ */
+export function parseVector(val: unknown): number[] | null {
+    return lSqlValue.parseVector(val);
 }
 
 /**

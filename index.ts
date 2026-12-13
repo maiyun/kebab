@@ -46,7 +46,7 @@ export const MOD_CWD = ROOT_CWD + 'mod/';
 export type Json = any;
 
 /** --- 数据库值的类型 --- */
-export type DbValue = string | number | null | Record<string, Json>;
+export type DbValue = string | number | null | Record<string, Json> | number[];
 
 /** --- 目录配置文件 --- */
 export interface IConfig {

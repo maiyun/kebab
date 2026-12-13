@@ -121,11 +121,17 @@ export default class Mod {
     /** --- 前缀，MySQL 时为表前缀（如 prefix_），PostgreSQL 时为 Schema 名。顺序：选项前缀 -> 本前缀 -> 配置文件前缀 --- */
     protected static _$pre?: string;
 
+    /** --- 声明为 pgvector 向量列的字段名列表；写入时自动按 ::vector 序列化，读取时自动解析为 number[] --- */
+    protected static _$vectors: string[] = [];
+
     /** --- 要 update 的内容 --- */
     protected _updates: Record<string, boolean> = {};
 
     /** --- 要在数据库边界序列化的 JSON 字段 --- */
     protected _jsonUpdates: Record<string, boolean> = {};
+
+    /** --- 要在数据库边界序列化的向量字段 --- */
+    protected _vectorUpdates: Record<string, boolean> = {};
 
     /** --- 模型获取的属性 --- */
     protected _data: Record<string, any> = {};
@@ -171,7 +177,7 @@ export default class Mod {
         'index'?: string | string[];
         'alias'?: string;
         'row'?: Record<string, any>;
-        'select'?: string | string[];
+        'select'?: string | Array<string | lSql.IRawValue | any[]>;
         'where'?: string | kebab.Json;
         'contain'?: {
             'key': string;
@@ -207,6 +213,8 @@ export default class Mod {
         }
         // --- 第三个参数用于内部数据导入，将 data 数据合并到本实例化类 ---
         if (opt.row) {
+            const cstr = this.constructor as typeof Mod;
+            cstr._parseRowVectors(opt.row);
             for (const k in opt.row) {
                 const v = opt.row[k];
                 this._data[k] = v;
@@ -255,6 +263,39 @@ export default class Mod {
         return lSql.json(obj);
     }
 
+    /** --- 标记 pgvector 向量字段；模型内保持 number[]，写入数据库时再序列化 --- */
+    public static vector(vec: number[]): number[] {
+        return lSql.vector(vec);
+    }
+
+    /** --- 将 pgvector 文本格式或数值数组解析为 number[] --- */
+    public static parseVector(val: unknown): number[] | null {
+        return lSql.parseVector(val);
+    }
+
+    /**
+     * --- 就地解析查询行中声明在 _$vectors 里的向量列 ---
+     * @param row 数据库返回的单行记录
+     */
+    private static _parseRowVectors(row: Record<string, any>): void {
+        if (!this._$vectors.length) {
+            return;
+        }
+        for (const field of this._$vectors) {
+            if (!Object.hasOwn(row, field)) {
+                continue;
+            }
+            const raw = row[field];
+            if (typeof raw !== 'string') {
+                continue;
+            }
+            const parsed = lSqlValue.parseVector(raw);
+            if (parsed !== null) {
+                row[field] = parsed;
+            }
+        }
+    }
+
     /**
      * --- 创建对象筛选条件的显式操作符值，如 { 'price': Mod.op('<', 0) } ---
      * @param operator SQL 或 JSON 查询操作符
@@ -295,8 +336,21 @@ export default class Mod {
         });
         if (!vs) {
             // --- 单行 ---
+            let row = cs;
+            if (this._$vectors.length && row && typeof row === 'object' && !Array.isArray(row)) {
+                let cloned: Record<string, any> | null = null;
+                for (const field of this._$vectors) {
+                    if (Object.hasOwn(row, field) && Array.isArray(row[field])) {
+                        cloned ??= { ...row };
+                        cloned[field] = lSql.vector(row[field]);
+                    }
+                }
+                if (cloned) {
+                    row = cloned;
+                }
+            }
             sq.insert(this._$table + (opt.index ? ('_' + opt.index) : ''), opt.ignore);
-            sq.values(cs);
+            sq.values(row);
             if (sq.getError()) {
                 return false;
             }
@@ -313,6 +367,26 @@ export default class Mod {
         }
         if (vs.some(item => !Array.isArray(item))) {
             vs = [vs];
+        }
+        if (this._$vectors.length && Array.isArray(cs)) {
+            const vectorIdx: number[] = [];
+            for (let i = 0; i < cs.length; ++i) {
+                if (this._$vectors.includes(cs[i])) {
+                    vectorIdx.push(i);
+                }
+            }
+            if (vectorIdx.length) {
+                vs = (vs as any[][]).map(row => {
+                    let cloned: any[] | null = null;
+                    for (const idx of vectorIdx) {
+                        if (Array.isArray(row[idx])) {
+                            cloned ??= [...row];
+                            cloned[idx] = lSql.vector(row[idx]);
+                        }
+                    }
+                    return cloned ?? row;
+                });
+            }
         }
         /** --- 每条数据的列数 --- */
         const len = vs[0].length;
@@ -634,7 +708,7 @@ export default class Mod {
      */
     public static select<T extends Mod>(
         db: lDb.Pool | lDb.Transaction,
-        c: string | string[],
+        c: string | Array<string | lSql.IRawValue | any[]>,
         opt: {
             'ctr'?: sCtr.Ctr;
             'pre'?: string;
@@ -941,14 +1015,24 @@ export default class Mod {
      * @param value 字段值
      */
     private _setProperty(key: string, value: any): void {
+        const cstr = this.constructor as typeof Mod;
         const isJson = lSqlValue.isJson(value);
-        const rawValue = isJson ? lSqlValue.unwrapJson(value) : value;
+        const isVector = lSqlValue.isVector(value) ||
+            (Array.isArray(value) && cstr._$vectors.includes(key));
+        const rawValue = isJson ? lSqlValue.unwrapJson(value) :
+            (lSqlValue.isVector(value) ? lSqlValue.unwrapVector(value) : value);
         this._updates[key] = true;
         if (isJson) {
             this._jsonUpdates[key] = true;
         }
         else {
             delete this._jsonUpdates[key];
+        }
+        if (isVector) {
+            this._vectorUpdates[key] = true;
+        }
+        else {
+            delete this._vectorUpdates[key];
         }
         this._data[key] = rawValue;
         (this as kebab.Json)[key] = rawValue;
@@ -1007,7 +1091,15 @@ export default class Mod {
     private _getUpdates(): Record<string, kebab.DbValue> {
         const updates: Record<string, kebab.DbValue> = {};
         for (const field in this._updates) {
-            updates[field] = this._jsonUpdates[field] ? lSql.json(this._data[field]) : this._data[field];
+            if (this._jsonUpdates[field]) {
+                updates[field] = lSql.json(this._data[field]);
+            }
+            else if (this._vectorUpdates[field]) {
+                updates[field] = lSql.vector(this._data[field]);
+            }
+            else {
+                updates[field] = this._data[field];
+            }
         }
         return updates;
     }
@@ -1103,6 +1195,7 @@ export default class Mod {
         if (r.packet?.affected) {
             this._updates = {};
             this._jsonUpdates = {};
+            this._vectorUpdates = {};
             // --- 非自增主键（如 UUID）时 insertId 为 0，保留调用方已设置的主键值 ---
             if (r.packet.insert || this._data[cstr._$primary] === undefined || this._data[cstr._$primary] === null) {
                 this._data[cstr._$primary] = r.packet.insert;
@@ -1208,6 +1301,7 @@ export default class Mod {
         }
         this._updates = {};
         this._jsonUpdates = {};
+        this._vectorUpdates = {};
         this._captureIdentity();
         return true;
     }
@@ -1236,6 +1330,7 @@ export default class Mod {
         if (r.rows.length === 0) {
             return null;
         }
+        cstr._parseRowVectors(r.rows[0]);
         for (const k in r.rows[0]) {
             const v = r.rows[0][k];
             this._data[k] = v;
@@ -1279,6 +1374,7 @@ export default class Mod {
         if (r.packet.affected) {
             this._updates = {};
             this._jsonUpdates = {};
+            this._vectorUpdates = {};
             this._captureIdentity();
             return true;
         }
@@ -1364,6 +1460,8 @@ export default class Mod {
         if (r.rows.length === 0) {
             return null;
         }
+        const cstr = this.constructor as typeof Mod;
+        cstr._parseRowVectors(r.rows[0]);
         if (array) {
             return r.rows[0];
         }
@@ -1558,9 +1656,11 @@ export default class Mod {
             lCore.log(this._ctr ?? {}, '[MOD][all] ' + (lText.stringifyJson(r.error?.message ?? '').slice(1, -1) + ' - ' + this._sql.format()).replaceAll('"', '""'), '-error');
             return false;
         }
+        const cstr = this.constructor as typeof Mod;
         // --- 检查没被查到的必包含项 ---
         const containKeyStr = this._contain ? (this._contain.key.includes('.') ? this._contain.key.split('.').pop()! : this._contain.key) : '';
         for (const row of r.rows) {
+            cstr._parseRowVectors(row);
             if (this._contain && contain) {
                 const io = contain.indexOf(row[containKeyStr]);
                 if (io !== -1) {
@@ -1713,14 +1813,17 @@ export default class Mod {
                     lCore.log(this._ctr ?? {}, '[MOD][allArray] ' + (lText.stringifyJson(r.error?.message ?? '').slice(1, -1) + ' - ' + this._sql.format()).replaceAll('"', '""'), '-error');
                     return false;
                 }
+                const cstr = this.constructor as typeof Mod;
                 if (key) {
                     for (const row of r.rows) {
+                        cstr._parseRowVectors(row);
                         (list as Record<string, Record<string, any>>)[row[key]] = row;
                         --remain;
                     }
                     continue;
                 }
                 for (const row of r.rows) {
+                    cstr._parseRowVectors(row);
                     (list as any[]).push(row);
                     --remain;
                 }
@@ -1735,9 +1838,11 @@ export default class Mod {
             lCore.log(this._ctr ?? {}, '[MOD][allArray] ' + (lText.stringifyJson(r.error?.message ?? '').slice(1, -1) + ' - ' + this._sql.format()).replaceAll('"', '""'), '-error');
             return false;
         }
+        const cstr = this.constructor as typeof Mod;
         // --- 检查没被查到的必包含项 ---
         const containKeyStr = this._contain ? (this._contain.key.includes('.') ? this._contain.key.split('.').pop()! : this._contain.key) : '';
         for (const row of r.rows) {
+            cstr._parseRowVectors(row);
             if (this._contain && contain) {
                 const io = contain.indexOf(row[containKeyStr]);
                 if (io !== -1) {
@@ -1765,6 +1870,7 @@ export default class Mod {
             // --- 有没有必须包含的项 ---
             if (cr?.rows) {
                 for (const crow of cr.rows) {
+                    cstr._parseRowVectors(crow);
                     list[crow[key]] = crow;
                 }
             }
@@ -1773,6 +1879,7 @@ export default class Mod {
         // --- 有没有必须包含的项 ---
         if (cr?.rows) {
             for (const crow of cr.rows) {
+                cstr._parseRowVectors(crow);
                 r.rows.push(crow);
             }
         }
@@ -2153,11 +2260,42 @@ export default class Mod {
 
     /**
      * --- ORDER BY ---
-     * @param c 字段字符串或数组
+     * @param c 字段字符串、raw() 表达式或排序项数组
      * @param d 排序规则
      */
-    public by(c: string | Array<string | string[]>, d: 'DESC' | 'ASC' = 'DESC'): this {
+    public by(
+        c: string | lSql.IRawValue | Array<string | lSql.IRawValue | Array<string | lSql.IRawValue>>,
+        d: 'DESC' | 'ASC' = 'DESC'
+    ): this {
         this._sql.by(c, d);
+        return this;
+    }
+
+    /**
+     * --- 结构化 pgvector 向量相似度检索（显式指定向量列） ---
+     * @param field 向量列名（支持表别名，如 c.embedding）
+     * @param vec 查询向量
+     * @param opt 检索选项（metric 默认 COSINE，as 默认 'distance'，order 默认 true）
+     */
+    public near(field: string, vec: number[], opt?: lSql.IVectorNearOptions): this;
+    /**
+     * --- 结构化 pgvector 向量相似度检索（自动使用模型唯一声明的 _$vectors[0]） ---
+     * @param vec 查询向量
+     * @param opt 检索选项（metric 默认 COSINE，as 默认 'distance'，order 默认 true）
+     */
+    public near(vec: number[], opt?: lSql.IVectorNearOptions): this;
+    public near(
+        fieldOrVec: string | number[],
+        vecOrOpt?: number[] | lSql.IVectorNearOptions,
+        opt?: lSql.IVectorNearOptions
+    ): this {
+        if (typeof fieldOrVec === 'string') {
+            this._sql.near(fieldOrVec, vecOrOpt as number[], opt);
+            return this;
+        }
+        const cstr = this.constructor as typeof Mod;
+        const field = cstr._$vectors.length === 1 ? cstr._$vectors[0] : '';
+        this._sql.near(field, fieldOrVec, vecOrOpt as lSql.IVectorNearOptions | undefined);
         return this;
     }
 

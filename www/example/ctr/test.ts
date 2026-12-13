@@ -30,6 +30,7 @@ import * as lAi from '#kebab/lib/ai.js';
 import * as lCookie from '#kebab/lib/cookie.js';
 import * as sMonitor from '#kebab/sys/monitor.js';
 import * as sCtr from '#kebab/sys/ctr.js';
+import sMod from '#kebab/sys/mod.js';
 // --- mod ---
 import mTest from '../mod/test.js';
 import mTestData from '../mod/testdata.js';
@@ -213,6 +214,7 @@ export default class extends sCtr.Ctr {
             `<br><a href="${this._config.const.urlBase}test/mod-upsert">View "test/mod-upsert"</a>`,
             `<br><a href="${this._config.const.urlBase}test/mod-update-list">View "test/mod-update-list"</a>`,
             `<br><a href="${this._config.const.urlBase}test/mod-contain">View "test/mod-contain"</a>`,
+            `<br><a href="${this._config.const.urlBase}test/mod-vector">View "test/mod-vector"</a>`,
 
             '<br><br><b>Library test:</b>',
 
@@ -309,6 +311,7 @@ export default class extends sCtr.Ctr {
             `<br><a href="${this._config.const.urlBase}test/sql?type=seek">View "test/sql?type=seek"</a> <a href="${this._config.const.urlBase}test/sql?type=seek&s=pgsql">pgsql</a>`,
             `<br><a href="${this._config.const.urlBase}test/sql?type=field">View "test/sql?type=field"</a> <a href="${this._config.const.urlBase}test/sql?type=field&s=pgsql">pgsql</a>`,
             `<br><a href="${this._config.const.urlBase}test/sql?type=hint">View "test/sql?type=hint"</a>`,
+            `<br><a href="${this._config.const.urlBase}test/sql?type=vector&s=pgsql">View "test/sql?type=vector&s=pgsql"</a>`,
 
             '<br><br><b>Consistent:</b>',
             `<br><br><a href="${this._config.const.urlBase}test/consistent-hash">View "test/consistent-hash"</a>`,
@@ -1510,6 +1513,148 @@ const res2 = await test2.upsert('name');</pre>Result: ${res2}<br><br>`);
         echo.push('<b>Result Data:</b>');
         echo.push(`<pre><code>${lText.stringifyJson(rows2, 4)}</code></pre>`);
 
+        return echo.join('') + '<br>' + this._getEnd();
+    }
+
+    /**
+     * --- pgvector 模型示例：展示 _$vectors 自动序列化/解析及 Top-K 检索 ---
+     */
+    public async modVector(): Promise<string> {
+        class mKbChunk extends sMod {
+
+            protected static _$table = 'kb_chunk';
+
+            protected static _$primary = 'id';
+
+            protected static _$partition = ['kb_id'];
+
+            protected static _$vectors = ['embedding'];
+
+            declare public id: number;
+
+            declare public kb_id: number;
+
+            declare public content: string;
+
+            declare public embedding: number[];
+
+        }
+
+        const calls: Array<{ 'type': string; 'sql': string; 'data': kebab.DbValue[]; }> = [];
+        const demoDb = {
+            getService: (): lDb.ESERVICE => lDb.ESERVICE.PGSQL,
+            query: (sql: string, data: kebab.DbValue[] = []): Promise<lDb.IData> => {
+                calls.push({ 'type': 'query', 'sql': sql, 'data': data });
+                return Promise.resolve({
+                    'rows': [
+                        {
+                            'id': 1,
+                            'kb_id': 7,
+                            'content': 'Kebab pgvector example',
+                            'embedding': '[0.1,0.2,0.3]',
+                            'distance': 0.042,
+                        },
+                    ],
+                    'fields': [],
+                    'error': null,
+                    'result': 1,
+                });
+            },
+            execute: (sql: string, data: kebab.DbValue[] = []): Promise<lDb.IPacket> => {
+                calls.push({ 'type': 'execute', 'sql': sql, 'data': data });
+                return Promise.resolve({
+                    'packet': { 'affected': 1, 'insert': 1 },
+                    'fields': [],
+                    'error': null,
+                    'result': 1,
+                });
+            },
+        } as unknown as lDb.Pool;
+
+        const queryVec = [0.1, 0.2, 0.3];
+
+        // --- 1. 实例写入（声明 _$vectors 后自动按 ::vector 序列化，内存保持 number[]） ---
+        const chunk = mKbChunk.getCreate<mKbChunk>(demoDb, { 'ctr': this });
+        chunk.set({
+            'kb_id': 7,
+            'content': 'Kebab pgvector example',
+            'embedding': [0.1, 0.2, 0.3],
+        });
+        await chunk.create();
+
+        // --- 2. 批量写入 ---
+        await mKbChunk.insert(demoDb, ['kb_id', 'content', 'embedding'], [
+            [7, 'chunk a', [1, 0, 0]],
+            [7, 'chunk b', [0, 1, 0]],
+        ], { 'ctr': this });
+
+        // --- 3. Top-K 相似度检索（结构化 near()，零手写 SQL，自动复用 $N::vector 占位符） ---
+        const rows = await mKbChunk.select<mKbChunk>(demoDb, [
+            'id',
+            'kb_id',
+            'content',
+            'embedding',
+        ], { 'ctr': this, 'read': true })
+            .where({ 'kb_id': 7 })
+            .near(queryVec, { 'maxDistance': 0.3 })
+            .limit(10)
+            .allArray<{
+            'id': number;
+            'kb_id': number;
+            'content': string;
+            'embedding': number[];
+            'distance': number;
+        }>();
+
+        const echo: string[] = [
+            '<h3>Mod pgvector Example (PostgreSQL)</h3>',
+            '<b>1. Table &amp; HNSW Index SQL (with partition):</b>',
+            `<pre>${lText.htmlescape(`CREATE EXTENSION IF NOT EXISTS vector;
+
+CREATE TABLE kb_chunk (
+    id BIGSERIAL,
+    kb_id INT NOT NULL,
+    content TEXT NOT NULL,
+    embedding vector(1536) NOT NULL,
+    PRIMARY KEY (kb_id, id)
+) PARTITION BY HASH (kb_id);
+
+CREATE INDEX idx_kb_chunk_embedding ON kb_chunk
+    USING hnsw (embedding vector_cosine_ops);`)}</pre>`,
+            '<b>2. Model Definition &amp; Usage:</b>',
+            `<pre>${lText.htmlescape(`export default class mKbChunk extends sMod {
+    protected static _$table = 'kb_chunk';
+    protected static _$primary = 'id';
+    protected static _$partition = ['kb_id'];
+    protected static _$vectors = ['embedding'];
+
+    declare public id: number;
+    declare public kb_id: number;
+    declare public content: string;
+    declare public embedding: number[];
+}
+
+// Create (auto ::vector)
+const chunk = mKbChunk.getCreate<mKbChunk>(db, { 'ctr': ctr });
+chunk.set({ 'kb_id': 7, 'content': 'Kebab pgvector example', 'embedding': [0.1, 0.2, 0.3] });
+await chunk.create();
+
+// Top-K cosine search (no raw SQL needed)
+const rows = await mKbChunk.select<mKbChunk>(db, [
+    'id', 'kb_id', 'content', 'embedding',
+], { 'ctr': ctr, 'read': true })
+    .where({ 'kb_id': 7 })
+    .near(queryVec, { 'maxDistance': 0.3 })
+    .limit(10)
+    .allArray();
+
+// Or specify column & metric explicitly:
+// .near('embedding', queryVec, { 'metric': lSql.EVECTOR.L2, 'as': 'distance' })`)}</pre>`,
+            '<b>3. Generated SQL &amp; Bound Params:</b>',
+            `<pre>${lText.htmlescape(lText.stringifyJson(calls, 4))}</pre>`,
+            '<b>4. Parsed Query Result (embedding auto-parsed to number[]):</b>',
+            `<pre>${lText.htmlescape(lText.stringifyJson(rows, 4))}</pre>`,
+        ];
         return echo.join('') + '<br>' + this._getEnd();
     }
 
@@ -4156,6 +4301,74 @@ It keeps WHERE conditions, including any cursor boundary; estimate the base filt
 <b>getSql() :</b> ${s}<br>
 <b>getData():</b> <pre>${JSON.stringify(sd, undefined, 4)}</pre>
 <b>format() :</b> ${sql.format(s, sd)}`);
+                break;
+            }
+            case 'vector': {
+                const vec = [0.1, -0.25, 0.5];
+                const pgSql = lSql.get({
+                    'service': lSql.ESERVICE.PGSQL,
+                    'ctr': this,
+                });
+
+                pgSql.insert('kb_chunk').values({
+                    'kb_id': 7,
+                    'content': 'hello vector',
+                    'embedding': lSql.vector(vec),
+                });
+                let s = pgSql.getSql();
+                let sd = pgSql.getData();
+                echo.push(`<pre>${lText.htmlescape(`sql.insert('kb_chunk').values({
+    'kb_id': 7,
+    'content': 'hello vector',
+    'embedding': lSql.vector([0.1, -0.25, 0.5]),
+});`)}</pre>
+<b>getSql() :</b> ${lText.htmlescape(s)}<br>
+<b>getData():</b> <pre>${lText.htmlescape(JSON.stringify(sd, undefined, 4))}</pre>
+<b>format() :</b> ${lText.htmlescape(pgSql.format(s, sd))}<hr>`);
+
+                pgSql.update('kb_chunk', {
+                    'embedding': lSql.vector([0.4, 0.5, 0.6]),
+                }).where({ 'id': 1, 'kb_id': 7 });
+                s = pgSql.getSql();
+                sd = pgSql.getData();
+                echo.push(`<pre>${lText.htmlescape(`sql.update('kb_chunk', {
+    'embedding': lSql.vector([0.4, 0.5, 0.6]),
+}).where({ 'id': 1, 'kb_id': 7 });`)}</pre>
+<b>getSql() :</b> ${lText.htmlescape(s)}<br>
+<b>getData():</b> <pre>${lText.htmlescape(JSON.stringify(sd, undefined, 4))}</pre>
+<b>format() :</b> ${lText.htmlescape(pgSql.format(s, sd))}<hr>`);
+
+                pgSql.select(['id', 'content'], 'kb_chunk')
+                    .where({ 'kb_id': 7 })
+                    .near('embedding', vec, {
+                        'metric': lSql.EVECTOR.COSINE,
+                        'maxDistance': 0.3,
+                        'as': 'distance',
+                    })
+                    .limit(10);
+                s = pgSql.getSql();
+                sd = pgSql.getData();
+                echo.push(`<pre>${lText.htmlescape(`sql.select(['id', 'content'], 'kb_chunk')
+    .where({ 'kb_id': 7 })
+    .near('embedding', vec, {
+        'metric': lSql.EVECTOR.COSINE,
+        'maxDistance': 0.3,
+        'as': 'distance',
+    })
+    .limit(10);`)}</pre>
+<b>getSql() :</b> ${lText.htmlescape(s)}<br>
+<b>getData():</b> <pre>${lText.htmlescape(JSON.stringify(sd, undefined, 4))}</pre>
+<b>format() :</b> ${lText.htmlescape(pgSql.format(s, sd))}<hr>`);
+
+                const parsed = lSql.parseVector('[0.1,-0.25,0.5]');
+                const invalid = lSql.get({ 'service': lSql.ESERVICE.PGSQL, 'ctr': this });
+                invalid.insert('kb_chunk').values({ 'embedding': lSql.vector([]) });
+                echo.push(`<pre>${lText.htmlescape(`lSql.parseVector('[0.1,-0.25,0.5]');
+// Invalid vector fails closed:
+sql.insert('kb_chunk').values({ 'embedding': lSql.vector([]) });`)}</pre>
+<b>parseVector():</b> ${lText.htmlescape(JSON.stringify(parsed))}<br>
+<b>invalid getSql():</b> ${lText.htmlescape(JSON.stringify(invalid.getSql()))}<br>
+<b>invalid getError():</b> ${lText.htmlescape(invalid.getError())}`);
                 break;
             }
         }
