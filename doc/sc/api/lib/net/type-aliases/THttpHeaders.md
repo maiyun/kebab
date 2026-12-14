@@ -6,21 +6,13 @@
 
 # Type Alias: THttpHeaders
 
-> **THttpHeaders** = `http.IncomingHttpHeaders` & `object`
+> **THttpHeaders** = [`THttpHeaders`](../../undici/type-aliases/THttpHeaders.md) & `object`
 
-Defined in: [lib/net.ts:776](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L776)
+Defined in: [lib/net.ts:20](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L20)
 
-http headers
+http headers（保留旧版可选 http-version 字段兼容类型检查）
 
 ## Type Declaration
-
-### http-code?
-
-> `optional` **http-code?**: `number`
-
-### http-url?
-
-> `optional` **http-url?**: `string`
 
 ### http-version?
 

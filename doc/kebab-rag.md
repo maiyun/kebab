@@ -4906,7 +4906,7 @@ passThrough 对象
 
 ### data
 
-(`string` \| `Buffer`\<`ArrayBufferLike`\> \| `Readable` \| [`Response`](../../undici/response/classes/Response.md) \| [`Response`](../../net/response/classes/Response.md))[]
+(`string` \| `Buffer`\<`ArrayBufferLike`\> \| `Readable` \| [`Response`](../../undici/response/classes/Response.md))[]
 
 数组
 
@@ -122898,159 +122898,6 @@ Re-exports [FormData](../../undici/formdata/classes/FormData.md)
 
 Re-exports [IItem](../../undici/formdata/type-aliases/IItem.md)
 
-lib/net/functions/fetch.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / fetch
-
-# Function: fetch()
-
-> **fetch**(`input`, `init?`): `Promise`\<`Response`\>
-
-Defined in: [lib/net.ts:178](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L178)
-
-发起一个完全兼容 fetch 的请求
-
-## Parameters
-
-### input
-
-`string` \| `Request` \| `URL`
-
-请求的 URL 或 Request 对象
-
-### init?
-
-`RequestInit` & `object` = `{}`
-
-增加 mproxy、hosts
-
-## Returns
-
-`Promise`\<`Response`\>
-
-lib/net/functions/filterHeaders.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / filterHeaders
-
-# Function: filterHeaders()
-
-> **filterHeaders**(`headers`, `res?`, `filter?`): `Record`\<`string`, `string` \| `string`[]\>
-
-Defined in: [lib/net.ts:547](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L547)
-
-剔除不代理的 header，返回新的 header
-
-## Parameters
-
-### headers
-
-`IncomingHttpHeaders` \| `IncomingHttpHeaders` \| [`THttpHeaders`](../type-aliases/THttpHeaders.md)
-
-剔除前的 header
-
-### res?
-
-`Http2ServerResponse`\<`Http2ServerRequest`\> \| `ServerResponse`\<`IncomingMessage`\>
-
-直接设置头部而不返回，可置空
-
-### filter?
-
-(`h`) => `boolean`
-
-返回 true 则留下
-
-## Returns
-
-`Record`\<`string`, `string` \| `string`[]\>
-
-lib/net/functions/getCa.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / getCa
-
-# Function: getCa()
-
-> **getCa**(): `Promise`\<`string`\>
-
-Defined in: [lib/net.ts:28](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L28)
-
-获取 CA 证书
-
-## Returns
-
-`Promise`\<`string`\>
-
-lib/net/functions/getFormData.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / getFormData
-
-# Function: getFormData()
-
-> **getFormData**(): [`FormData`](../../undici/formdata/classes/FormData.md)
-
-Defined in: [lib/net.ts:531](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L531)
-
-创建 FormData 对象
-
-## Returns
-
-[`FormData`](../../undici/formdata/classes/FormData.md)
-
-lib/net/functions/get.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / get
-
-# Function: get()
-
-> **get**(`u`, `opt?`): `Promise`\<[`Response`](../response/classes/Response.md)\>
-
-Defined in: [lib/net.ts:69](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L69)
-
-发起一个 get 请求
-
-## Parameters
-
-### u
-
-`string`
-
-请求的 URL
-
-### opt?
-
-[`IRequestOptions`](../interfaces/IRequestOptions.md) = `{}`
-
-参数
-
-## Returns
-
-`Promise`\<[`Response`](../response/classes/Response.md)\>
-
 lib/net/functions/getResponseJson.md
 ---
 
@@ -123064,7 +122911,7 @@ lib/net/functions/getResponseJson.md
 
 > **getResponseJson**(`u`, `opt?`): `Promise`\<`any`\>
 
-Defined in: [lib/net.ts:157](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L157)
+Defined in: [lib/net.ts:84](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L84)
 
 发起 GET 请求并解析 JSON 响应
 
@@ -123078,7 +122925,7 @@ Defined in: [lib/net.ts:157](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 ### opt?
 
-[`IRequestOptions`](../interfaces/IRequestOptions.md) = `{}`
+[`IRequestOptions`](../../undici/interfaces/IRequestOptions.md) = `{}`
 
 选项
 
@@ -123086,146 +122933,7 @@ Defined in: [lib/net.ts:157](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 `Promise`\<`any`\>
 
-JSON 数据，失败时返回 null
-
-lib/net/functions/mproxyData.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / mproxyData
-
-# Function: mproxyData()
-
-> **mproxyData**(`ctr`): `any`
-
-Defined in: [lib/net.ts:635](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L635)
-
-获取 mproxy 的附加数据
-
-## Parameters
-
-### ctr
-
-[`Ctr`](../../../sys/ctr/classes/Ctr.md)
-
-当前控制器
-
-## Returns
-
-`any`
-
-lib/net/functions/mproxy.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / mproxy
-
-# Function: mproxy()
-
-> **mproxy**(`ctr`, `auth`, `opt?`): `Promise`\<`number`\>
-
-Defined in: [lib/net.ts:583](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L583)
-
-正向 mproxy 代理，注意提前处理不要自动处理 post 数据，读取 get 的 url 为实际请求地址
-get: url, auth
-
-## Parameters
-
-### ctr
-
-[`Ctr`](../../../sys/ctr/classes/Ctr.md)
-
-当前控制器
-
-### auth
-
-`string`
-
-校验字符串，读取 get 的 auth 和本参数做比对
-
-### opt?
-
-[`IMproxyOptions`](../interfaces/IMproxyOptions.md) = `{}`
-
-参数
-
-## Returns
-
-`Promise`\<`number`\>
-
-lib/net/functions/open.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / open
-
-# Function: open()
-
-> **open**(`u`): [`Request`](../request/classes/Request.md)
-
-Defined in: [lib/net.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L60)
-
-创建一个请求对象
-
-## Parameters
-
-### u
-
-`string`
-
-## Returns
-
-[`Request`](../request/classes/Request.md)
-
-lib/net/functions/postJson.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / postJson
-
-# Function: postJson()
-
-> **postJson**(`u`, `data`, `opt?`): `Promise`\<[`Response`](../response/classes/Response.md)\>
-
-Defined in: [lib/net.ts:94](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L94)
-
-发起 JSON 请求
-
-## Parameters
-
-### u
-
-`string`
-
-网址
-
-### data
-
-`any`[] \| `Record`\<`string`, `any`\>
-
-数据
-
-### opt?
-
-[`IRequestOptions`](../interfaces/IRequestOptions.md) = `{}`
-
-选项
-
-## Returns
-
-`Promise`\<[`Response`](../response/classes/Response.md)\>
+JSON 数据，请求失败或解析失败时返回 null
 
 lib/net/functions/postJsonResponseJson.md
 ---
@@ -123240,7 +122948,7 @@ lib/net/functions/postJsonResponseJson.md
 
 > **postJsonResponseJson**(`u`, `data`, `opt?`): `Promise`\<`any`\>
 
-Defined in: [lib/net.ts:111](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L111)
+Defined in: [lib/net.ts:47](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L47)
 
 发起 JSON 请求并解析 JSON 响应
 
@@ -123260,7 +122968,7 @@ Defined in: [lib/net.ts:111](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 ### opt?
 
-[`IRequestOptions`](../interfaces/IRequestOptions.md) = `{}`
+[`IRequestOptions`](../../undici/interfaces/IRequestOptions.md) = `{}`
 
 选项
 
@@ -123268,48 +122976,7 @@ Defined in: [lib/net.ts:111](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 `Promise`\<`any`\>
 
-JSON 数据，失败时返回 null
-
-lib/net/functions/post.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / post
-
-# Function: post()
-
-> **post**(`u`, `data`, `opt?`): `Promise`\<[`Response`](../response/classes/Response.md)\>
-
-Defined in: [lib/net.ts:79](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L79)
-
-发起一个 post 请求
-
-## Parameters
-
-### u
-
-`string`
-
-请求的 URL
-
-### data
-
-`string` \| `Record`\<`string`, `any`\> \| `Buffer`\<`ArrayBufferLike`\> \| `Readable`
-
-要发送的数据
-
-### opt?
-
-[`IRequestOptions`](../interfaces/IRequestOptions.md) = `{}`
-
-参数
-
-## Returns
-
-`Promise`\<[`Response`](../response/classes/Response.md)\>
+JSON 数据，请求失败或解析失败时返回 null
 
 lib/net/functions/postResponseJson.md
 ---
@@ -123324,7 +122991,7 @@ lib/net/functions/postResponseJson.md
 
 > **postResponseJson**(`u`, `data`, `opt?`): `Promise`\<`any`\>
 
-Defined in: [lib/net.ts:135](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L135)
+Defined in: [lib/net.ts:66](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L66)
 
 发起 POST 请求并解析 JSON 响应
 
@@ -123344,7 +123011,7 @@ Defined in: [lib/net.ts:135](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 ### opt?
 
-[`IRequestOptions`](../interfaces/IRequestOptions.md) = `{}`
+[`IRequestOptions`](../../undici/interfaces/IRequestOptions.md) = `{}`
 
 选项
 
@@ -123352,85 +123019,7 @@ Defined in: [lib/net.ts:135](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 `Promise`\<`any`\>
 
-JSON 数据，失败时返回 null
-
-lib/net/functions/request.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / request
-
-# Function: request()
-
-> **request**(`u`, `data?`, `opt?`): `Promise`\<[`Response`](../response/classes/Response.md)\>
-
-Defined in: [lib/net.ts:328](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L328)
-
-发起一个请求
-
-## Parameters
-
-### u
-
-`string`
-
-### data?
-
-`string` \| `Record`\<`string`, `any`\> \| `Buffer`\<`ArrayBufferLike`\> \| `Readable`
-
-### opt?
-
-[`IRequestOptions`](../interfaces/IRequestOptions.md) = `{}`
-
-配置项
-
-## Returns
-
-`Promise`\<[`Response`](../response/classes/Response.md)\>
-
-lib/net/functions/rproxy.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / rproxy
-
-# Function: rproxy()
-
-> **rproxy**(`ctr`, `route`, `opt?`): `Promise`\<`boolean`\>
-
-Defined in: [lib/net.ts:653](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L653)
-
-反向代理，注意提前处理不要自动处理 post 数据，将本服务器的某个路由反代到其他网址
-
-## Parameters
-
-### ctr
-
-[`Ctr`](../../../sys/ctr/classes/Ctr.md)
-
-当前控制器
-
-### route
-
-`Record`\<`string`, `string`\>
-
-要反代的路由
-
-### opt?
-
-[`IRproxyOptions`](../interfaces/IRproxyOptions.md) = `{}`
-
-参数
-
-## Returns
-
-`Promise`\<`boolean`\>
+JSON 数据，请求失败或解析失败时返回 null
 
 lib/net/index.md
 ---
@@ -123443,693 +123032,84 @@ lib/net/index.md
 
 # lib/net
 
-## Interfaces
-
-- [IMproxyOptions](interfaces/IMproxyOptions.md)
-- [IRequestOptions](interfaces/IRequestOptions.md)
-- [IRproxyOptions](interfaces/IRproxyOptions.md)
-
 ## Type Aliases
 
+- [IMproxyOptions](type-aliases/IMproxyOptions.md)
+- [IRequestOptions](type-aliases/IRequestOptions.md)
+- [IRproxyOptions](type-aliases/IRproxyOptions.md)
 - [THttpHeaders](type-aliases/THttpHeaders.md)
 
 ## Functions
 
-- [fetch](functions/fetch.md)
-- [filterHeaders](functions/filterHeaders.md)
-- [get](functions/get.md)
-- [getCa](functions/getCa.md)
-- [getFormData](functions/getFormData.md)
 - [getResponseJson](functions/getResponseJson.md)
-- [mproxy](functions/mproxy.md)
-- [mproxyData](functions/mproxyData.md)
-- [open](functions/open.md)
-- [post](functions/post.md)
-- [postJson](functions/postJson.md)
 - [postJsonResponseJson](functions/postJsonResponseJson.md)
 - [postResponseJson](functions/postResponseJson.md)
-- [request](functions/request.md)
-- [rproxy](functions/rproxy.md)
 
-lib/net/interfaces/IMproxyOptions.md
----
+## References
 
-[**Documents for @maiyunnet/kebab**](../../../index.md)
+### fetch
 
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / IMproxyOptions
-
-# Interface: IMproxyOptions
-
-Defined in: [lib/net.ts:737](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L737)
-
-正向代理请求的传入参数选项
-
-## Properties
-
-### filter?
-
-> `optional` **filter?**: (`h`) => `boolean`
-
-Defined in: [lib/net.ts:746](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L746)
-
-过滤 header，返回 true 则留下
-
-#### Parameters
-
-##### h
-
-`string`
-
-#### Returns
-
-`boolean`
+Re-exports [fetch](../undici/functions/fetch.md)
 
 ***
 
-### follow?
+### filterHeaders
 
-> `optional` **follow?**: `number`
-
-Defined in: [lib/net.ts:740](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L740)
+Renames and re-exports [filterProxyHeaders](../undici/variables/filterProxyHeaders.md)
 
 ***
 
-### headers?
+### get
 
-> `optional` **headers?**: [`THttpHeaders`](../type-aliases/THttpHeaders.md)
-
-Defined in: [lib/net.ts:744](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L744)
+Re-exports [get](../undici/functions/get.md)
 
 ***
 
-### hosts?
+### getFormData
 
-> `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
-
-Defined in: [lib/net.ts:742](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L742)
-
-自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
+Re-exports [getFormData](../undici/functions/getFormData.md)
 
 ***
 
-### local?
+### mproxy
 
-> `optional` **local?**: `string`
-
-Defined in: [lib/net.ts:743](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L743)
+Re-exports [mproxy](../undici/functions/mproxy.md)
 
 ***
 
-### reuse?
+### mproxyData
 
-> `optional` **reuse?**: `string`
-
-Defined in: [lib/net.ts:748](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L748)
-
-默认为 default
+Re-exports [mproxyData](../undici/functions/mproxyData.md)
 
 ***
 
-### timeout?
+### open
 
-> `optional` **timeout?**: `number`
-
-Defined in: [lib/net.ts:739](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L739)
-
-秒数
-
-lib/net/interfaces/IRequestOptions.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
+Re-exports [open](../undici/functions/open.md)
 
 ***
 
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / IRequestOptions
+### post
 
-# Interface: IRequestOptions
-
-Defined in: [lib/net.ts:706](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L706)
-
-请求的传入参数选项
-
-## Properties
-
-### cookie?
-
-> `optional` **cookie?**: `Record`\<`string`, [`ICookie`](../../cookie/interfaces/ICookie.md)\>
-
-Defined in: [lib/net.ts:731](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L731)
-
-cookie 托管对象
+Re-exports [post](../undici/functions/post.md)
 
 ***
 
-### follow?
+### postJson
 
-> `optional` **follow?**: `number`
-
-Defined in: [lib/net.ts:712](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L712)
-
-追踪 location 次数，0 为不追踪，默认为 0
+Re-exports [postJson](../undici/functions/postJson.md)
 
 ***
 
-### headers?
+### request
 
-> `optional` **headers?**: [`THttpHeaders`](../type-aliases/THttpHeaders.md)
-
-Defined in: [lib/net.ts:717](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L717)
+Re-exports [request](../undici/functions/request.md)
 
 ***
 
-### hosts?
+### rproxy
 
-> `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
-
-Defined in: [lib/net.ts:714](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L714)
-
-自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
-
-***
-
-### keep?
-
-> `optional` **keep?**: `boolean`
-
-Defined in: [lib/net.ts:727](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L727)
-
-连接是否保持长连接（即是否允许复用），默认为 true
-
-***
-
-### local?
-
-> `optional` **local?**: `string`
-
-Defined in: [lib/net.ts:716](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L716)
-
-***
-
-### log?
-
-> `optional` **log?**: `boolean`
-
-Defined in: [lib/net.ts:733](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L733)
-
-若有异常写入文件日志，默认为 true
-
-***
-
-### method?
-
-> `optional` **method?**: `"GET"` \| `"POST"` \| `"PUT"` \| `"DELETE"` \| `"OPTIONS"`
-
-Defined in: [lib/net.ts:707](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L707)
-
-***
-
-### mproxy?
-
-> `optional` **mproxy?**: `object`
-
-Defined in: [lib/net.ts:719](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L719)
-
-正向 mproxy 代理，url 如 https://xxx/abc
-
-#### auth
-
-> **auth**: `string`
-
-#### data?
-
-> `optional` **data?**: `any`
-
-#### hosts?
-
-> `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
-
-落地端自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
-
-#### url
-
-> **url**: `string`
-
-***
-
-### reuse?
-
-> `optional` **reuse?**: `string`
-
-Defined in: [lib/net.ts:729](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L729)
-
-复用池名，默认为 default
-
-***
-
-### save?
-
-> `optional` **save?**: `string`
-
-Defined in: [lib/net.ts:715](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L715)
-
-***
-
-### timeout?
-
-> `optional` **timeout?**: `number`
-
-Defined in: [lib/net.ts:710](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L710)
-
-秒数，默认 10 秒
-
-***
-
-### type?
-
-> `optional` **type?**: `"form"` \| `"json"`
-
-Defined in: [lib/net.ts:708](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L708)
-
-lib/net/interfaces/IRproxyOptions.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / IRproxyOptions
-
-# Interface: IRproxyOptions
-
-Defined in: [lib/net.ts:752](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L752)
-
-反向代理请求的传入参数选项
-
-## Properties
-
-### filter?
-
-> `optional` **filter?**: (`h`) => `boolean`
-
-Defined in: [lib/net.ts:761](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L761)
-
-过滤 header，返回 true 则留下
-
-#### Parameters
-
-##### h
-
-`string`
-
-#### Returns
-
-`boolean`
-
-***
-
-### follow?
-
-> `optional` **follow?**: `number`
-
-Defined in: [lib/net.ts:755](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L755)
-
-***
-
-### headers?
-
-> `optional` **headers?**: [`THttpHeaders`](../type-aliases/THttpHeaders.md)
-
-Defined in: [lib/net.ts:759](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L759)
-
-***
-
-### hosts?
-
-> `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
-
-Defined in: [lib/net.ts:757](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L757)
-
-自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
-
-***
-
-### local?
-
-> `optional` **local?**: `string`
-
-Defined in: [lib/net.ts:758](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L758)
-
-***
-
-### mproxy?
-
-> `optional` **mproxy?**: `object`
-
-Defined in: [lib/net.ts:763](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L763)
-
-正向 mproxy 代理，url 如 https://xxx/abc
-
-#### auth
-
-> **auth**: `string`
-
-#### data?
-
-> `optional` **data?**: `any`
-
-#### hosts?
-
-> `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
-
-落地端自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
-
-#### url
-
-> **url**: `string`
-
-***
-
-### reuse?
-
-> `optional` **reuse?**: `string`
-
-Defined in: [lib/net.ts:771](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L771)
-
-默认为 default
-
-***
-
-### timeout?
-
-> `optional` **timeout?**: `number`
-
-Defined in: [lib/net.ts:754](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L754)
-
-秒数
-
-lib/net/request/classes/Request.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/net/request](../index.md) / Request
-
-# Class: Request
-
-Defined in: [lib/net/request.ts:11](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L11)
-
-## Constructors
-
-### Constructor
-
-> **new Request**(`url`): `Request`
-
-Defined in: [lib/net/request.ts:22](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L22)
-
-#### Parameters
-
-##### url
-
-`string`
-
-#### Returns
-
-`Request`
-
-## Methods
-
-### data()
-
-> **data**(`data`): `this`
-
-Defined in: [lib/net/request.ts:30](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L30)
-
-设置 get 或 post 的数据
-
-#### Parameters
-
-##### data
-
-`string` \| `Record`\<`string`, `any`\> \| `Buffer`\<`ArrayBufferLike`\> \| `Readable`
-
-数据
-
-#### Returns
-
-`this`
-
-***
-
-### follow()
-
-> **follow**(`follow?`): `this`
-
-Defined in: [lib/net/request.ts:87](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L87)
-
-设置是否跟随请求方的 location，留空为跟随，不设置为不跟随
-
-#### Parameters
-
-##### follow?
-
-`number` = `5`
-
-#### Returns
-
-`this`
-
-***
-
-### get()
-
-> **get**(): `this`
-
-Defined in: [lib/net/request.ts:47](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L47)
-
-method get 方法别名
-
-#### Returns
-
-`this`
-
-***
-
-### headers()
-
-> **headers**(`headers`): `this`
-
-Defined in: [lib/net/request.ts:123](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L123)
-
-批量设置提交的 headers
-
-#### Parameters
-
-##### headers
-
-[`THttpHeaders`](../../type-aliases/THttpHeaders.md)
-
-#### Returns
-
-`this`
-
-***
-
-### hosts()
-
-> **hosts**(`hosts`): `this`
-
-Defined in: [lib/net/request.ts:96](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L96)
-
-设置域名 -> ip的对应键值，就像电脑里的 hosts 一样
-
-#### Parameters
-
-##### hosts
-
-`string` \| `Record`\<`string`, `string`\>
-
-#### Returns
-
-`this`
-
-***
-
-### json()
-
-> **json**(): `this`
-
-Defined in: [lib/net/request.ts:70](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L70)
-
-type json 方法别名
-
-#### Returns
-
-`this`
-
-***
-
-### local()
-
-> **local**(`addr`): `this`
-
-Defined in: [lib/net/request.ts:114](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L114)
-
-设置使用的本地网卡 IP
-
-#### Parameters
-
-##### addr
-
-`string`
-
-#### Returns
-
-`this`
-
-***
-
-### method()
-
-> **method**(`method`): `this`
-
-Defined in: [lib/net/request.ts:39](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L39)
-
-设置 get 或 post 请求
-
-#### Parameters
-
-##### method
-
-`"GET"` \| `"POST"`
-
-#### Returns
-
-`this`
-
-***
-
-### post()
-
-> **post**(): `this`
-
-Defined in: [lib/net/request.ts:54](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L54)
-
-method post 方法别名
-
-#### Returns
-
-`this`
-
-***
-
-### request()
-
-> **request**(`cookie?`): `Promise`\<[`Response`](../../response/classes/Response.md)\>
-
-Defined in: [lib/net/request.ts:143](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L143)
-
-发起请求
-
-#### Parameters
-
-##### cookie?
-
-`Record`\<`string`, [`ICookie`](../../../cookie/interfaces/ICookie.md)\>
-
-#### Returns
-
-`Promise`\<[`Response`](../../response/classes/Response.md)\>
-
-***
-
-### save()
-
-> **save**(`save`): `this`
-
-Defined in: [lib/net/request.ts:105](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L105)
-
-设置后将直接保存到本地文件，不会返回，save 为本地实体路径
-
-#### Parameters
-
-##### save
-
-`string`
-
-#### Returns
-
-`this`
-
-***
-
-### setHeader()
-
-> **setHeader**(`name`, `val`): `this`
-
-Defined in: [lib/net/request.ts:133](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L133)
-
-设置单条 header
-
-#### Parameters
-
-##### name
-
-`string`
-
-##### val
-
-`string`
-
-#### Returns
-
-`this`
-
-***
-
-### timeout()
-
-> **timeout**(`timeout`): `this`
-
-Defined in: [lib/net/request.ts:78](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L78)
-
-设置请求有效期
-
-#### Parameters
-
-##### timeout
-
-`number`
-
-秒
-
-#### Returns
-
-`this`
-
-***
-
-### type()
-
-> **type**(`type`): `this`
-
-Defined in: [lib/net/request.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/net/request.ts#L62)
-
-设置提交模式，json 还是普通 form
-
-#### Parameters
-
-##### type
-
-`"form"` \| `"json"`
-
-#### Returns
-
-`this`
+Re-exports [rproxy](../undici/functions/rproxy.md)
 
 lib/net/request/index.md
 ---
@@ -124142,122 +123122,11 @@ lib/net/request/index.md
 
 # lib/net/request
 
-## Classes
+## References
 
-- [Request](classes/Request.md)
+### Request
 
-lib/net/response/classes/Response.md
----
-
-[**Documents for @maiyunnet/kebab**](../../../../index.md)
-
-***
-
-[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/net/response](../index.md) / Response
-
-# Class: Response
-
-Defined in: [lib/net/response.ts:10](https://github.com/maiyunnet/kebab/blob/master/lib/net/response.ts#L10)
-
-## Constructors
-
-### Constructor
-
-> **new Response**(`req`): `Response`
-
-Defined in: [lib/net/response.ts:23](https://github.com/maiyunnet/kebab/blob/master/lib/net/response.ts#L23)
-
-#### Parameters
-
-##### req
-
-`IResponse` \| `null`
-
-#### Returns
-
-`Response`
-
-## Properties
-
-### error
-
-> **error**: `Error` \| `null` = `null`
-
-Defined in: [lib/net/response.ts:18](https://github.com/maiyunnet/kebab/blob/master/lib/net/response.ts#L18)
-
-***
-
-### headers
-
-> **headers**: [`THttpHeaders`](../../type-aliases/THttpHeaders.md) \| `null` = `null`
-
-Defined in: [lib/net/response.ts:16](https://github.com/maiyunnet/kebab/blob/master/lib/net/response.ts#L16)
-
-返回的 headers
-
-## Methods
-
-### getContent()
-
-> **getContent**(): `Promise`\<`Buffer`\<`ArrayBufferLike`\> \| `null`\>
-
-Defined in: [lib/net/response.ts:30](https://github.com/maiyunnet/kebab/blob/master/lib/net/response.ts#L30)
-
-读取所有内容到内存
-
-#### Returns
-
-`Promise`\<`Buffer`\<`ArrayBufferLike`\> \| `null`\>
-
-***
-
-### getRawStream()
-
-> **getRawStream**(): `Readable` \| `null`
-
-Defined in: [lib/net/response.ts:65](https://github.com/maiyunnet/kebab/blob/master/lib/net/response.ts#L65)
-
-获取原生响应读取流对象
-
-#### Returns
-
-`Readable` \| `null`
-
-***
-
-### getStream()
-
-> **getStream**(): `Readable` \| `null`
-
-Defined in: [lib/net/response.ts:53](https://github.com/maiyunnet/kebab/blob/master/lib/net/response.ts#L53)
-
-获取响应读取流对象
-
-#### Returns
-
-`Readable` \| `null`
-
-***
-
-### setContent()
-
-> **setContent**(`v`): `void`
-
-Defined in: [lib/net/response.ts:46](https://github.com/maiyunnet/kebab/blob/master/lib/net/response.ts#L46)
-
-用户自定义的 content 内容
-
-#### Parameters
-
-##### v
-
-`string` \| `Buffer`\<`ArrayBufferLike`\>
-
-内容值
-
-#### Returns
-
-`void`
+Re-exports [Request](../../undici/request/classes/Request.md)
 
 lib/net/response/index.md
 ---
@@ -124270,9 +123139,62 @@ lib/net/response/index.md
 
 # lib/net/response
 
-## Classes
+## References
 
-- [Response](classes/Response.md)
+### Response
+
+Re-exports [Response](../../undici/response/classes/Response.md)
+
+lib/net/type-aliases/IMproxyOptions.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / IMproxyOptions
+
+# Type Alias: IMproxyOptions
+
+> **IMproxyOptions** = [`IMproxyOptions`](../../undici/interfaces/IMproxyOptions.md)
+
+Defined in: [lib/net.ts:14](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L14)
+
+正向代理请求的传入参数选项
+
+lib/net/type-aliases/IRequestOptions.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / IRequestOptions
+
+# Type Alias: IRequestOptions
+
+> **IRequestOptions** = [`IRequestOptions`](../../undici/interfaces/IRequestOptions.md)
+
+Defined in: [lib/net.ts:11](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L11)
+
+请求的传入参数选项
+
+lib/net/type-aliases/IRproxyOptions.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [lib/net](../index.md) / IRproxyOptions
+
+# Type Alias: IRproxyOptions
+
+> **IRproxyOptions** = [`IRproxyOptions`](../../undici/interfaces/IRproxyOptions.md)
+
+Defined in: [lib/net.ts:17](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L17)
+
+反向代理请求的传入参数选项
 
 lib/net/type-aliases/THttpHeaders.md
 ---
@@ -124285,21 +123207,13 @@ lib/net/type-aliases/THttpHeaders.md
 
 # Type Alias: THttpHeaders
 
-> **THttpHeaders** = `http.IncomingHttpHeaders` & `object`
+> **THttpHeaders** = [`THttpHeaders`](../../undici/type-aliases/THttpHeaders.md) & `object`
 
-Defined in: [lib/net.ts:776](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L776)
+Defined in: [lib/net.ts:20](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L20)
 
-http headers
+http headers（保留旧版可选 http-version 字段兼容类型检查）
 
 ## Type Declaration
-
-### http-code?
-
-> `optional` **http-code?**: `number`
-
-### http-url?
-
-> `optional` **http-url?**: `string`
 
 ### http-version?
 

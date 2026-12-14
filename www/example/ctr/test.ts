@@ -2742,15 +2742,15 @@ error: ${JSON.stringify(res.error)}`);
 
         const fd = lUndici.getFormData();
         fd.putString('a', '1');
-        await fd.putFile('file', kebab.LIB_PATH + 'net/cacert.pem');
-        await fd.putFile('multiple', kebab.LIB_PATH + 'net/cacert.pem');
-        await fd.putFile('multiple', kebab.LIB_PATH + 'net/cacert.pem');
+        await fd.putFile('file', kebab.LIB_PATH + 'undici.js');
+        await fd.putFile('multiple', kebab.LIB_PATH + 'undici.js');
+        await fd.putFile('multiple', kebab.LIB_PATH + 'undici.js');
         const res = await lUndici.post(this._internalUrl + 'test/undici-upload1', fd, { 'hosts': this._internalAddress });
         echo.push(`<pre>const fd = lUndici.getFormData();
 fd.putString('a', '1');
-await fd.putFile('file', kebab.LIB_PATH + 'net/cacert.pem');
-await fd.putFile('multiple', kebab.LIB_PATH + 'net/cacert.pem');
-await fd.putFile('multiple', kebab.LIB_PATH + 'net/cacert.pem');
+await fd.putFile('file', kebab.LIB_PATH + 'undici.js');
+await fd.putFile('multiple', kebab.LIB_PATH + 'undici.js');
+await fd.putFile('multiple', kebab.LIB_PATH + 'undici.js');
 lUndici.post('${this._internalUrl}test/undici-upload1', fd, { 'hosts': this._internalAddress });</pre>
 headers: <pre>${JSON.stringify(res.headers, null, 4)}</pre>
 content: <pre>${(await res.getContent())?.toString() ?? 'null'}</pre>

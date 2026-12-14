@@ -8,7 +8,7 @@
 
 > **postJsonResponseJson**(`u`, `data`, `opt?`): `Promise`\<`any`\>
 
-Defined in: [lib/net.ts:111](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L111)
+Defined in: [lib/net.ts:47](https://github.com/maiyunnet/kebab/blob/master/lib/net.ts#L47)
 
 发起 JSON 请求并解析 JSON 响应
 
@@ -28,7 +28,7 @@ Defined in: [lib/net.ts:111](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 ### opt?
 
-[`IRequestOptions`](../interfaces/IRequestOptions.md) = `{}`
+[`IRequestOptions`](../../undici/interfaces/IRequestOptions.md) = `{}`
 
 选项
 
@@ -36,4 +36,4 @@ Defined in: [lib/net.ts:111](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 `Promise`\<`any`\>
 
-JSON 数据，失败时返回 null
+JSON 数据，请求失败或解析失败时返回 null

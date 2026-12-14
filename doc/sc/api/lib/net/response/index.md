@@ -6,6 +6,8 @@
 
 # lib/net/response
 
-## Classes
+## References
 
-- [Response](classes/Response.md)
+### Response
+
+Re-exports [Response](../../undici/response/classes/Response.md)

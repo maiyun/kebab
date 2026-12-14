@@ -6,6 +6,8 @@
 
 # lib/net/request
 
-## Classes
+## References
 
-- [Request](classes/Request.md)
+### Request
+
+Re-exports [Request](../../undici/request/classes/Request.md)
