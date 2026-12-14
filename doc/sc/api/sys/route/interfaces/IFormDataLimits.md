@@ -18,7 +18,7 @@ multipart 上传限制
 
 Defined in: [sys/route.ts:1163](https://github.com/maiyunnet/kebab/blob/master/sys/route.ts#L1163)
 
-允许的文件扩展名（含点号），如 ['.jpg', '.png', '.pdf']
+允许的文件扩展名（不带点号或含点号均可，忽略大小写），如 ['jpg', 'png', 'pdf']
 
 ***
 

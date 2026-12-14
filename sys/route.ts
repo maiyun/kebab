@@ -1159,7 +1159,7 @@ export interface IFormDataEvents {
 export interface IFormDataLimits {
     /** --- 单个文件最大字节数 --- */
     'maxFileSize'?: number;
-    /** --- 允许的文件扩展名（含点号），如 ['.jpg', '.png', '.pdf'] --- */
+    /** --- 允许的文件扩展名（不带点号或含点号均可，忽略大小写），如 ['jpg', 'png', 'pdf'] --- */
     'allowedExts'?: string[];
     /** --- 单个字段（非文件）最大字节数，默认 1 MB --- */
     'maxFieldSize'?: number;
@@ -1434,11 +1434,15 @@ export function getFormData(
                                 ftmpName = '';
                                 break;
                             }
-                            // --- 检查文件扩展名限制（忽略配置大小写） ---
+                            // --- 检查文件扩展名限制（兼容是否带点号并忽略大小写） ---
                             if (limits.allowedExts?.length) {
                                 const extIo = fileName.lastIndexOf('.');
-                                const ext = extIo !== -1 ? fileName.slice(extIo).toLowerCase() : '';
-                                if (!limits.allowedExts.some(item => item.toLowerCase() === ext)) {
+                                const ext = extIo !== -1 ? fileName.slice(extIo + 1).toLowerCase() : '';
+                                const allowed = ext.length > 0 && limits.allowedExts.some(item => {
+                                    const normalized = item.trim().toLowerCase().replace(/^\.+/, '');
+                                    return normalized.length > 0 && normalized === ext;
+                                });
+                                if (!allowed) {
                                     // --- 扩展名不允许，拒绝整体上传 ---
                                     reject({ 'code': 'FILE_TYPE' });
                                     ftmpName = '';

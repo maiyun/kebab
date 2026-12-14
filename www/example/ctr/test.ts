@@ -5939,7 +5939,7 @@ function doUpload() {
     public async ctrUploadLimits1(): Promise<kebab.Json[]> {
         const rtn = await this._handleFormData({}, {
             'maxFileSize': 100 * 1024,
-            'allowedExts': ['.jpg', '.png', '.pdf'],
+            'allowedExts': ['jpg', 'png', 'pdf'],
         });
         if (!rtn) {
             return [0, 'Upload rejected. File extension not allowed or size exceeds 100KB limit.'];

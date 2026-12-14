@@ -93,7 +93,18 @@ try {
     assert.deepEqual(fs.readFileSync(exact.value.files.file.path), Buffer.alloc(1024, 7));
     fs.unlinkSync(exact.value.files.file.path);
     ++checks;
+    for (const allowedExts of [['zip'], ['ZIP'], [' .Zip ']]) {
+        const bare = await parse(body(Buffer.alloc(256, 3), 'payload.ZIP'), { allowedExts });
+        assert.equal(bare.errors.length, 0);
+        assert.equal(bare.value.files.file.size, 256);
+        fs.unlinkSync(bare.value.files.file.path);
+        ++checks;
+    }
     await failure(body(Buffer.alloc(512), 'bad.txt'), { allowedExts: ['.zip'] }, 'FILE_TYPE');
+    await failure(body(Buffer.alloc(512), 'bad.txt'), { allowedExts: ['zip'] }, 'FILE_TYPE');
+    await failure(body(Buffer.alloc(512), 'noext'), { allowedExts: ['zip', ''] }, 'FILE_TYPE');
+    await failure(body(Buffer.alloc(512), 'bad.'), { allowedExts: ['zip', '.'] }, 'FILE_TYPE');
+    await failure(body(Buffer.alloc(512), 'payload.zip'), { allowedExts: ['', '.'] }, 'FILE_TYPE');
     await failure(body(Buffer.alloc(8192)), { maxTotalSize: 1024 }, 'TOTAL_TOO_LARGE');
     await failure(body(Buffer.alloc(1)), { maxHeaderSize: 10 }, 'HEADER_TOO_LARGE', { chunkSize: 20 });
     await failure(body(Buffer.alloc(1)), { maxParts: 0 }, 'TOO_MANY_PARTS');
