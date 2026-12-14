@@ -50,6 +50,30 @@ Defined in: [lib/undici/request.ts:30](https://github.com/maiyunnet/kebab/blob/m
 
 ***
 
+### family()
+
+> **family**(`family`): `this`
+
+Defined in: [lib/undici/request.ts:151](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L151)
+
+强制指定解析与连接使用的 IP 协议族
+
+#### Parameters
+
+##### family
+
+`4` \| `6`
+
+4 为 IPv4，6 为 IPv6
+
+#### Returns
+
+`this`
+
+当前请求对象
+
+***
+
 ### follow()
 
 > **follow**(`follow?`): `this`
@@ -88,7 +112,7 @@ method get 方法别名
 
 > **headers**(`headers`): `this`
 
-Defined in: [lib/undici/request.ts:150](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L150)
+Defined in: [lib/undici/request.ts:160](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L160)
 
 批量设置提交的 headers
 
@@ -218,7 +242,7 @@ method post 方法别名
 
 > **request**(`cookie?`): `Promise`\<[`Response`](../../response/classes/Response.md)\>
 
-Defined in: [lib/undici/request.ts:170](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L170)
+Defined in: [lib/undici/request.ts:180](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L180)
 
 发起请求
 
@@ -302,7 +326,7 @@ Defined in: [lib/undici/request.ts:132](https://github.com/maiyunnet/kebab/blob/
 
 > **setHeader**(`name`, `val`): `this`
 
-Defined in: [lib/undici/request.ts:160](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L160)
+Defined in: [lib/undici/request.ts:170](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L170)
 
 设置单条 header
 

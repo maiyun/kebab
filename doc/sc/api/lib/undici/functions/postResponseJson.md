@@ -10,7 +10,7 @@
 
 > **postResponseJson**(`u`, `data`, `opt?`): `Promise`\<`any`\>
 
-Defined in: [lib/undici.ts:281](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L281)
+Defined in: [lib/undici.ts:286](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L286)
 
 发起 POST 请求并解析 JSON 响应
 
@@ -44,7 +44,7 @@ Defined in: [lib/undici.ts:281](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **postResponseJson**\<`T`\>(`u`, `data`, `opt?`): `Promise`\<`false` \| `T` \| `null`\>
 
-Defined in: [lib/undici.ts:292](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L292)
+Defined in: [lib/undici.ts:297](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L297)
 
 发起 POST 请求并解析 JSON 响应
 

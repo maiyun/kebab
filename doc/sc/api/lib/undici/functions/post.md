@@ -8,7 +8,7 @@
 
 > **post**(`u`, `data`, `opt?`): `Promise`\<[`Response`](../response/classes/Response.md)\>
 
-Defined in: [lib/undici.ts:183](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L183)
+Defined in: [lib/undici.ts:188](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L188)
 
 发起一个 post 请求
 

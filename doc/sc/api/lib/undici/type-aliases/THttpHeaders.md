@@ -8,7 +8,7 @@
 
 > **THttpHeaders** = `http.IncomingHttpHeaders` & `object`
 
-Defined in: [lib/undici.ts:1098](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1098)
+Defined in: [lib/undici.ts:1119](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1119)
 
 http headers
 

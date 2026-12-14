@@ -8,7 +8,7 @@
 
 > **fetch**(`input`, `init?`): `Promise`\<`Response`\>
 
-Defined in: [lib/undici.ts:328](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L328)
+Defined in: [lib/undici.ts:333](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L333)
 
 发起一个完全兼容 fetch 的请求
 
@@ -24,7 +24,7 @@ Defined in: [lib/undici.ts:328](https://github.com/maiyunnet/kebab/blob/master/l
 
 `RequestInit` & `object` = `{}`
 
-增加 mproxy、hosts
+增加 mproxy、hosts、family、retry、keepAliveTimeout、reuseTimeout
 
 ## Returns
 

@@ -144,6 +144,16 @@ export class Request {
     }
 
     /**
+     * --- 强制指定解析与连接使用的 IP 协议族 ---
+     * @param family 4 为 IPv4，6 为 IPv6
+     * @returns 当前请求对象
+     */
+    public family(family: 4 | 6): this {
+        this._opt['family'] = family;
+        return this;
+    }
+
+    /**
      * --- 批量设置提交的 headers ---
      * @param headers
      */

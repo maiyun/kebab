@@ -91,14 +91,18 @@ function getAgent(opt: IRequestOptions = {}): undici.Agent | undici.ProxyAgent {
     }
     const keepAliveTimeout = normalizeAgentTimeout(opt.keepAliveTimeout);
     const reuseTimeout = normalizeAgentTimeout(opt.reuseTimeout);
+    const family = (opt.family === 4 || opt.family === 6) ? opt.family : undefined;
     if (k === 'default') {
-        // --- hosts/local/keep/连接时长均会影响 agent 行为，需生成独立的 key ---
+        // --- hosts/local/family/keep/连接时长均会影响 agent 行为，需生成独立的 key ---
         const features: string[] = [];
         if (opt.hosts) {
             features.push(`h:${lCrypto.hashHmac('md5', lText.stringifyJson(opt.hosts))}`);
         }
         if (opt.local) {
             features.push(`l:${opt.local}`);
+        }
+        if (family !== undefined) {
+            features.push(`f:${family}`);
         }
         if (opt.keep === false) {
             features.push('k:0');
@@ -115,8 +119,9 @@ function getAgent(opt: IRequestOptions = {}): undici.Agent | undici.ProxyAgent {
     }
     if (!agents.has(k)) {
         agents.set(k, new undici.Agent({
+            ...(opt.local ? { 'localAddress': opt.local } : {}),
             'connect': {
-                'localAddress': opt.local,
+                ...(family === undefined ? {} : { 'family': family }),
                 lookup: buildDnsLookup(opt.hosts),
             },
             'pipelining': opt.keep === false ? 0 : 1,
@@ -323,7 +328,7 @@ export async function getResponseJson<T>(
 /**
  * --- 发起一个完全兼容 fetch 的请求 ---
  * @param input 请求的 URL 或 Request 对象
- * @param init 增加 mproxy、hosts
+ * @param init 增加 mproxy、hosts、family、retry、keepAliveTimeout、reuseTimeout
  */
 export async function fetch(
     input: string | URL | Request,
@@ -336,6 +341,8 @@ export async function fetch(
         };
         /** --- 自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host --- */
         'hosts'?: Record<string, string> | string;
+        /** --- 强制使用的 IP 协议族，4 为 IPv4，6 为 IPv6；不传则由系统/Node 默认决定 --- */
+        'family'?: 4 | 6;
         /** --- 网络异常后的重试次数，默认 0；流式请求体不可重试，非幂等请求需由调用方保证安全 --- */
         'retry'?: number;
         /** --- 空闲连接允许复用的最长秒数；非正数或无效值按未设置处理；默认无服务端提示时为 4 秒，有提示时采用提示值减 2 秒且最多 600 秒 --- */
@@ -428,6 +435,7 @@ export async function fetch(
         'method': method,
         'headers': headers,
         'hosts': init.hosts,
+        'family': init.family,
         'mproxy': init.mproxy,
         'retry': init.retry,
         'keepAliveTimeout': init.keepAliveTimeout,
@@ -491,7 +499,14 @@ function buildDnsLookup(hosts?: Record<string, string> | string) {
     ) => {
         const override = typeof hosts === 'string' ? hosts : (Object.hasOwn(hosts, hostname) ? hosts[hostname] : undefined);
         if (override) {
-            cb(null, [{ 'address': override, 'family': lText.isIPv4(override) ? 4 : 6 }]);
+            const overrideFamily = lText.isIPv4(override) ? 4 : 6;
+            // --- 指定 family 后 Node.js 会关闭 autoSelectFamily 且 opts.all 为 false，需按 opts.all 区分回调格式 ---
+            if (opts.all) {
+                cb(null, [{ 'address': override, 'family': overrideFamily }]);
+            }
+            else {
+                cb(null, override, overrideFamily);
+            }
         }
         else {
             dns.lookup(hostname, opts, cb);
@@ -1011,6 +1026,8 @@ export interface IRequestOptions {
     'hosts'?: Record<string, string> | string;
     'save'?: string;
     'local'?: string;
+    /** --- 强制使用的 IP 协议族，4 为 IPv4，6 为 IPv6；不传则由系统/Node 默认决定 --- */
+    'family'?: 4 | 6;
     'headers'?: THttpHeaders;
     /** --- 正向 mproxy 代理，url 如 https://xxx/abc --- */
     'mproxy'?: {
@@ -1048,6 +1065,8 @@ export interface IMproxyOptions {
     'hosts'?: Record<string, string> | string;
     /** --- 使用的本地网卡 IP --- */
     'local'?: string;
+    /** --- 强制使用的 IP 协议族，4 为 IPv4，6 为 IPv6；不传则由系统/Node 默认决定 --- */
+    'family'?: 4 | 6;
     /** --- 自定义请求头 --- */
     'headers'?: THttpHeaders;
     /** --- 空闲连接允许复用的最长秒数；非正数或无效值按未设置处理；默认无服务端提示时为 4 秒，有提示时采用提示值减 2 秒且最多 600 秒 --- */
@@ -1070,6 +1089,8 @@ export interface IRproxyOptions extends lProxy.IProxyHeaderOptions {
     'hosts'?: Record<string, string> | string;
     /** --- 使用的本地网卡 IP --- */
     'local'?: string;
+    /** --- 强制使用的 IP 协议族，4 为 IPv4，6 为 IPv6；不传则由系统/Node 默认决定 --- */
+    'family'?: 4 | 6;
     /** --- 自定义请求头 --- */
     'headers'?: THttpHeaders;
     /** --- 空闲连接允许复用的最长秒数；非正数或无效值按未设置处理；默认无服务端提示时为 4 秒，有提示时采用提示值减 2 秒且最多 600 秒 --- */

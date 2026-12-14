@@ -132657,7 +132657,7 @@ lib/undici/functions/fetch.md
 
 > **fetch**(`input`, `init?`): `Promise`\<`Response`\>
 
-Defined in: [lib/undici.ts:328](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L328)
+Defined in: [lib/undici.ts:333](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L333)
 
 发起一个完全兼容 fetch 的请求
 
@@ -132673,7 +132673,7 @@ Defined in: [lib/undici.ts:328](https://github.com/maiyunnet/kebab/blob/master/l
 
 `RequestInit` & `object` = `{}`
 
-增加 mproxy、hosts
+增加 mproxy、hosts、family、retry、keepAliveTimeout、reuseTimeout
 
 ## Returns
 
@@ -132692,7 +132692,7 @@ lib/undici/functions/getFormData.md
 
 > **getFormData**(): [`FormData`](../formdata/classes/FormData.md)
 
-Defined in: [lib/undici.ts:749](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L749)
+Defined in: [lib/undici.ts:764](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L764)
 
 创建 FormData 对象
 
@@ -132713,7 +132713,7 @@ lib/undici/functions/get.md
 
 > **get**(`u`, `opt?`): `Promise`\<[`Response`](../response/classes/Response.md)\>
 
-Defined in: [lib/undici.ts:173](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L173)
+Defined in: [lib/undici.ts:178](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L178)
 
 发起一个 get 请求
 
@@ -132777,7 +132777,7 @@ lib/undici/functions/getResponseJson.md
 
 > **getResponseJson**(`u`, `opt?`): `Promise`\<`any`\>
 
-Defined in: [lib/undici.ts:307](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L307)
+Defined in: [lib/undici.ts:312](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L312)
 
 发起 GET 请求并解析 JSON 响应
 
@@ -132805,7 +132805,7 @@ Defined in: [lib/undici.ts:307](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **getResponseJson**\<`T`\>(`u`, `opt?`): `Promise`\<`false` \| `T` \| `null`\>
 
-Defined in: [lib/undici.ts:315](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L315)
+Defined in: [lib/undici.ts:320](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L320)
 
 发起 GET 请求并解析 JSON 响应
 
@@ -132850,7 +132850,7 @@ lib/undici/functions/mproxyData.md
 
 > **mproxyData**(`ctr`): `any`
 
-Defined in: [lib/undici.ts:858](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L858)
+Defined in: [lib/undici.ts:873](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L873)
 
 获取 mproxy 的附加数据
 
@@ -132879,7 +132879,7 @@ lib/undici/functions/mproxy.md
 
 > **mproxy**(`ctr`, `auth`, `opt?`): `Promise`\<`number`\>
 
-Defined in: [lib/undici.ts:773](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L773)
+Defined in: [lib/undici.ts:788](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L788)
 
 正向 mproxy 代理，注意提前处理不要自动处理 post 数据，读取 get 的 url 为实际请求地址
 get: url, auth
@@ -132921,7 +132921,7 @@ lib/undici/functions/open.md
 
 > **open**(`u`): [`Request`](../request/classes/Request.md)
 
-Defined in: [lib/undici.ts:164](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L164)
+Defined in: [lib/undici.ts:169](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L169)
 
 创建一个请求对象
 
@@ -132948,7 +132948,7 @@ lib/undici/functions/postJson.md
 
 > **postJson**(`u`, `data`, `opt?`): `Promise`\<[`Response`](../response/classes/Response.md)\>
 
-Defined in: [lib/undici.ts:197](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L197)
+Defined in: [lib/undici.ts:202](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L202)
 
 发起 JSON 请求
 
@@ -132991,7 +132991,7 @@ lib/undici/functions/postJsonResponseJson.md
 
 > **postJsonResponseJson**(`u`, `data`, `opt?`): `Promise`\<`any`\>
 
-Defined in: [lib/undici.ts:254](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L254)
+Defined in: [lib/undici.ts:259](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L259)
 
 发起 JSON 请求并解析 JSON 响应
 
@@ -133025,7 +133025,7 @@ Defined in: [lib/undici.ts:254](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **postJsonResponseJson**\<`T`\>(`u`, `data`, `opt?`): `Promise`\<`false` \| `T` \| `null`\>
 
-Defined in: [lib/undici.ts:265](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L265)
+Defined in: [lib/undici.ts:270](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L270)
 
 发起 JSON 请求并解析 JSON 响应
 
@@ -133076,7 +133076,7 @@ lib/undici/functions/post.md
 
 > **post**(`u`, `data`, `opt?`): `Promise`\<[`Response`](../response/classes/Response.md)\>
 
-Defined in: [lib/undici.ts:183](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L183)
+Defined in: [lib/undici.ts:188](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L188)
 
 发起一个 post 请求
 
@@ -133119,7 +133119,7 @@ lib/undici/functions/postResponseJson.md
 
 > **postResponseJson**(`u`, `data`, `opt?`): `Promise`\<`any`\>
 
-Defined in: [lib/undici.ts:281](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L281)
+Defined in: [lib/undici.ts:286](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L286)
 
 发起 POST 请求并解析 JSON 响应
 
@@ -133153,7 +133153,7 @@ Defined in: [lib/undici.ts:281](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **postResponseJson**\<`T`\>(`u`, `data`, `opt?`): `Promise`\<`false` \| `T` \| `null`\>
 
-Defined in: [lib/undici.ts:292](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L292)
+Defined in: [lib/undici.ts:297](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L297)
 
 发起 POST 请求并解析 JSON 响应
 
@@ -133204,7 +133204,7 @@ lib/undici/functions/request.md
 
 > **request**(`u`, `data?`, `opt?`): `Promise`\<[`Response`](../response/classes/Response.md)\>
 
-Defined in: [lib/undici.ts:544](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L544)
+Defined in: [lib/undici.ts:559](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L559)
 
 发起一个请求
 
@@ -133241,7 +133241,7 @@ lib/undici/functions/rproxy.md
 
 > **rproxy**(`ctr`, `route`, `opt?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/undici.ts:888](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L888)
+Defined in: [lib/undici.ts:903](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L903)
 
 反向代理，将本服务器的某个路由反代到其他网址
 
@@ -133333,17 +133333,27 @@ lib/undici/interfaces/IMproxyOptions.md
 
 # Interface: IMproxyOptions
 
-Defined in: [lib/undici.ts:1040](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1040)
+Defined in: [lib/undici.ts:1057](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1057)
 
 正向代理请求的传入参数选项
 
 ## Properties
 
+### family?
+
+> `optional` **family?**: `4` \| `6`
+
+Defined in: [lib/undici.ts:1069](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1069)
+
+强制使用的 IP 协议族，4 为 IPv4，6 为 IPv6；不传则由系统/Node 默认决定
+
+***
+
 ### filter?
 
 > `optional` **filter?**: (`h`) => `boolean`
 
-Defined in: [lib/undici.ts:1058](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1058)
+Defined in: [lib/undici.ts:1077](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1077)
 
 过滤 header，返回 true 则留下
 
@@ -133363,7 +133373,7 @@ Defined in: [lib/undici.ts:1058](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **follow?**: `number`
 
-Defined in: [lib/undici.ts:1046](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1046)
+Defined in: [lib/undici.ts:1063](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1063)
 
 追踪 location 次数，0 为不追踪，默认为 0
 
@@ -133373,7 +133383,7 @@ Defined in: [lib/undici.ts:1046](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **headers?**: [`THttpHeaders`](../type-aliases/THttpHeaders.md)
 
-Defined in: [lib/undici.ts:1052](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1052)
+Defined in: [lib/undici.ts:1071](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1071)
 
 自定义请求头
 
@@ -133383,7 +133393,7 @@ Defined in: [lib/undici.ts:1052](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
 
-Defined in: [lib/undici.ts:1048](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1048)
+Defined in: [lib/undici.ts:1065](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1065)
 
 自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
 
@@ -133393,7 +133403,7 @@ Defined in: [lib/undici.ts:1048](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **keepAliveTimeout?**: `number`
 
-Defined in: [lib/undici.ts:1054](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1054)
+Defined in: [lib/undici.ts:1073](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1073)
 
 空闲连接允许复用的最长秒数；非正数或无效值按未设置处理；默认无服务端提示时为 4 秒，有提示时采用提示值减 2 秒且最多 600 秒
 
@@ -133403,7 +133413,7 @@ Defined in: [lib/undici.ts:1054](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **local?**: `string`
 
-Defined in: [lib/undici.ts:1050](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1050)
+Defined in: [lib/undici.ts:1067](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1067)
 
 使用的本地网卡 IP
 
@@ -133413,7 +133423,7 @@ Defined in: [lib/undici.ts:1050](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **proxyMode?**: `"request"` \| `"passthrough"`
 
-Defined in: [lib/undici.ts:1042](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1042)
+Defined in: [lib/undici.ts:1059](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1059)
 
 默认 passthrough 保留已有来源头；request 清理来源头；两者均使用目标 Host
 
@@ -133423,7 +133433,7 @@ Defined in: [lib/undici.ts:1042](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **reuse?**: `string` \| `Agent` \| `ProxyAgent`
 
-Defined in: [lib/undici.ts:1060](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1060)
+Defined in: [lib/undici.ts:1079](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1079)
 
 默认为 default
 
@@ -133433,7 +133443,7 @@ Defined in: [lib/undici.ts:1060](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **reuseTimeout?**: `number`
 
-Defined in: [lib/undici.ts:1056](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1056)
+Defined in: [lib/undici.ts:1075](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1075)
 
 连接建立后允许承接新请求的最长秒数；非正数或无效值按未设置处理；达到后不再复用但不会中断在途请求，默认不限制
 
@@ -133443,7 +133453,7 @@ Defined in: [lib/undici.ts:1056](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **timeout?**: `number`
 
-Defined in: [lib/undici.ts:1044](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1044)
+Defined in: [lib/undici.ts:1061](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1061)
 
 秒数，默认 300 秒
 
@@ -133458,7 +133468,7 @@ lib/undici/interfaces/IRequestOptions.md
 
 # Interface: IRequestOptions
 
-Defined in: [lib/undici.ts:997](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L997)
+Defined in: [lib/undici.ts:1012](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1012)
 
 请求的传入参数选项
 
@@ -133468,9 +133478,19 @@ Defined in: [lib/undici.ts:997](https://github.com/maiyunnet/kebab/blob/master/l
 
 > `optional` **cookie?**: `Record`\<`string`, [`ICookie`](../../cookie/interfaces/ICookie.md)\>
 
-Defined in: [lib/undici.ts:1032](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1032)
+Defined in: [lib/undici.ts:1049](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1049)
 
 cookie 托管对象
+
+***
+
+### family?
+
+> `optional` **family?**: `4` \| `6`
+
+Defined in: [lib/undici.ts:1030](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1030)
+
+强制使用的 IP 协议族，4 为 IPv4，6 为 IPv6；不传则由系统/Node 默认决定
 
 ***
 
@@ -133478,7 +133498,7 @@ cookie 托管对象
 
 > `optional` **follow?**: `number`
 
-Defined in: [lib/undici.ts:1009](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1009)
+Defined in: [lib/undici.ts:1024](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1024)
 
 追踪 location 次数，0 为不追踪，默认为 0
 
@@ -133488,7 +133508,7 @@ Defined in: [lib/undici.ts:1009](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **headers?**: [`THttpHeaders`](../type-aliases/THttpHeaders.md)
 
-Defined in: [lib/undici.ts:1014](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1014)
+Defined in: [lib/undici.ts:1031](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1031)
 
 ***
 
@@ -133496,7 +133516,7 @@ Defined in: [lib/undici.ts:1014](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
 
-Defined in: [lib/undici.ts:1011](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1011)
+Defined in: [lib/undici.ts:1026](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1026)
 
 自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
 
@@ -133506,7 +133526,7 @@ Defined in: [lib/undici.ts:1011](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **keep?**: `boolean`
 
-Defined in: [lib/undici.ts:1024](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1024)
+Defined in: [lib/undici.ts:1041](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1041)
 
 连接是否保持长连接（即是否允许复用），默认为 true
 
@@ -133516,7 +133536,7 @@ Defined in: [lib/undici.ts:1024](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **keepAliveTimeout?**: `number`
 
-Defined in: [lib/undici.ts:1026](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1026)
+Defined in: [lib/undici.ts:1043](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1043)
 
 空闲连接允许复用的最长秒数；非正数或无效值按未设置处理；默认无服务端提示时为 4 秒，有提示时采用提示值减 2 秒且最多 600 秒；自定义 Agent 由其自身配置
 
@@ -133526,7 +133546,7 @@ Defined in: [lib/undici.ts:1026](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **local?**: `string`
 
-Defined in: [lib/undici.ts:1013](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1013)
+Defined in: [lib/undici.ts:1028](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1028)
 
 ***
 
@@ -133534,7 +133554,7 @@ Defined in: [lib/undici.ts:1013](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **log?**: `boolean`
 
-Defined in: [lib/undici.ts:1034](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1034)
+Defined in: [lib/undici.ts:1051](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1051)
 
 若有异常写入文件日志，默认为 true
 
@@ -133544,7 +133564,7 @@ Defined in: [lib/undici.ts:1034](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **method?**: `"GET"` \| `"POST"` \| `"PUT"` \| `"DELETE"` \| `"OPTIONS"`
 
-Defined in: [lib/undici.ts:998](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L998)
+Defined in: [lib/undici.ts:1013](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1013)
 
 ***
 
@@ -133552,7 +133572,7 @@ Defined in: [lib/undici.ts:998](https://github.com/maiyunnet/kebab/blob/master/l
 
 > `optional` **mproxy?**: `object`
 
-Defined in: [lib/undici.ts:1016](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1016)
+Defined in: [lib/undici.ts:1033](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1033)
 
 正向 mproxy 代理，url 如 https://xxx/abc
 
@@ -133580,7 +133600,7 @@ Defined in: [lib/undici.ts:1016](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **retry?**: `number`
 
-Defined in: [lib/undici.ts:1003](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1003)
+Defined in: [lib/undici.ts:1018](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1018)
 
 网络异常后的重试次数，默认 0；流式请求体不可重试，非幂等请求需由调用方保证安全
 
@@ -133590,7 +133610,7 @@ Defined in: [lib/undici.ts:1003](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **retryJson?**: `number`
 
-Defined in: [lib/undici.ts:1005](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1005)
+Defined in: [lib/undici.ts:1020](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1020)
 
 JSON 解析失败或重试验证未通过后的重试次数，默认 0；仅适用于 ResponseJson 快捷方法，非幂等请求需由调用方保证安全
 
@@ -133600,7 +133620,7 @@ JSON 解析失败或重试验证未通过后的重试次数，默认 0；仅适�
 
 > `optional` **retryJsonHandler?**: (`json`) => `boolean`
 
-Defined in: [lib/undici.ts:1007](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1007)
+Defined in: [lib/undici.ts:1022](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1022)
 
 JSON 重试验证方法；返回 false 时按 retryJson 的设置重试，耗尽后仍返回最后一次解析结果，业务结果由调用方判断；仅适用于 ResponseJson 快捷方法
 
@@ -133620,7 +133640,7 @@ JSON 重试验证方法；返回 false 时按 retryJson 的设置重试，耗尽
 
 > `optional` **reuse?**: `string` \| `Agent` \| `ProxyAgent`
 
-Defined in: [lib/undici.ts:1030](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1030)
+Defined in: [lib/undici.ts:1047](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1047)
 
 复用池名/Agent，默认为 default
 
@@ -133630,7 +133650,7 @@ Defined in: [lib/undici.ts:1030](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **reuseTimeout?**: `number`
 
-Defined in: [lib/undici.ts:1028](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1028)
+Defined in: [lib/undici.ts:1045](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1045)
 
 连接建立后允许承接新请求的最长秒数；非正数或无效值按未设置处理；达到后不再复用但不会中断在途请求，默认不限制；自定义 Agent 由其自身配置
 
@@ -133640,7 +133660,7 @@ Defined in: [lib/undici.ts:1028](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **save?**: `string`
 
-Defined in: [lib/undici.ts:1012](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1012)
+Defined in: [lib/undici.ts:1027](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1027)
 
 ***
 
@@ -133648,7 +133668,7 @@ Defined in: [lib/undici.ts:1012](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **signal?**: `AbortSignal`
 
-Defined in: [lib/undici.ts:1036](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1036)
+Defined in: [lib/undici.ts:1053](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1053)
 
 请求中止信号
 
@@ -133658,7 +133678,7 @@ Defined in: [lib/undici.ts:1036](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **timeout?**: `number`
 
-Defined in: [lib/undici.ts:1001](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1001)
+Defined in: [lib/undici.ts:1016](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1016)
 
 秒数，默认 300 秒
 
@@ -133668,7 +133688,7 @@ Defined in: [lib/undici.ts:1001](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **type?**: `"form"` \| `"json"`
 
-Defined in: [lib/undici.ts:999](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L999)
+Defined in: [lib/undici.ts:1014](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1014)
 
 lib/undici/interfaces/IRproxyOptions.md
 ---
@@ -133681,7 +133701,7 @@ lib/undici/interfaces/IRproxyOptions.md
 
 # Interface: IRproxyOptions
 
-Defined in: [lib/undici.ts:1064](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1064)
+Defined in: [lib/undici.ts:1083](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1083)
 
 反向代理请求的传入参数选项
 
@@ -133695,9 +133715,19 @@ Defined in: [lib/undici.ts:1064](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **body?**: `string` \| `Buffer`\<`ArrayBufferLike`\> \| `Readable`
 
-Defined in: [lib/undici.ts:1090](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1090)
+Defined in: [lib/undici.ts:1111](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1111)
 
 手动传入请求体（优先于原始 req 流），用于 req 流已消费后仍需转发 body 的场景
+
+***
+
+### family?
+
+> `optional` **family?**: `4` \| `6`
+
+Defined in: [lib/undici.ts:1093](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1093)
+
+强制使用的 IP 协议族，4 为 IPv4，6 为 IPv6；不传则由系统/Node 默认决定
 
 ***
 
@@ -133705,7 +133735,7 @@ Defined in: [lib/undici.ts:1090](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **filter?**: (`h`) => `boolean`
 
-Defined in: [lib/undici.ts:1080](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1080)
+Defined in: [lib/undici.ts:1101](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1101)
 
 过滤 header，返回 true 则留下
 
@@ -133725,7 +133755,7 @@ Defined in: [lib/undici.ts:1080](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **follow?**: `number`
 
-Defined in: [lib/undici.ts:1068](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1068)
+Defined in: [lib/undici.ts:1087](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1087)
 
 追踪 location 次数，0 为不追踪，默认为 0
 
@@ -133735,7 +133765,7 @@ Defined in: [lib/undici.ts:1068](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **headers?**: [`THttpHeaders`](../type-aliases/THttpHeaders.md)
 
-Defined in: [lib/undici.ts:1074](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1074)
+Defined in: [lib/undici.ts:1095](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1095)
 
 自定义请求头
 
@@ -133745,7 +133775,7 @@ Defined in: [lib/undici.ts:1074](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
 
-Defined in: [lib/undici.ts:1070](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1070)
+Defined in: [lib/undici.ts:1089](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1089)
 
 自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
 
@@ -133755,7 +133785,7 @@ Defined in: [lib/undici.ts:1070](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **keepAliveTimeout?**: `number`
 
-Defined in: [lib/undici.ts:1076](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1076)
+Defined in: [lib/undici.ts:1097](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1097)
 
 空闲连接允许复用的最长秒数；非正数或无效值按未设置处理；默认无服务端提示时为 4 秒，有提示时采用提示值减 2 秒且最多 600 秒
 
@@ -133765,7 +133795,7 @@ Defined in: [lib/undici.ts:1076](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **local?**: `string`
 
-Defined in: [lib/undici.ts:1072](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1072)
+Defined in: [lib/undici.ts:1091](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1091)
 
 使用的本地网卡 IP
 
@@ -133775,7 +133805,7 @@ Defined in: [lib/undici.ts:1072](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **mproxy?**: `object`
 
-Defined in: [lib/undici.ts:1082](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1082)
+Defined in: [lib/undici.ts:1103](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1103)
 
 正向 mproxy 代理，url 如 https://xxx/abc
 
@@ -133820,7 +133850,7 @@ reverse 的协议和 IP 仅取实际连接，不信任来路代理头；可信�
 
 > `optional` **querys?**: `Record`\<`string`, `any`\>
 
-Defined in: [lib/undici.ts:1092](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1092)
+Defined in: [lib/undici.ts:1113](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1113)
 
 自定义 GET 查询参数，传入后直接替换代理目标 URL 的整个 query string
 
@@ -133830,7 +133860,7 @@ Defined in: [lib/undici.ts:1092](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **reuse?**: `string` \| `Agent` \| `ProxyAgent`
 
-Defined in: [lib/undici.ts:1094](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1094)
+Defined in: [lib/undici.ts:1115](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1115)
 
 默认为 default
 
@@ -133840,7 +133870,7 @@ Defined in: [lib/undici.ts:1094](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **reuseTimeout?**: `number`
 
-Defined in: [lib/undici.ts:1078](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1078)
+Defined in: [lib/undici.ts:1099](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1099)
 
 连接建立后允许承接新请求的最长秒数；非正数或无效值按未设置处理；达到后不再复用但不会中断在途请求，默认不限制
 
@@ -133850,7 +133880,7 @@ Defined in: [lib/undici.ts:1078](https://github.com/maiyunnet/kebab/blob/master/
 
 > `optional` **timeout?**: `number`
 
-Defined in: [lib/undici.ts:1066](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1066)
+Defined in: [lib/undici.ts:1085](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1085)
 
 秒数，默认 300 秒
 
@@ -134047,6 +134077,30 @@ Defined in: [lib/undici/request.ts:30](https://github.com/maiyunnet/kebab/blob/m
 
 ***
 
+### family()
+
+> **family**(`family`): `this`
+
+Defined in: [lib/undici/request.ts:151](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L151)
+
+强制指定解析与连接使用的 IP 协议族
+
+#### Parameters
+
+##### family
+
+`4` \| `6`
+
+4 为 IPv4，6 为 IPv6
+
+#### Returns
+
+`this`
+
+当前请求对象
+
+***
+
 ### follow()
 
 > **follow**(`follow?`): `this`
@@ -134085,7 +134139,7 @@ method get 方法别名
 
 > **headers**(`headers`): `this`
 
-Defined in: [lib/undici/request.ts:150](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L150)
+Defined in: [lib/undici/request.ts:160](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L160)
 
 批量设置提交的 headers
 
@@ -134215,7 +134269,7 @@ method post 方法别名
 
 > **request**(`cookie?`): `Promise`\<[`Response`](../../response/classes/Response.md)\>
 
-Defined in: [lib/undici/request.ts:170](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L170)
+Defined in: [lib/undici/request.ts:180](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L180)
 
 发起请求
 
@@ -134299,7 +134353,7 @@ Defined in: [lib/undici/request.ts:132](https://github.com/maiyunnet/kebab/blob/
 
 > **setHeader**(`name`, `val`): `this`
 
-Defined in: [lib/undici/request.ts:160](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L160)
+Defined in: [lib/undici/request.ts:170](https://github.com/maiyunnet/kebab/blob/master/lib/undici/request.ts#L170)
 
 设置单条 header
 
@@ -134569,7 +134623,7 @@ lib/undici/type-aliases/THttpHeaders.md
 
 > **THttpHeaders** = `http.IncomingHttpHeaders` & `object`
 
-Defined in: [lib/undici.ts:1098](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1098)
+Defined in: [lib/undici.ts:1119](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L1119)
 
 http headers
 
@@ -134596,7 +134650,7 @@ lib/undici/variables/filterProxyHeaders.md
 
 > `const` **filterProxyHeaders**: (`headers`, `res?`, `filter?`) => `Record`\<`string`, `string` \| `string`[]\> = `lProxy.filterProxyHeaders`
 
-Defined in: [lib/undici.ts:760](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L760)
+Defined in: [lib/undici.ts:775](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L775)
 
 过滤代理请求或响应的基础头部，不生成或清理来源信息
 
