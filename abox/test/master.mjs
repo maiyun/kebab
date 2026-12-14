@@ -748,7 +748,6 @@ test('disconnected and dead workers are skipped; backpressure is not mistaken fo
 });
 
 for (const msg of [
-    { action: 'reload' },
     { action: 'global', key: 'fixture', data: 1 },
     { action: 'ws-broadcast', channel: 'fixture', data: 1 },
 ]) {

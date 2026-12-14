@@ -9,7 +9,7 @@ const source = fs.readFileSync(process.env.RPC_SOURCE ?? new URL('../../lib/core
 const ast = ts.createSourceFile('core.ts', source, ts.ScriptTarget.Latest, true);
 const cases = [
     ['sendReload', [], 'reload', 5],
-    ['sendRestart', [], 'restart', 5],
+    ['sendRestart', [], 'restart', 30],
     ['sendStop', [], 'stop', 5],
     ['sendPm2', ['service', 'restart'], 'pm2', 5],
     ['sendNpm', ['/fixture/'], 'npm', 330],
@@ -203,13 +203,17 @@ test('sendReload: reports response timeouts and an empty response separately', a
 });
 
 for (const name of ['sendReload', 'sendRestart', 'sendStop']) {
-    test(`${name}: omitted hosts still use local IPC`, async () => {
-        const target = subject(name);
-        const result = await target.run();
-        assert.equal(result['127.0.0.1'].result, true);
-        assert.equal(target.ipc.length, 1);
-        assert.equal(target.calls.length, 0);
-    });
+    for (const localHosts of [undefined, [], 'config']) {
+        test(`${name}: omitted or empty hosts use local RPC (${String(localHosts)})`, async () => {
+            const target = subject(name, []);
+            const pending = target.run(localHosts);
+            assert.deepEqual(target.calls.map(call => call.host), ['127.0.0.1']);
+            target.calls[0].finish({ getContent: async () => Buffer.from('Done') });
+            const result = await pending;
+            assert.equal(result['127.0.0.1:1234'].result, true);
+            assert.equal(target.ipc.length, 0);
+        });
+    }
 }
 
 const npmBegin = master.indexOf("case 'npm': {");

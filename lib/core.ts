@@ -782,24 +782,15 @@ function getRpcResponseError(response: lUndiciResponse.Response): string {
 }
 
 /**
- * --- 向主进程（或局域网同代码机子）发送广播将进行 reload 操作，等待回传 ---
+ * --- 向本机或局域网主进程 RPC 发送 reload 操作，等待回传 ---
  * --- 主要作用除代码热更新以外的其他情况 ---
+ * @param hosts 局域网主机列表，config 表示使用全局配置；省略或为空时发送到本机 RPC
+ * @returns 各主机发送结果
  */
 export async function sendReload(hosts?: string[] | 'config'): Promise<Record<string, {
     'result': boolean;
     'return': string;
 }>> {
-    if (!hosts) {
-        // --- 本地模式 ---
-        // eslint-disable-next-line no-console
-        console.log('[ Child] Sending reload request...');
-        process.send!({
-            'action': 'reload'
-        });
-        return {
-            '127.0.0.1': { 'result': true, 'return': 'Done' }
-        };
-    }
     if (hosts === 'config') {
         hosts = globalConfig.hosts;
     }
@@ -827,24 +818,15 @@ export async function sendReload(hosts?: string[] | 'config'): Promise<Record<st
 }
 
 /**
- * --- 向主进程（或局域网同代码机子）发送广播将进行 restart 操作，停止监听并启动新进程，老进程在连接全部断开后自行销毁 ---
+ * --- 向本机或局域网主进程 RPC 发送 restart 操作，停止监听并启动新进程，老进程在连接全部断开后自行销毁 ---
  * --- 主要用作不间断的代码热更新 ---
+ * @param hosts 局域网主机列表，config 表示使用全局配置；省略或为空时发送到本机 RPC
+ * @returns 各主机发送结果
  */
 export async function sendRestart(hosts?: string[] | 'config'): Promise<Record<string, {
     'result': boolean;
     'return': string;
 }>> {
-    if (!hosts) {
-        // --- 本地模式 ---
-        // eslint-disable-next-line no-console
-        console.log('[ Child] Sending restart request...');
-        process.send!({
-            'action': 'restart'
-        });
-        return {
-            '127.0.0.1': { 'result': true, 'return': 'Done' }
-        };
-    }
     if (hosts === 'config') {
         hosts = globalConfig.hosts;
     }
@@ -859,7 +841,7 @@ export async function sendRestart(hosts?: string[] | 'config'): Promise<Record<s
             'action': 'restart',
             'time': lTime.stamp()
         }, globalConfig.rpcSecret), {
-            'timeout': 5
+            'timeout': 30
         });
         const content = await res.getContent();
         if (!content?.length) {
@@ -872,25 +854,14 @@ export async function sendRestart(hosts?: string[] | 'config'): Promise<Record<s
 }
 
 /**
- * --- 向主进程（或局域网同代码机子）发送 stop 操作，停止接收新连接并在现有连接全部结束后退出 ---
- * @param hosts 局域网主机列表，config 表示使用全局配置；不传时通知当前 master
+ * --- 向本机或局域网主进程 RPC 发送 stop 操作，停止接收新连接并在现有连接全部结束后退出 ---
+ * @param hosts 局域网主机列表，config 表示使用全局配置；省略或为空时发送到本机 RPC
  * @returns 各主机发送结果
  */
 export async function sendStop(hosts?: string[] | 'config'): Promise<Record<string, {
     'result': boolean;
     'return': string;
 }>> {
-    if (!hosts) {
-        // --- 本地模式 ---
-        // eslint-disable-next-line no-console
-        console.log('[ Child] Sending stop request...');
-        process.send!({
-            'action': 'stop'
-        });
-        return {
-            '127.0.0.1': { 'result': true, 'return': 'Done' }
-        };
-    }
     if (hosts === 'config') {
         hosts = globalConfig.hosts;
     }

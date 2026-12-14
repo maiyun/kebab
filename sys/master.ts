@@ -1376,27 +1376,8 @@ async function createChildProcess(cpu: number): Promise<cluster.Worker | null> {
     }
     // --- 监听子进程发来的讯息，并扩散给所有子进程 ---
     worker.on('message', function(msg: kebab.Json) {
-        (async function() {
+        try {
             switch (msg.action) {
-                case 'reload': {
-                    // --- 为所有子线程发送 reload 信息 ---
-                    for (const pid in workerList) {
-                        workerList[pid].worker.send({
-                            'action': msg.action
-                        });
-                    }
-                    break;
-                }
-                case 'restart': {
-                    await restartWorkers();
-                    break;
-                }
-                case 'stop': {
-                    gracefulStop().catch((e: unknown) => {
-                        lCore.display('[master] [gracefulStop]', e);
-                    });
-                    break;
-                }
                 case 'global': {
                     if (typeof msg.key !== 'string' || msg.key === '__proto__' || msg.key === 'constructor' || msg.key === 'prototype') {
                         break;
@@ -1442,9 +1423,10 @@ async function createChildProcess(cpu: number): Promise<cluster.Worker | null> {
                     break;
                 }
             }
-        })().catch(function(e) {
+        }
+        catch (e) {
             lCore.display('[createChildProcess] [message]', e);
-        });
+        }
     });
     // --- 将主线程的全局变量传给这个新建的子线程 ---
     if (Object.keys(lCore.global).length) {
