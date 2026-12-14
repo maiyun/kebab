@@ -1999,7 +1999,7 @@ index/variables/VER.md
 
 # Variable: VER
 
-> `const` **VER**: `"11.8.1"` = `'11.8.1'`
+> `const` **VER**: `"11.8.2"` = `'11.8.2'`
 
 Defined in: [index.ts:10](https://github.com/maiyunnet/kebab/blob/master/index.ts#L10)
 
