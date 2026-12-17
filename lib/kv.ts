@@ -20,6 +20,22 @@ const connections: IConnectionInfo[] = [];
 /** --- 缓存已加载的 Lua 源码与其 SHA-1（LRU 上限 256 条），后续直接走 EVALSHA --- */
 const evalShaCache = new Map<string, string>();
 
+/** --- 分布式租约锁原子续期脚本：仅令牌匹配时延长 TTL --- */
+const LOCK_RENEW_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+    return redis.call('EXPIRE', KEYS[1], ARGV[2])
+end
+return 0
+`;
+
+/** --- 分布式租约锁原子释放脚本：仅令牌匹配时删除锁键 --- */
+const LOCK_UNLOCK_SCRIPT = `
+if redis.call('GET', KEYS[1]) == ARGV[1] then
+    return redis.call('DEL', KEYS[1])
+end
+return 0
+`;
+
 /**
  * --- 读取并刷新 Lua 源码的缓存 SHA-1（LRU） ---
  * @param script Lua 源码
@@ -626,6 +642,76 @@ return 1`;
         catch {
             return false;
         }
+    }
+
+    /**
+     * --- 抢占分布式租约锁（SET key token EX ttl NX） ---
+     * 区分三种结果：返回令牌表示拿锁成功；返回 null 表示锁已被其他持有者占用；返回 false 表示参数非法或 KV 设施故障。
+     * @param key 锁键名（自动附加实例前缀）
+     * @param ttl 锁有效时长（正整数秒）
+     * @param token 可选自定义持有者令牌；省略时自动生成 24 位随机字母数字令牌
+     * @returns 成功返回令牌，已被占用返回 null，失败返回 false
+     */
+    public async lock(key: string, ttl: number, token?: string): Promise<string | null | false> {
+        if (!key || !Number.isSafeInteger(ttl) || ttl <= 0) {
+            return false;
+        }
+        const lockToken = token ?? lCore.random(24, lCore.RANDOM_LUN);
+        if (!lockToken) {
+            return false;
+        }
+        const conn = await this._getConnection();
+        if (!conn) {
+            return false;
+        }
+        try {
+            const res = await conn.set(this._pre + key, lockToken, {
+                'expiration': {
+                    'type': 'EX',
+                    'value': ttl,
+                },
+                'condition': 'NX',
+            });
+            return res === 'OK' ? lockToken : null;
+        }
+        catch {
+            return false;
+        }
+    }
+
+    /**
+     * --- 原子续期分布式租约锁，仅当锁当前值等于 token 时延长 TTL（兼容 Redis 与 Kvrocks） ---
+     * @param key 锁键名（自动附加实例前缀）
+     * @param token 由 lock() 返回的持有者令牌
+     * @param ttl 续期后的有效时长（正整数秒）
+     * @returns 1 表示续期成功，0 表示锁已过期或令牌不匹配，false 表示参数非法或 KV 设施故障
+     */
+    public async renewLock(key: string, token: string, ttl: number): Promise<number | false> {
+        if (!key || !token || !Number.isSafeInteger(ttl) || ttl <= 0) {
+            return false;
+        }
+        const res = await this.eval(LOCK_RENEW_SCRIPT, [this._pre + key], [token, String(ttl)]);
+        if (res === false) {
+            return false;
+        }
+        return Number(res) === 1 ? 1 : 0;
+    }
+
+    /**
+     * --- 原子释放分布式租约锁，仅当锁当前值等于 token 时删除键（兼容 Redis 与 Kvrocks） ---
+     * @param key 锁键名（自动附加实例前缀）
+     * @param token 由 lock() 返回的持有者令牌
+     * @returns 1 表示释放成功，0 表示锁已过期或令牌不匹配，false 表示参数非法或 KV 设施故障
+     */
+    public async unlock(key: string, token: string): Promise<number | false> {
+        if (!key || !token) {
+            return false;
+        }
+        const res = await this.eval(LOCK_UNLOCK_SCRIPT, [this._pre + key], [token]);
+        if (res === false) {
+            return false;
+        }
+        return Number(res) === 1 ? 1 : 0;
     }
 
     /**

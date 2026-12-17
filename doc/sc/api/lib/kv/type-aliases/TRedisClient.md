@@ -8,6 +8,6 @@
 
 > **TRedisClient** = `redis.RedisClientType`\<`Record`\<`string`, `never`\>, `Record`\<`string`, `never`\>, `Record`\<`string`, `never`\>, `2`\>
 
-Defined in: [lib/kv.ts:1425](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1425)
+Defined in: [lib/kv.ts:1511](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1511)
 
 底层官方 redis 客户端类型（固定 RESP2）

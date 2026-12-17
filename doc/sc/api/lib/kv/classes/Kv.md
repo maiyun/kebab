@@ -6,7 +6,7 @@
 
 # Class: Kv
 
-Defined in: [lib/kv.ts:161](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L161)
+Defined in: [lib/kv.ts:177](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L177)
 
 键值存储操作类（兼容 Redis 与 Kvrocks）
 
@@ -26,7 +26,7 @@ const res = await kv.replace('test', 111);
 
 > **new Kv**(`etc`): `Kv`
 
-Defined in: [lib/kv.ts:172](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L172)
+Defined in: [lib/kv.ts:188](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L188)
 
 #### Parameters
 
@@ -44,7 +44,7 @@ Defined in: [lib/kv.ts:172](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **add**(`key`, `val`, `ttl?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:306](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L306)
+Defined in: [lib/kv.ts:322](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L322)
 
 添加一个值，存在则不变
 
@@ -78,7 +78,7 @@ Defined in: [lib/kv.ts:306](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **append**(`key`, `val`): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:333](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L333)
+Defined in: [lib/kv.ts:349](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L349)
 
 向已存在的值后追加数据
 
@@ -106,7 +106,7 @@ Defined in: [lib/kv.ts:333](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **bLMove**(`sourceKey`, `destKey`, `soo`, `deo`, `timeout`): `Promise`\<`string` \| `false` \| `null`\>
 
-Defined in: [lib/kv.ts:999](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L999)
+Defined in: [lib/kv.ts:1085](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1085)
 
 阻塞式在两个列表间移动元素（使用独立连接，避免阻塞共享连接）
 
@@ -152,7 +152,7 @@ Defined in: [lib/kv.ts:999](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **bRPop**(`key`, `timeout`): `Promise`\<`false` \| `Record`\<`string`, `string`\>\>
 
-Defined in: [lib/kv.ts:1050](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1050)
+Defined in: [lib/kv.ts:1136](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1136)
 
 阻塞式从列表右侧弹出元素（使用独立连接，避免阻塞共享连接）
 
@@ -180,7 +180,7 @@ Defined in: [lib/kv.ts:1050](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **decr**(`key`, `num?`): `Promise`\<`number` \| `false`\>
 
-Defined in: [lib/kv.ts:590](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L590)
+Defined in: [lib/kv.ts:606](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L606)
 
 自减
 
@@ -208,7 +208,7 @@ Defined in: [lib/kv.ts:590](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **del**(`keys`): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:540](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L540)
+Defined in: [lib/kv.ts:556](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L556)
 
 删除已存在的值
 
@@ -230,7 +230,7 @@ Defined in: [lib/kv.ts:540](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **eval**(`script`, `keys`, `args`): `Promise`\<`unknown`\>
 
-Defined in: [lib/kv.ts:220](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L220)
+Defined in: [lib/kv.ts:236](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L236)
 
 在共享连接上执行一个 Redis Lua 脚本，首次走 EVAL 加载，后续走 EVALSHA 并在 NOSCRIPT 时自动回退
 
@@ -266,7 +266,7 @@ Redis 原始结果，nil 返回 null，连接或执行失败返回 false
 
 > **exists**(`keys`): `Promise`\<`number`\>
 
-Defined in: [lib/kv.ts:365](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L365)
+Defined in: [lib/kv.ts:381](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L381)
 
 检测 key 是否存在
 
@@ -288,7 +288,7 @@ Defined in: [lib/kv.ts:365](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **expire**(`key`, `ttl`): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:618](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L618)
+Defined in: [lib/kv.ts:634](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L634)
 
 仅修改过期时间不修改值
 
@@ -316,7 +316,7 @@ Defined in: [lib/kv.ts:618](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **flushDb**(): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:688](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L688)
+Defined in: [lib/kv.ts:774](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L774)
 
 清除当前所选数据库的所有内容
 
@@ -330,7 +330,7 @@ Defined in: [lib/kv.ts:688](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **get**(`key`): `Promise`\<`string` \| `false` \| `null`\>
 
-Defined in: [lib/kv.ts:387](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L387)
+Defined in: [lib/kv.ts:403](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L403)
 
 获取字符串
 
@@ -354,7 +354,7 @@ Defined in: [lib/kv.ts:387](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **getClient**(): `Promise`\<[`TRedisClient`](../type-aliases/TRedisClient.md) \| `null`\>
 
-Defined in: [lib/kv.ts:192](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L192)
+Defined in: [lib/kv.ts:208](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L208)
 
 获取底层官方 redis 客户端实例（用于执行原生扩展命令）
 
@@ -372,7 +372,7 @@ Defined in: [lib/kv.ts:192](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **getDelJson**(`key`): `Promise`\<`any`\>
 
-Defined in: [lib/kv.ts:511](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L511)
+Defined in: [lib/kv.ts:527](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L527)
 
 原子读取并删除键，再解析 JSON
 
@@ -394,7 +394,7 @@ Defined in: [lib/kv.ts:511](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **getDelJson**\<`T`\>(`key`): `Promise`\<`false` \| `T` \| `null`\>
 
-Defined in: [lib/kv.ts:518](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L518)
+Defined in: [lib/kv.ts:534](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L534)
 
 原子读取并删除键，再解析 JSON
 
@@ -428,7 +428,7 @@ Defined in: [lib/kv.ts:518](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **getJson**(`key`): `Promise`\<`any`\>
 
-Defined in: [lib/kv.ts:490](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L490)
+Defined in: [lib/kv.ts:506](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L506)
 
 读取并解析键中的 JSON
 
@@ -450,7 +450,7 @@ Defined in: [lib/kv.ts:490](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **getJson**\<`T`\>(`key`): `Promise`\<`false` \| `T` \| `null`\>
 
-Defined in: [lib/kv.ts:497](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L497)
+Defined in: [lib/kv.ts:513](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L513)
 
 读取并解析键中的 JSON
 
@@ -482,7 +482,7 @@ Defined in: [lib/kv.ts:497](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **getPre**(): `string`
 
-Defined in: [lib/kv.ts:184](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L184)
+Defined in: [lib/kv.ts:200](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L200)
 
 获取当前 Kv 实际生效的键名前缀
 
@@ -498,7 +498,7 @@ Defined in: [lib/kv.ts:184](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **hDel**(`key`, `fields`): `Promise`\<`number` \| `false`\>
 
-Defined in: [lib/kv.ts:874](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L874)
+Defined in: [lib/kv.ts:960](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L960)
 
 删除哈希键
 
@@ -526,7 +526,7 @@ Defined in: [lib/kv.ts:874](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **hExists**(`key`, `field`): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:895](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L895)
+Defined in: [lib/kv.ts:981](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L981)
 
 判断哈希字段是否存在
 
@@ -554,7 +554,7 @@ Defined in: [lib/kv.ts:895](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **hGet**(`key`, `field`): `Promise`\<`string` \| `false` \| `null`\>
 
-Defined in: [lib/kv.ts:785](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L785)
+Defined in: [lib/kv.ts:871](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L871)
 
 获取哈希值
 
@@ -582,7 +582,7 @@ Defined in: [lib/kv.ts:785](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **hGetAll**(`key`): `Promise`\<`false` \| `Record`\<`string`, `string` \| `null`\>\>
 
-Defined in: [lib/kv.ts:856](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L856)
+Defined in: [lib/kv.ts:942](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L942)
 
 批量获取哈希键值对
 
@@ -606,7 +606,7 @@ Defined in: [lib/kv.ts:856](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **hGetJson**(`key`, `field`): `Promise`\<`any`\>
 
-Defined in: [lib/kv.ts:805](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L805)
+Defined in: [lib/kv.ts:891](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L891)
 
 读取并解析哈希字段中的 JSON
 
@@ -634,7 +634,7 @@ Defined in: [lib/kv.ts:805](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **hGetJson**\<`T`\>(`key`, `field`): `Promise`\<`false` \| `T` \| `null`\>
 
-Defined in: [lib/kv.ts:813](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L813)
+Defined in: [lib/kv.ts:899](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L899)
 
 读取并解析哈希字段中的 JSON
 
@@ -672,7 +672,7 @@ Defined in: [lib/kv.ts:813](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **hIncr**(`key`, `field`, `increment`): `Promise`\<`number` \| `false`\>
 
-Defined in: [lib/kv.ts:914](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L914)
+Defined in: [lib/kv.ts:1000](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1000)
 
 设置哈希自增自减
 
@@ -706,7 +706,7 @@ key
 
 > **hKeys**(`key`): `Promise`\<`false` \| `string`[]\>
 
-Defined in: [lib/kv.ts:936](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L936)
+Defined in: [lib/kv.ts:1022](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1022)
 
 获取哈希所有字段
 
@@ -728,7 +728,7 @@ Defined in: [lib/kv.ts:936](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **hMGet**(`key`, `fields`): `Promise`\<`false` \| `Record`\<`string`, `string` \| `null`\>\>
 
-Defined in: [lib/kv.ts:831](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L831)
+Defined in: [lib/kv.ts:917](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L917)
 
 批量获取哈希值
 
@@ -756,7 +756,7 @@ Defined in: [lib/kv.ts:831](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **hMSet**(`key`, `rows`): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:755](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L755)
+Defined in: [lib/kv.ts:841](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L841)
 
 批量设置哈希值
 
@@ -784,7 +784,7 @@ field / val 对象
 
 > **hSet**(`key`, `field`, `val`, `mod?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:725](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L725)
+Defined in: [lib/kv.ts:811](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L811)
 
 设置哈希表值
 
@@ -824,7 +824,7 @@ key 名
 
 > **incr**(`key`, `num?`): `Promise`\<`number` \| `false`\>
 
-Defined in: [lib/kv.ts:562](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L562)
+Defined in: [lib/kv.ts:578](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L578)
 
 自增
 
@@ -852,7 +852,7 @@ Defined in: [lib/kv.ts:562](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **keys**(`pattern`): `Promise`\<`false` \| `string`[]\>
 
-Defined in: [lib/kv.ts:635](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L635)
+Defined in: [lib/kv.ts:721](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L721)
 
 获取服务器上的所有 key 列表
 
@@ -874,7 +874,7 @@ Defined in: [lib/kv.ts:635](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **lLen**(`key`): `Promise`\<`number` \| `false`\>
 
-Defined in: [lib/kv.ts:1091](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1091)
+Defined in: [lib/kv.ts:1177](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1177)
 
 获取列表长度
 
@@ -892,11 +892,48 @@ Defined in: [lib/kv.ts:1091](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 ***
 
+### lock()
+
+> **lock**(`key`, `ttl`, `token?`): `Promise`\<`string` \| `false` \| `null`\>
+
+Defined in: [lib/kv.ts:655](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L655)
+
+抢占分布式租约锁（SET key token EX ttl NX）
+区分三种结果：返回令牌表示拿锁成功；返回 null 表示锁已被其他持有者占用；返回 false 表示参数非法或 KV 设施故障。
+
+#### Parameters
+
+##### key
+
+`string`
+
+锁键名（自动附加实例前缀）
+
+##### ttl
+
+`number`
+
+锁有效时长（正整数秒）
+
+##### token?
+
+`string`
+
+可选自定义持有者令牌；省略时自动生成 24 位随机字母数字令牌
+
+#### Returns
+
+`Promise`\<`string` \| `false` \| `null`\>
+
+成功返回令牌，已被占用返回 null，失败返回 false
+
+***
+
 ### lPop()
 
 > **lPop**(`key`): `Promise`\<`string` \| `false` \| `null`\>
 
-Defined in: [lib/kv.ts:1015](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1015)
+Defined in: [lib/kv.ts:1101](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1101)
 
 从列表左侧弹出元素
 
@@ -918,7 +955,7 @@ Defined in: [lib/kv.ts:1015](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **lPush**(`key`, `values`): `Promise`\<`number` \| `false`\>
 
-Defined in: [lib/kv.ts:954](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L954)
+Defined in: [lib/kv.ts:1040](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1040)
 
 从列表左侧推入元素
 
@@ -946,7 +983,7 @@ Defined in: [lib/kv.ts:954](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **lRange**(`key`, `start`, `stop`): `Promise`\<`false` \| `string`[]\>
 
-Defined in: [lib/kv.ts:1074](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1074)
+Defined in: [lib/kv.ts:1160](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1160)
 
 获取列表指定区间元素
 
@@ -980,7 +1017,7 @@ Defined in: [lib/kv.ts:1074](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **mGet**(`keys`): `Promise`\<`false` \| `Record`\<`string`, `string` \| `null`\>\>
 
-Defined in: [lib/kv.ts:438](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L438)
+Defined in: [lib/kv.ts:454](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L454)
 
 批量获取值
 
@@ -1002,7 +1039,7 @@ key 序列
 
 > **mSet**(`rows`): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:464](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L464)
+Defined in: [lib/kv.ts:480](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L480)
 
 批量设置键值
 
@@ -1024,7 +1061,7 @@ key / val 对象
 
 > **ping**(): `Promise`\<`string` \| `false`\>
 
-Defined in: [lib/kv.ts:705](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L705)
+Defined in: [lib/kv.ts:791](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L791)
 
 发送 ping
 
@@ -1038,7 +1075,7 @@ Defined in: [lib/kv.ts:705](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **pipeline**(): `Promise`\<`any`\>
 
-Defined in: [lib/kv.ts:200](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L200)
+Defined in: [lib/kv.ts:216](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L216)
 
 获取一个绑定在共享连接上的原生 multi / pipeline 对象（通过 execAsPipeline() 或 exec() 执行，无需关闭）
 
@@ -1054,7 +1091,7 @@ Defined in: [lib/kv.ts:200](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **prepend**(`key`, `val`): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:351](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L351)
+Defined in: [lib/kv.ts:367](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L367)
 
 向已存在的值之前追加数据
 
@@ -1082,7 +1119,7 @@ Defined in: [lib/kv.ts:351](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **pttl**(`key`): `Promise`\<`number` \| `null`\>
 
-Defined in: [lib/kv.ts:421](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L421)
+Defined in: [lib/kv.ts:437](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L437)
 
 获取相应的剩余有效期毫秒数
 
@@ -1100,11 +1137,47 @@ Defined in: [lib/kv.ts:421](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 ***
 
+### renewLock()
+
+> **renewLock**(`key`, `token`, `ttl`): `Promise`\<`number` \| `false`\>
+
+Defined in: [lib/kv.ts:689](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L689)
+
+原子续期分布式租约锁，仅当锁当前值等于 token 时延长 TTL（兼容 Redis 与 Kvrocks）
+
+#### Parameters
+
+##### key
+
+`string`
+
+锁键名（自动附加实例前缀）
+
+##### token
+
+`string`
+
+由 lock() 返回的持有者令牌
+
+##### ttl
+
+`number`
+
+续期后的有效时长（正整数秒）
+
+#### Returns
+
+`Promise`\<`number` \| `false`\>
+
+1 表示续期成功，0 表示锁已过期或令牌不匹配，false 表示参数非法或 KV 设施故障
+
+***
+
 ### replace()
 
 > **replace**(`key`, `val`, `ttl?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:320](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L320)
+Defined in: [lib/kv.ts:336](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L336)
 
 替换一个存在的值
 
@@ -1138,7 +1211,7 @@ Defined in: [lib/kv.ts:320](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **rPop**(`key`): `Promise`\<`string` \| `false` \| `null`\>
 
-Defined in: [lib/kv.ts:1032](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1032)
+Defined in: [lib/kv.ts:1118](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1118)
 
 从列表右侧弹出元素
 
@@ -1160,7 +1233,7 @@ Defined in: [lib/kv.ts:1032](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **rPush**(`key`, `values`): `Promise`\<`number` \| `false`\>
 
-Defined in: [lib/kv.ts:975](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L975)
+Defined in: [lib/kv.ts:1061](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1061)
 
 从列表右侧推入元素
 
@@ -1188,7 +1261,7 @@ Defined in: [lib/kv.ts:975](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **scan**(`cursor?`, `pattern?`, `count?`): `Promise`\<`false` \| [`IScanResult`](../interfaces/IScanResult.md)\<`string`\>\>
 
-Defined in: [lib/kv.ts:659](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L659)
+Defined in: [lib/kv.ts:745](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L745)
 
 根据条件获取服务器上的 keys（兼容 Redis 数字串游标与 Kvrocks 字符串游标）
 
@@ -1222,7 +1295,7 @@ Defined in: [lib/kv.ts:659](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **set**(`key`, `val`, `ttl?`, `mod?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:264](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L264)
+Defined in: [lib/kv.ts:280](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L280)
 
 设定一个值
 
@@ -1262,7 +1335,7 @@ Defined in: [lib/kv.ts:264](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **ttl**(`key`): `Promise`\<`number` \| `null`\>
 
-Defined in: [lib/kv.ts:404](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L404)
+Defined in: [lib/kv.ts:420](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L420)
 
 获取相应的剩余有效期秒数
 
@@ -1280,6 +1353,36 @@ Defined in: [lib/kv.ts:404](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 ***
 
+### unlock()
+
+> **unlock**(`key`, `token`): `Promise`\<`number` \| `false`\>
+
+Defined in: [lib/kv.ts:706](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L706)
+
+原子释放分布式租约锁，仅当锁当前值等于 token 时删除键（兼容 Redis 与 Kvrocks）
+
+#### Parameters
+
+##### key
+
+`string`
+
+锁键名（自动附加实例前缀）
+
+##### token
+
+`string`
+
+由 lock() 返回的持有者令牌
+
+#### Returns
+
+`Promise`\<`number` \| `false`\>
+
+1 表示释放成功，0 表示锁已过期或令牌不匹配，false 表示参数非法或 KV 设施故障
+
+***
+
 ### zAdd()
 
 添加有序集合元素
@@ -1288,7 +1391,7 @@ Defined in: [lib/kv.ts:404](https://github.com/maiyunnet/kebab/blob/master/lib/k
 
 > **zAdd**(`key`, `score`, `member`): `Promise`\<`boolean`\>
 
-Defined in: [lib/kv.ts:1110](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1110)
+Defined in: [lib/kv.ts:1196](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1196)
 
 添加有序集合元素（单个元素）
 
@@ -1320,7 +1423,7 @@ key 名
 
 > **zAdd**(`key`, `elements`, `options`): `Promise`\<`number` \| `false` \| `null`\>
 
-Defined in: [lib/kv.ts:1117](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1117)
+Defined in: [lib/kv.ts:1203](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1203)
 
 添加有序集合元素（多个元素，含 INCR 选项）
 
@@ -1352,7 +1455,7 @@ key 名
 
 > **zAdd**(`key`, `elements`, `options?`): `Promise`\<`number` \| `false`\>
 
-Defined in: [lib/kv.ts:1128](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1128)
+Defined in: [lib/kv.ts:1214](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1214)
 
 添加有序集合元素（多个元素）
 
@@ -1386,7 +1489,7 @@ key 名
 
 > **zRangeWithScores**(`key`, `start`, `stop`, `options?`): `Promise`\<`false` \| `object`[]\>
 
-Defined in: [lib/kv.ts:1192](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1192)
+Defined in: [lib/kv.ts:1278](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1278)
 
 查询有序集合成员及分数
 
@@ -1426,7 +1529,7 @@ Defined in: [lib/kv.ts:1192](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **zRem**(`key`, `members`): `Promise`\<`number` \| `false`\>
 
-Defined in: [lib/kv.ts:1239](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1239)
+Defined in: [lib/kv.ts:1325](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1325)
 
 移除有序集合成员
 

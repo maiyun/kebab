@@ -6,7 +6,7 @@
 
 # Interface: IZRangeOptions
 
-Defined in: [lib/kv.ts:1444](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1444)
+Defined in: [lib/kv.ts:1530](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1530)
 
 ZRANGE 查询选项
 
@@ -16,7 +16,7 @@ ZRANGE 查询选项
 
 > `optional` **by?**: `"SCORE"` \| `"LEX"`
 
-Defined in: [lib/kv.ts:1446](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1446)
+Defined in: [lib/kv.ts:1532](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1532)
 
 查询方式：SCORE 按分数范围，LEX 按字典序
 
@@ -26,7 +26,7 @@ Defined in: [lib/kv.ts:1446](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **count?**: `number`
 
-Defined in: [lib/kv.ts:1452](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1452)
+Defined in: [lib/kv.ts:1538](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1538)
 
 分页条数，需与 offset 同用
 
@@ -36,7 +36,7 @@ Defined in: [lib/kv.ts:1452](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **offset?**: `number`
 
-Defined in: [lib/kv.ts:1450](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1450)
+Defined in: [lib/kv.ts:1536](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1536)
 
 分页偏移量，需与 count 同用
 
@@ -46,6 +46,6 @@ Defined in: [lib/kv.ts:1450](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **rev?**: `boolean`
 
-Defined in: [lib/kv.ts:1448](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1448)
+Defined in: [lib/kv.ts:1534](https://github.com/maiyunnet/kebab/blob/master/lib/kv.ts#L1534)
 
 是否倒序返回
