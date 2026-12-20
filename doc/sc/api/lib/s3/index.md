@@ -16,6 +16,7 @@
 
 ## Interfaces
 
+- [IGetSignedUrlOptions](interfaces/IGetSignedUrlOptions.md)
 - [IOptions](interfaces/IOptions.md)
 - [IPutObjectItem](interfaces/IPutObjectItem.md)
 - [IPutObjectsItemResult](interfaces/IPutObjectsItemResult.md)

@@ -123560,7 +123560,7 @@ lib/s3/classes/S3.md
 
 # Class: S3
 
-Defined in: [lib/s3.ts:82](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L82)
+Defined in: [lib/s3.ts:110](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L110)
 
 ## Constructors
 
@@ -123568,7 +123568,7 @@ Defined in: [lib/s3.ts:82](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > **new S3**(`ctr`, `opt`): `S3`
 
-Defined in: [lib/s3.ts:93](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L93)
+Defined in: [lib/s3.ts:136](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L136)
 
 #### Parameters
 
@@ -123590,7 +123590,7 @@ Defined in: [lib/s3.ts:93](https://github.com/maiyunnet/kebab/blob/master/lib/s3
 
 > **deleteObject**(`key`, `bucket?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/s3.ts:359](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L359)
+Defined in: [lib/s3.ts:407](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L407)
 
 删除对象
 
@@ -123618,7 +123618,7 @@ bucket 名
 
 > **deleteObjects**(`keys`, `bucket?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/s3.ts:380](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L380)
+Defined in: [lib/s3.ts:428](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L428)
 
 批量删除对象，自动按 1000 条分批并补充 Content-MD5 以兼容腾讯云 COS 等服务商
 
@@ -123648,7 +123648,7 @@ bucket 名
 
 > **destroy**(): `void`
 
-Defined in: [lib/s3.ts:458](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L458)
+Defined in: [lib/s3.ts:634](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L634)
 
 销毁连接，释放资源
 一般会自动垃圾回收，但高频接口也可主动调用
@@ -123663,7 +123663,7 @@ Defined in: [lib/s3.ts:458](https://github.com/maiyunnet/kebab/blob/master/lib/s
 
 > **getObject**(`key`, `bucket?`): `Promise`\<`false` \| `Readable` & `SdkStreamMixin` \| `Blob` & `SdkStreamMixin` \| `ReadableStream`\<`any`\> & `SdkStreamMixin` \| `undefined`\>
 
-Defined in: [lib/s3.ts:315](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L315)
+Defined in: [lib/s3.ts:363](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L363)
 
 获取对象流，可通过流获取 buffer 或 text
 
@@ -123691,7 +123691,7 @@ bucket 名
 
 > **getObjectBuffer**(`key`, `bucket?`): `Promise`\<`false` \| `Buffer`\<`ArrayBufferLike`\>\>
 
-Defined in: [lib/s3.ts:336](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L336)
+Defined in: [lib/s3.ts:384](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L384)
 
 获取对象 Buffer
 
@@ -123717,11 +123717,42 @@ bucket 名
 
 ***
 
+### getSignedUrl()
+
+> **getSignedUrl**(`key`, `options?`): `string` \| `false`
+
+Defined in: [lib/s3.ts:509](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L509)
+
+生成基于标准 S3 SigV4 的查询参数预签名 URL
+不发起网络请求；支持指定 bucket、自定义源站域名及额外签名查询参数与请求头。
+
+#### Parameters
+
+##### key
+
+`string`
+
+对象路径（自动去除前导斜杠并按路径段做 RFC 3986 编码）
+
+##### options?
+
+[`IGetSignedUrlOptions`](../interfaces/IGetSignedUrlOptions.md) = `{}`
+
+预签名选项，不传时默认生成 300 秒有效的 GET 下载链接
+
+#### Returns
+
+`string` \| `false`
+
+完整预签名 URL；缺少密钥/区域/目标桶信息或参数无效时返回 false
+
+***
+
 ### headObject()
 
 > **headObject**(`key`, `bucket?`): `Promise`\<`false` \| `HeadObjectCommandOutput`\>
 
-Defined in: [lib/s3.ts:438](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L438)
+Defined in: [lib/s3.ts:486](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L486)
 
 检测对象是否存在
 
@@ -123749,7 +123780,7 @@ bucket 名
 
 > **putObject**(`key`, `content`, `length?`, `bucket?`): `Promise`\<`false` \| `CompleteMultipartUploadCommandOutput`\>
 
-Defined in: [lib/s3.ts:145](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L145)
+Defined in: [lib/s3.ts:193](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L193)
 
 上传对象，流内容可省略 length
 
@@ -123833,7 +123864,7 @@ bucket 名
 
 > **putObjects**(`items`, `options?`): `Promise`\<[`IPutObjectsItemResult`](../interfaces/IPutObjectsItemResult.md)[]\>
 
-Defined in: [lib/s3.ts:263](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L263)
+Defined in: [lib/s3.ts:311](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L311)
 
 批量上传对象，并发控制，单次失败不影响其他项
 
@@ -123861,7 +123892,7 @@ Defined in: [lib/s3.ts:263](https://github.com/maiyunnet/kebab/blob/master/lib/s
 
 > **setBucket**(`bucket`): `void`
 
-Defined in: [lib/s3.ts:133](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L133)
+Defined in: [lib/s3.ts:181](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L181)
 
 修改预定义 bucket
 
@@ -123937,7 +123968,7 @@ lib/s3/functions/get.md
 
 > **get**(`ctr`, `opt`): [`S3`](../classes/S3.md)
 
-Defined in: [lib/s3.ts:468](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L468)
+Defined in: [lib/s3.ts:644](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L644)
 
 创建一个对象存储对象
 
@@ -123978,6 +124009,7 @@ lib/s3/index.md
 
 ## Interfaces
 
+- [IGetSignedUrlOptions](interfaces/IGetSignedUrlOptions.md)
 - [IOptions](interfaces/IOptions.md)
 - [IPutObjectItem](interfaces/IPutObjectItem.md)
 - [IPutObjectsItemResult](interfaces/IPutObjectsItemResult.md)
@@ -123986,6 +124018,111 @@ lib/s3/index.md
 ## Functions
 
 - [get](functions/get.md)
+
+lib/s3/interfaces/IGetSignedUrlOptions.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [lib/s3](../index.md) / IGetSignedUrlOptions
+
+# Interface: IGetSignedUrlOptions
+
+Defined in: [lib/s3.ts:83](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L83)
+
+预签名 URL 选项
+
+## Properties
+
+### bucket?
+
+> `optional` **bucket?**: `string`
+
+Defined in: [lib/s3.ts:89](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L89)
+
+bucket 名，省略时使用预定义 bucket
+
+***
+
+### disposition?
+
+> `optional` **disposition?**: `string`
+
+Defined in: [lib/s3.ts:95](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L95)
+
+覆盖下载响应头 Content-Disposition（对应 response-content-disposition）
+
+***
+
+### domain?
+
+> `optional` **domain?**: `string`
+
+Defined in: [lib/s3.ts:91](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L91)
+
+自定义访问域名或源站地址（如 file.example.com 或 https://file.example.com），省略时使用当前服务商默认域名
+
+***
+
+### expiresIn?
+
+> `optional` **expiresIn?**: `number`
+
+Defined in: [lib/s3.ts:87](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L87)
+
+有效期（秒），范围 1–604800，默认 300
+
+***
+
+### headers?
+
+> `optional` **headers?**: `Record`\<`string`, `string`\>
+
+Defined in: [lib/s3.ts:101](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L101)
+
+附加参与签名的请求头（调用方请求时须携带完全一致的值），host 自动签入
+
+***
+
+### method?
+
+> `optional` **method?**: `"GET"` \| `"HEAD"` \| `"PUT"`
+
+Defined in: [lib/s3.ts:85](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L85)
+
+HTTP 方法，默认 GET
+
+***
+
+### pathStyle?
+
+> `optional` **pathStyle?**: `boolean`
+
+Defined in: [lib/s3.ts:93](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L93)
+
+是否使用路径风格（/<bucket>/<key>）；传入 domain 时默认 false，CF 默认 true，其余服务商默认 false
+
+***
+
+### query?
+
+> `optional` **query?**: `Record`\<`string`, `string`\>
+
+Defined in: [lib/s3.ts:99](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L99)
+
+附加查询参数，统一参与 SigV4 签名
+
+***
+
+### type?
+
+> `optional` **type?**: `string`
+
+Defined in: [lib/s3.ts:97](https://github.com/maiyunnet/kebab/blob/master/lib/s3.ts#L97)
+
+覆盖响应头 Content-Type（对应 response-content-type）
 
 lib/s3/interfaces/IOptions.md
 ---
