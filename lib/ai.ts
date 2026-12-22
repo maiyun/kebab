@@ -86,6 +86,8 @@ export interface IError {
     'message': string;
     /** --- 是否为模型服务商内容安全/审核拦截（属于已知业务拦截，不写服务端错误日志） --- */
     'moderated': boolean;
+    /** --- 是否为调用方主动通过 signal 中止请求（属于正常取消，不写服务端错误日志） --- */
+    'aborted'?: boolean;
     /** --- 上游原始错误体（如有） --- */
     'raw'?: unknown;
 }
@@ -321,6 +323,8 @@ export class Ai {
         if (!message) {
             message = 'Unknown AI error';
         }
+        const aborted = err instanceof openai.APIUserAbortError ||
+            (err instanceof Error && err.name === 'AbortError');
         const info: IError = {
             'action': action,
             'service': this._service,
@@ -331,6 +335,7 @@ export class Ai {
             'requestId': requestId,
             'message': message,
             'moderated': this._isModerated(code, type, message, raw),
+            ...(aborted ? { 'aborted': true } : {}),
             ...(raw !== undefined ? { 'raw': raw } : {}),
         };
         this._error = info;
@@ -389,15 +394,23 @@ export class Ai {
 
     /** --- 创建非流式对话 --- */
     public async chat(
-        body: openai.default.Chat.Completions.ChatCompletionCreateParamsNonStreaming
+        body: openai.default.Chat.Completions.ChatCompletionCreateParamsNonStreaming,
+        options?: openai.default.RequestOptions
     ): Promise<openai.APIPromise<openai.default.Chat.ChatCompletion> | false>;
     /** --- 创建流式对话 --- */
     public async chat(
-        body: openai.default.Chat.Completions.ChatCompletionCreateParamsStreaming
+        body: openai.default.Chat.Completions.ChatCompletionCreateParamsStreaming,
+        options?: openai.default.RequestOptions
     ): Promise<openai.APIPromise<streaming.Stream<openai.default.Chat.ChatCompletionChunk>> | false>;
-    /** --- 创建对话 --- */
+    /**
+     * --- 创建 Chat Completions 对话，支持非流式与流式以及传入 AbortSignal 等请求选项 ---
+     * @param body OpenAI Chat Completions 请求体
+     * @param options 可选 OpenAI SDK 请求选项（如 signal、timeout、headers）
+     * @returns 上游响应或流对象；失败、审核拦截或主动中止时返回 false（详情可经 getError() 读取）
+     */
     public async chat(
-        body: openai.default.Chat.Completions.ChatCompletionCreateParams
+        body: openai.default.Chat.Completions.ChatCompletionCreateParams,
+        options?: openai.default.RequestOptions
     ): Promise<openai.APIPromise<openai.default.Chat.ChatCompletion> |
         openai.APIPromise<streaming.Stream<openai.default.Chat.ChatCompletionChunk>> |
         false> {
@@ -405,11 +418,11 @@ export class Ai {
             return false;
         }
         try {
-            return await this.link.chat.completions.create(body);
+            return await this.link.chat.completions.create(body, options);
         }
         catch (e: unknown) {
             const info = this._setError('chat', e, typeof body.model === 'string' ? body.model : undefined);
-            if (!info.moderated) {
+            if (!info.moderated && !info.aborted) {
                 lCore.debug('[AI][CHAT]', e);
                 lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
             }
@@ -419,15 +432,23 @@ export class Ai {
 
     /** --- 创建非流式 Response --- */
     public async response(
-        body: openai.default.Responses.ResponseCreateParamsNonStreaming
+        body: openai.default.Responses.ResponseCreateParamsNonStreaming,
+        options?: openai.default.RequestOptions
     ): Promise<openai.APIPromise<openai.default.Responses.Response> | false>;
     /** --- 创建流式 Response --- */
     public async response(
-        body: openai.default.Responses.ResponseCreateParamsStreaming
+        body: openai.default.Responses.ResponseCreateParamsStreaming,
+        options?: openai.default.RequestOptions
     ): Promise<openai.APIPromise<streaming.Stream<openai.default.Responses.ResponseStreamEvent>> | false>;
-    /** --- 创建 Response --- */
+    /**
+     * --- 创建 Responses API 对话，支持非流式与流式以及传入 AbortSignal 等请求选项 ---
+     * @param body OpenAI Responses API 请求体
+     * @param options 可选 OpenAI SDK 请求选项（如 signal、timeout、headers）
+     * @returns 上游响应或流对象；失败、审核拦截或主动中止时返回 false（详情可经 getError() 读取）
+     */
     public async response(
-        body: openai.default.Responses.ResponseCreateParams
+        body: openai.default.Responses.ResponseCreateParams,
+        options?: openai.default.RequestOptions
     ): Promise<openai.APIPromise<openai.default.Responses.Response> |
         openai.APIPromise<streaming.Stream<openai.default.Responses.ResponseStreamEvent>> |
         false> {
@@ -435,11 +456,14 @@ export class Ai {
             return false;
         }
         try {
-            return await this.link.responses.create(body as openai.default.Responses.ResponseCreateParamsNonStreaming);
+            return await this.link.responses.create(
+                body as openai.default.Responses.ResponseCreateParamsNonStreaming,
+                options
+            );
         }
         catch (e: unknown) {
             const info = this._setError('response', e, typeof body.model === 'string' ? body.model : undefined);
-            if (!info.moderated) {
+            if (!info.moderated && !info.aborted) {
                 lCore.debug('[AI][RESPONSE]', e);
                 lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
             }
@@ -447,19 +471,25 @@ export class Ai {
         }
     }
 
-    /** --- 创建向量 --- */
+    /**
+     * --- 创建文本向量，支持传入 AbortSignal 等请求选项 ---
+     * @param body OpenAI Embeddings 请求体
+     * @param options 可选 OpenAI SDK 请求选项
+     * @returns 上游向量响应；失败或主动中止时返回 false
+     */
     public async embedding(
-        body: openai.default.EmbeddingCreateParams
+        body: openai.default.EmbeddingCreateParams,
+        options?: openai.default.RequestOptions
     ): Promise<openai.APIPromise<openai.default.CreateEmbeddingResponse> | false> {
         if (!this._startRequest('embedding', body.model)) {
             return false;
         }
         try {
-            return await this.link.embeddings.create(body);
+            return await this.link.embeddings.create(body, options);
         }
         catch (e: unknown) {
             const info = this._setError('embedding', e, typeof body.model === 'string' ? body.model : undefined);
-            if (!info.moderated) {
+            if (!info.moderated && !info.aborted) {
                 lCore.debug('[AI][EMBEDDING]', e);
                 lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
             }

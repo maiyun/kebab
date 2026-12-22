@@ -12,6 +12,16 @@ AI 调用错误详情
 
 ## Properties
 
+### aborted?
+
+> `optional` **aborted?**: `boolean`
+
+Defined in: [lib/ai.ts:90](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L90)
+
+是否为调用方主动通过 signal 中止请求（属于正常取消，不写服务端错误日志）
+
+***
+
 ### action
 
 > **action**: `"video"` \| `"image"` \| `"response"` \| `"embedding"` \| `"chat"` \| `"poll"`
@@ -66,7 +76,7 @@ Defined in: [lib/ai.ts:88](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > `optional` **raw?**: `unknown`
 
-Defined in: [lib/ai.ts:90](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L90)
+Defined in: [lib/ai.ts:92](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L92)
 
 上游原始错误体（如有）
 

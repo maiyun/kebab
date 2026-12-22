@@ -1763,7 +1763,79 @@ export function writeEventStreamHead(res: http2.Http2ServerResponse | http.Serve
     writeHead(res, 200, {
         'content-type': 'text/event-stream; charset=utf-8',
         'cache-control': 'no-store',
+        'x-accel-buffering': 'no',
     });
+}
+
+/** --- 单条 SSE 事件帧选项 --- */
+export interface IEventStreamOptions {
+    /** --- 可选事件名（对应 event: 字段，自动去除换行） --- */
+    'event'?: string;
+    /** --- 可选事件 ID（对应 id: 字段，供断线续传） --- */
+    'id'?: string | number;
+    /** --- 可选客户端建议重连毫秒数（对应 retry: 字段） --- */
+    'retry'?: number;
+}
+
+/**
+ * --- 按 WHATWG Server-Sent Events 协议格式化单条事件帧 ---
+ * 对象与数组自动 JSON 序列化；字符串按行拆分为多条 `data:`，并剥离 event/id 中的换行防止帧注入。
+ * @param data 事件载荷（字符串或可 JSON 序列化的值）
+ * @param opt 可选 event / id / retry 字段
+ * @returns 以双换行结尾的标准 SSE 文本帧
+ */
+export function formatEventStream(
+    data: string | Record<string, unknown> | unknown[],
+    opt?: IEventStreamOptions
+): string {
+    const lines: string[] = [];
+    if (opt?.event) {
+        const cleanEvent = opt.event.replace(/[\r\n]+/g, '');
+        if (cleanEvent) {
+            lines.push(`event: ${cleanEvent}`);
+        }
+    }
+    if (opt?.id !== undefined && opt.id !== null) {
+        const cleanId = String(opt.id).replace(/[\r\n]+/g, '');
+        lines.push(`id: ${cleanId}`);
+    }
+    if (typeof opt?.retry === 'number' && Number.isFinite(opt.retry) && opt.retry >= 0) {
+        lines.push(`retry: ${Math.floor(opt.retry)}`);
+    }
+    const raw = typeof data === 'string' ? data : JSON.stringify(data);
+    for (const part of raw.split(/\r\n|\r|\n/)) {
+        lines.push(`data: ${part}`);
+    }
+    return `${lines.join('\n')}\n\n`;
+}
+
+/**
+ * --- 向 SSE 响应写入单条标准事件帧 ---
+ * @param res 响应对象或 PassThrough/Socket 流
+ * @param data 事件载荷
+ * @param opt 可选 event / id / retry 字段
+ * @returns 无返回值
+ */
+export function writeEventStream(
+    res: http2.Http2ServerResponse | http.ServerResponse | net.Socket,
+    data: string | Record<string, unknown> | unknown[],
+    opt?: IEventStreamOptions
+): void {
+    write(res, formatEventStream(data, opt));
+}
+
+/**
+ * --- 向 SSE 响应写入注释保活心跳帧（`: <comment>\n\n`） ---
+ * @param res 响应对象或 Socket
+ * @param comment 注释文本，默认 `'ping'`（自动去除换行）
+ * @returns 无返回值
+ */
+export function writeEventStreamComment(
+    res: http2.Http2ServerResponse | http.ServerResponse | net.Socket,
+    comment: string = 'ping'
+): void {
+    const clean = comment.replace(/[\r\n]+/g, ' ').trim();
+    write(res, `:${clean ? ' ' + clean : ''}\n\n`);
 }
 
 /**

@@ -2046,7 +2046,7 @@ lib/ai/classes/Ai.md
 
 # Class: Ai
 
-Defined in: [lib/ai.ts:102](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L102)
+Defined in: [lib/ai.ts:104](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L104)
 
 ## Constructors
 
@@ -2054,7 +2054,7 @@ Defined in: [lib/ai.ts:102](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **new Ai**(`ctrEtc`, `opt`): `Ai`
 
-Defined in: [lib/ai.ts:125](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L125)
+Defined in: [lib/ai.ts:127](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L127)
 
 #### Parameters
 
@@ -2078,7 +2078,7 @@ Defined in: [lib/ai.ts:125](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **get** **link**(): `OpenAI`
 
-Defined in: [lib/ai.ts:209](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L209)
+Defined in: [lib/ai.ts:211](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L211)
 
 首次访问时获取或创建 OpenAI SDK 客户端
 
@@ -2094,7 +2094,7 @@ Defined in: [lib/ai.ts:209](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **get** **service**(): [`ESERVICE`](../enumerations/ESERVICE.md)
 
-Defined in: [lib/ai.ts:240](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L240)
+Defined in: [lib/ai.ts:242](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L242)
 
 获取当前服务商
 
@@ -2106,13 +2106,25 @@ Defined in: [lib/ai.ts:240](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 ### chat()
 
-创建对话
+创建 Chat Completions 对话，支持非流式与流式以及传入 AbortSignal 等请求选项
+
+#### Param
+
+**body**
+
+OpenAI Chat Completions 请求体
+
+#### Param
+
+**options**
+
+可选 OpenAI SDK 请求选项（如 signal、timeout、headers）
 
 #### Call Signature
 
-> **chat**(`body`): `Promise`\<`false` \| `APIPromise`\<`ChatCompletion`\>\>
+> **chat**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`ChatCompletion`\>\>
 
-Defined in: [lib/ai.ts:391](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L391)
+Defined in: [lib/ai.ts:396](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L396)
 
 创建非流式对话
 
@@ -2122,15 +2134,19 @@ Defined in: [lib/ai.ts:391](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 `ChatCompletionCreateParamsNonStreaming`
 
+###### options?
+
+`RequestOptions`
+
 ##### Returns
 
 `Promise`\<`false` \| `APIPromise`\<`ChatCompletion`\>\>
 
 #### Call Signature
 
-> **chat**(`body`): `Promise`\<`false` \| `APIPromise`\<`Stream`\<`ChatCompletionChunk`\>\>\>
+> **chat**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`Stream`\<`ChatCompletionChunk`\>\>\>
 
-Defined in: [lib/ai.ts:395](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L395)
+Defined in: [lib/ai.ts:401](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L401)
 
 创建流式对话
 
@@ -2140,6 +2156,10 @@ Defined in: [lib/ai.ts:395](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 `ChatCompletionCreateParamsStreaming`
 
+###### options?
+
+`RequestOptions`
+
 ##### Returns
 
 `Promise`\<`false` \| `APIPromise`\<`Stream`\<`ChatCompletionChunk`\>\>\>
@@ -2148,11 +2168,11 @@ Defined in: [lib/ai.ts:395](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 ### embedding()
 
-> **embedding**(`body`): `Promise`\<`false` \| `APIPromise`\<`CreateEmbeddingResponse`\>\>
+> **embedding**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`CreateEmbeddingResponse`\>\>
 
-Defined in: [lib/ai.ts:451](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L451)
+Defined in: [lib/ai.ts:480](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L480)
 
-创建向量
+创建文本向量，支持传入 AbortSignal 等请求选项
 
 #### Parameters
 
@@ -2160,9 +2180,19 @@ Defined in: [lib/ai.ts:451](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 `EmbeddingCreateParams`
 
+OpenAI Embeddings 请求体
+
+##### options?
+
+`RequestOptions`
+
+可选 OpenAI SDK 请求选项
+
 #### Returns
 
 `Promise`\<`false` \| `APIPromise`\<`CreateEmbeddingResponse`\>\>
+
+上游向量响应；失败或主动中止时返回 false
 
 ***
 
@@ -2170,7 +2200,7 @@ Defined in: [lib/ai.ts:451](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **getError**(): [`IError`](../interfaces/IError.md) \| `null`
 
-Defined in: [lib/ai.ts:249](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L249)
+Defined in: [lib/ai.ts:251](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L251)
 
 获取最近一次 AI 调用失败的错误详情
 每次发起新调用前会自动清空；仅当最近一次调用返回 false 时有值。
@@ -2187,7 +2217,7 @@ Defined in: [lib/ai.ts:249](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **image**(`opt`): `Promise`\<`false` \| \{ `list`: `object`[]; `request`: `string`; `seed`: `number`; \}\>
 
-Defined in: [lib/ai.ts:471](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L471)
+Defined in: [lib/ai.ts:501](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L501)
 
 生成图像，不支持 GEMINI、GROK 服务商
 
@@ -2251,7 +2281,7 @@ Defined in: [lib/ai.ts:471](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **poll**(`opt`): `Promise`\<`false` \| \{ `add?`: `number`; `end?`: `number`; `error?`: `string`; `start?`: `number`; `status`: `"FAILED"` \| `"PENDING"` \| `"RUNNING"` \| `"SUCCEEDED"` \| `"CANCELED"` \| `"UNKNOWN"`; `task`: `string`; `url?`: `string`; \}\>
 
-Defined in: [lib/ai.ts:862](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L862)
+Defined in: [lib/ai.ts:892](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L892)
 
 轮询任务
 
@@ -2275,13 +2305,25 @@ Defined in: [lib/ai.ts:862](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 ### response()
 
-创建 Response
+创建 Responses API 对话，支持非流式与流式以及传入 AbortSignal 等请求选项
+
+#### Param
+
+**body**
+
+OpenAI Responses API 请求体
+
+#### Param
+
+**options**
+
+可选 OpenAI SDK 请求选项（如 signal、timeout、headers）
 
 #### Call Signature
 
-> **response**(`body`): `Promise`\<`false` \| `APIPromise`\<`Response`\>\>
+> **response**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`Response`\>\>
 
-Defined in: [lib/ai.ts:421](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L421)
+Defined in: [lib/ai.ts:434](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L434)
 
 创建非流式 Response
 
@@ -2291,15 +2333,19 @@ Defined in: [lib/ai.ts:421](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 `ResponseCreateParamsNonStreaming`
 
+###### options?
+
+`RequestOptions`
+
 ##### Returns
 
 `Promise`\<`false` \| `APIPromise`\<`Response`\>\>
 
 #### Call Signature
 
-> **response**(`body`): `Promise`\<`false` \| `APIPromise`\<`Stream`\<`ResponseStreamEvent`\>\>\>
+> **response**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`Stream`\<`ResponseStreamEvent`\>\>\>
 
-Defined in: [lib/ai.ts:425](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L425)
+Defined in: [lib/ai.ts:439](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L439)
 
 创建流式 Response
 
@@ -2308,6 +2354,10 @@ Defined in: [lib/ai.ts:425](https://github.com/maiyunnet/kebab/blob/master/lib/a
 ###### body
 
 `ResponseCreateParamsStreaming`
+
+###### options?
+
+`RequestOptions`
 
 ##### Returns
 
@@ -2319,7 +2369,7 @@ Defined in: [lib/ai.ts:425](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **video**(`opt`): `Promise`\<`false` \| \{ `request`: `string`; `seed`: `number`; `status`: `"FAILED"` \| `"PENDING"` \| `"RUNNING"` \| `"SUCCEEDED"` \| `"CANCELED"` \| `"UNKNOWN"`; `task`: `string`; \}\>
 
-Defined in: [lib/ai.ts:679](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L679)
+Defined in: [lib/ai.ts:709](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L709)
 
 异步生成视频，仅支持 ALICN、ALIAS、ALINE
 
@@ -2569,7 +2619,7 @@ lib/ai/functions/get.md
 
 > **get**(`ctrEtc`, `opt`): [`Ai`](../classes/Ai.md)
 
-Defined in: [lib/ai.ts:929](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L929)
+Defined in: [lib/ai.ts:959](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L959)
 
 创建一个 AI 对象
 
@@ -2638,6 +2688,16 @@ AI 调用错误详情
 
 ## Properties
 
+### aborted?
+
+> `optional` **aborted?**: `boolean`
+
+Defined in: [lib/ai.ts:90](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L90)
+
+是否为调用方主动通过 signal 中止请求（属于正常取消，不写服务端错误日志）
+
+***
+
 ### action
 
 > **action**: `"video"` \| `"image"` \| `"response"` \| `"embedding"` \| `"chat"` \| `"poll"`
@@ -2692,7 +2752,7 @@ Defined in: [lib/ai.ts:88](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > `optional` **raw?**: `unknown`
 
-Defined in: [lib/ai.ts:90](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L90)
+Defined in: [lib/ai.ts:92](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L92)
 
 上游原始错误体（如有）
 
@@ -4367,6 +4427,44 @@ Defined in: [lib/core.ts:1265](https://github.com/maiyunnet/kebab/blob/master/li
 
 已入队日志全部落盘后完成
 
+lib/core/functions/formatEventStream.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [lib/core](../index.md) / formatEventStream
+
+# Function: formatEventStream()
+
+> **formatEventStream**(`data`, `opt?`): `string`
+
+Defined in: [lib/core.ts:1787](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1787)
+
+按 WHATWG Server-Sent Events 协议格式化单条事件帧
+对象与数组自动 JSON 序列化；字符串按行拆分为多条 `data:`，并剥离 event/id 中的换行防止帧注入。
+
+## Parameters
+
+### data
+
+`string` \| `unknown`[] \| `Record`\<`string`, `unknown`\>
+
+事件载荷（字符串或可 JSON 序列化的值）
+
+### opt?
+
+[`IEventStreamOptions`](../interfaces/IEventStreamOptions.md)
+
+可选 event / id / retry 字段
+
+## Returns
+
+`string`
+
+以双换行结尾的标准 SSE 文本帧
+
 lib/core/functions/getLog.md
 ---
 
@@ -4678,7 +4776,7 @@ lib/core/functions/loadEnv.md
 
 > **loadEnv**(`dir`): `Promise`\<`void`\>
 
-Defined in: [lib/core.ts:1792](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1792)
+Defined in: [lib/core.ts:1864](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1864)
 
 加载 .env 文件到 process.env，若文件不存在则跳过
 
@@ -5156,7 +5254,7 @@ lib/core/functions/resolveEnvVars.md
 
 > **resolveEnvVars**(`obj`): `void`
 
-Defined in: [lib/core.ts:1822](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1822)
+Defined in: [lib/core.ts:1894](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1894)
 
 将配置对象中的 ${ENV_VAR} 占位符替换为 process.env 的值
 
@@ -5675,6 +5773,43 @@ path 为 '/aa/bb/' 时，['ctr/'] 同步 '/aa/bb/ctr/'，['.'] 同步 '/aa/bb/'�
 
 逐节点部署结果；文件写入、旧文件清理或配置更新失败时，该节点返回失败
 
+lib/core/functions/writeEventStreamComment.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [lib/core](../index.md) / writeEventStreamComment
+
+# Function: writeEventStreamComment()
+
+> **writeEventStreamComment**(`res`, `comment?`): `void`
+
+Defined in: [lib/core.ts:1833](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1833)
+
+向 SSE 响应写入注释保活心跳帧（`: <comment>\n\n`）
+
+## Parameters
+
+### res
+
+`Socket` \| `Http2ServerResponse`\<`Http2ServerRequest`\> \| `ServerResponse`\<`IncomingMessage`\>
+
+响应对象或 Socket
+
+### comment?
+
+`string` = `'ping'`
+
+注释文本，默认 `'ping'`（自动去除换行）
+
+## Returns
+
+`void`
+
+无返回值
+
 lib/core/functions/writeEventStreamHead.md
 ---
 
@@ -5703,6 +5838,49 @@ SSE 的内容长度和结束时间未知，因此不设置 `content-length`；�
 `Http2ServerResponse`\<`Http2ServerRequest`\> \| `ServerResponse`\<`IncomingMessage`\>
 
 响应对象
+
+## Returns
+
+`void`
+
+无返回值
+
+lib/core/functions/writeEventStream.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [lib/core](../index.md) / writeEventStream
+
+# Function: writeEventStream()
+
+> **writeEventStream**(`res`, `data`, `opt?`): `void`
+
+Defined in: [lib/core.ts:1819](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1819)
+
+向 SSE 响应写入单条标准事件帧
+
+## Parameters
+
+### res
+
+`Socket` \| `Http2ServerResponse`\<`Http2ServerRequest`\> \| `ServerResponse`\<`IncomingMessage`\>
+
+响应对象或 PassThrough/Socket 流
+
+### data
+
+`string` \| `unknown`[] \| `Record`\<`string`, `unknown`\>
+
+事件载荷
+
+### opt?
+
+[`IEventStreamOptions`](../interfaces/IEventStreamOptions.md)
+
+可选 event / id / retry 字段
 
 ## Returns
 
@@ -5773,7 +5951,7 @@ lib/core/functions/write.md
 
 > **write**(`res`, `data`): `void`
 
-Defined in: [lib/core.ts:1774](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1774)
+Defined in: [lib/core.ts:1846](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1846)
 
 向 res 发送数据
 
@@ -5813,6 +5991,7 @@ lib/core/index.md
 ## Interfaces
 
 - [ICookieOptions](interfaces/ICookieOptions.md)
+- [IEventStreamOptions](interfaces/IEventStreamOptions.md)
 - [ILogOptions](interfaces/ILogOptions.md)
 - [ILogRetentionConfig](interfaces/ILogRetentionConfig.md)
 - [IMonitorEvent](interfaces/IMonitorEvent.md)
@@ -5851,6 +6030,7 @@ lib/core/index.md
 - [emptyObject](functions/emptyObject.md)
 - [exec](functions/exec.md)
 - [flushLog](functions/flushLog.md)
+- [formatEventStream](functions/formatEventStream.md)
 - [getLog](functions/getLog.md)
 - [getMonitorEvent](functions/getMonitorEvent.md)
 - [getMonitorEvents](functions/getMonitorEvents.md)
@@ -5885,6 +6065,8 @@ lib/core/index.md
 - [unconvert62](functions/unconvert62.md)
 - [updateCode](functions/updateCode.md)
 - [write](functions/write.md)
+- [writeEventStream](functions/writeEventStream.md)
+- [writeEventStreamComment](functions/writeEventStreamComment.md)
 - [writeEventStreamHead](functions/writeEventStreamHead.md)
 - [writeHead](functions/writeHead.md)
 
@@ -5962,6 +6144,51 @@ Defined in: [lib/core.ts:85](https://github.com/maiyunnet/kebab/blob/master/lib/
 Defined in: [lib/core.ts:79](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L79)
 
 有效期秒数，不设或 undefined 表示关闭浏览器失效
+
+lib/core/interfaces/IEventStreamOptions.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [lib/core](../index.md) / IEventStreamOptions
+
+# Interface: IEventStreamOptions
+
+Defined in: [lib/core.ts:1771](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1771)
+
+单条 SSE 事件帧选项
+
+## Properties
+
+### event?
+
+> `optional` **event?**: `string`
+
+Defined in: [lib/core.ts:1773](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1773)
+
+可选事件名（对应 event: 字段，自动去除换行）
+
+***
+
+### id?
+
+> `optional` **id?**: `string` \| `number`
+
+Defined in: [lib/core.ts:1775](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1775)
+
+可选事件 ID（对应 id: 字段，供断线续传）
+
+***
+
+### retry?
+
+> `optional` **retry?**: `number`
+
+Defined in: [lib/core.ts:1777](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1777)
+
+可选客户端建议重连毫秒数（对应 retry: 字段）
 
 lib/core/interfaces/ILogOptions.md
 ---

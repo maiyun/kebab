@@ -8,7 +8,7 @@
 
 > **get**(`ctrEtc`, `opt`): [`Ai`](../classes/Ai.md)
 
-Defined in: [lib/ai.ts:929](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L929)
+Defined in: [lib/ai.ts:959](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L959)
 
 创建一个 AI 对象
 

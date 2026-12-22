@@ -13,6 +13,7 @@
 ## Interfaces
 
 - [ICookieOptions](interfaces/ICookieOptions.md)
+- [IEventStreamOptions](interfaces/IEventStreamOptions.md)
 - [ILogOptions](interfaces/ILogOptions.md)
 - [ILogRetentionConfig](interfaces/ILogRetentionConfig.md)
 - [IMonitorEvent](interfaces/IMonitorEvent.md)
@@ -51,6 +52,7 @@
 - [emptyObject](functions/emptyObject.md)
 - [exec](functions/exec.md)
 - [flushLog](functions/flushLog.md)
+- [formatEventStream](functions/formatEventStream.md)
 - [getLog](functions/getLog.md)
 - [getMonitorEvent](functions/getMonitorEvent.md)
 - [getMonitorEvents](functions/getMonitorEvents.md)
@@ -85,5 +87,7 @@
 - [unconvert62](functions/unconvert62.md)
 - [updateCode](functions/updateCode.md)
 - [write](functions/write.md)
+- [writeEventStream](functions/writeEventStream.md)
+- [writeEventStreamComment](functions/writeEventStreamComment.md)
 - [writeEventStreamHead](functions/writeEventStreamHead.md)
 - [writeHead](functions/writeHead.md)

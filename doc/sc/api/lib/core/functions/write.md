@@ -8,7 +8,7 @@
 
 > **write**(`res`, `data`): `void`
 
-Defined in: [lib/core.ts:1774](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1774)
+Defined in: [lib/core.ts:1846](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1846)
 
 向 res 发送数据
 
