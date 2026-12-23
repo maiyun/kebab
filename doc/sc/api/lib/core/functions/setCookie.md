@@ -8,7 +8,7 @@
 
 > **setCookie**(`ctr`, `name`, `value`, `opt?`): `void`
 
-Defined in: [lib/core.ts:99](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L99)
+Defined in: [lib/core.ts:163](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L163)
 
 设置 cookie
 

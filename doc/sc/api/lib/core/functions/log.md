@@ -8,7 +8,7 @@
 
 > **log**(`opt`, `msg`, `fend?`): `void`
 
-Defined in: [lib/core.ts:1277](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1277)
+Defined in: [lib/core.ts:1435](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1435)
 
 写入文件日志，不采集 Cookie、Session 或请求体
 通过缓冲队列聚合写盘以降低高频目录检查与文件开关开销，必要时可调用 flushLog 等待落盘。

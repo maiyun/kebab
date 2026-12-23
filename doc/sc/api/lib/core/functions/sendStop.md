@@ -8,7 +8,7 @@
 
 > **sendStop**(`hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:861](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L861)
+Defined in: [lib/core.ts:925](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L925)
 
 向本机或局域网主进程 RPC 发送 stop 操作，停止接收新连接并在现有连接全部结束后退出
 

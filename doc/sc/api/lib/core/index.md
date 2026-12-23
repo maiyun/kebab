@@ -14,6 +14,9 @@
 
 - [ICookieOptions](interfaces/ICookieOptions.md)
 - [IEventStreamOptions](interfaces/IEventStreamOptions.md)
+- [IIndConfig](interfaces/IIndConfig.md)
+- [IIndContext](interfaces/IIndContext.md)
+- [IIndStatus](interfaces/IIndStatus.md)
 - [ILogOptions](interfaces/ILogOptions.md)
 - [ILogRetentionConfig](interfaces/ILogRetentionConfig.md)
 - [IMonitorEvent](interfaces/IMonitorEvent.md)
@@ -22,6 +25,10 @@
 
 ## Type Aliases
 
+- [TIndAction](type-aliases/TIndAction.md)
+- [TIndEntry](type-aliases/TIndEntry.md)
+- [TIndMode](type-aliases/TIndMode.md)
+- [TIndState](type-aliases/TIndState.md)
 - [TPm2Action](type-aliases/TPm2Action.md)
 
 ## Variables
@@ -53,6 +60,7 @@
 - [exec](functions/exec.md)
 - [flushLog](functions/flushLog.md)
 - [formatEventStream](functions/formatEventStream.md)
+- [getIndStatus](functions/getIndStatus.md)
 - [getLog](functions/getLog.md)
 - [getMonitorEvent](functions/getMonitorEvent.md)
 - [getMonitorEvents](functions/getMonitorEvents.md)
@@ -73,6 +81,7 @@
 - [realIPLimit](functions/realIPLimit.md)
 - [removeGlobal](functions/removeGlobal.md)
 - [resolveEnvVars](functions/resolveEnvVars.md)
+- [sendInd](functions/sendInd.md)
 - [sendNpm](functions/sendNpm.md)
 - [sendPackage](functions/sendPackage.md)
 - [sendPm2](functions/sendPm2.md)

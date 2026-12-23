@@ -6,7 +6,7 @@
 
 # Interface: ICookieOptions
 
-Defined in: [lib/core.ts:77](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L77)
+Defined in: [lib/core.ts:141](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L141)
 
 Cookie 设置的选项
 
@@ -16,7 +16,7 @@ Cookie 设置的选项
 
 > `optional` **domain?**: `string`
 
-Defined in: [lib/core.ts:83](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L83)
+Defined in: [lib/core.ts:147](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L147)
 
 生效域名
 
@@ -26,7 +26,7 @@ Defined in: [lib/core.ts:83](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **httponly?**: `boolean`
 
-Defined in: [lib/core.ts:87](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L87)
+Defined in: [lib/core.ts:151](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L151)
 
 是否禁止前端脚本读取
 
@@ -36,7 +36,7 @@ Defined in: [lib/core.ts:87](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **path?**: `string`
 
-Defined in: [lib/core.ts:81](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L81)
+Defined in: [lib/core.ts:145](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L145)
 
 生效路径，默认 /
 
@@ -46,7 +46,7 @@ Defined in: [lib/core.ts:81](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **samesite?**: `"Strict"` \| `"Lax"` \| `"None"`
 
-Defined in: [lib/core.ts:89](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L89)
+Defined in: [lib/core.ts:153](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L153)
 
 跨站发送策略
 
@@ -56,7 +56,7 @@ Defined in: [lib/core.ts:89](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **ssl?**: `boolean`
 
-Defined in: [lib/core.ts:85](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L85)
+Defined in: [lib/core.ts:149](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L149)
 
 是否仅 HTTPS 发送
 
@@ -66,6 +66,6 @@ Defined in: [lib/core.ts:85](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > `optional` **ttl?**: `number`
 
-Defined in: [lib/core.ts:79](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L79)
+Defined in: [lib/core.ts:143](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L143)
 
 有效期秒数，不设或 undefined 表示关闭浏览器失效

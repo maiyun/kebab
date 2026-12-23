@@ -8,7 +8,7 @@
 
 > **convert62**(`n`): `string`
 
-Defined in: [lib/core.ts:199](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L199)
+Defined in: [lib/core.ts:263](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L263)
 
 将 10 进制转换为 62 进制
 

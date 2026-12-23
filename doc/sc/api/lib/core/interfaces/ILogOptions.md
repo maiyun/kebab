@@ -6,7 +6,7 @@
 
 # Interface: ILogOptions
 
-Defined in: [lib/core.ts:1230](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1230)
+Defined in: [lib/core.ts:1388](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1388)
 
 log 设置的选项
 
@@ -16,7 +16,7 @@ log 设置的选项
 
 > `optional` **aborted?**: `boolean`
 
-Defined in: [lib/core.ts:1252](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1252)
+Defined in: [lib/core.ts:1410](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1410)
 
 客户端是否中途断开
 
@@ -26,7 +26,7 @@ Defined in: [lib/core.ts:1252](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **asyncMs?**: `number`
 
-Defined in: [lib/core.ts:1250](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1250)
+Defined in: [lib/core.ts:1408](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1408)
 
 _asyncTask 等响应后收尾耗时（ms）
 
@@ -36,7 +36,7 @@ _asyncTask 等响应后收尾耗时（ms）
 
 > `optional` **costMs?**: `number`
 
-Defined in: [lib/core.ts:1248](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1248)
+Defined in: [lib/core.ts:1406](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1406)
 
 响应耗时（ms，不含 _asyncTask 后台等待）
 
@@ -46,7 +46,7 @@ Defined in: [lib/core.ts:1248](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **get?**: `Record`\<`string`, `any`\>
 
-Defined in: [lib/core.ts:1240](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1240)
+Defined in: [lib/core.ts:1398](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1398)
 
 GET 查询参数
 
@@ -56,7 +56,7 @@ GET 查询参数
 
 > `optional` **headers?**: `IncomingHttpHeaders`
 
-Defined in: [lib/core.ts:1242](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1242)
+Defined in: [lib/core.ts:1400](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1400)
 
 请求头
 
@@ -66,7 +66,7 @@ Defined in: [lib/core.ts:1242](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **hostname?**: `string`
 
-Defined in: [lib/core.ts:1236](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1236)
+Defined in: [lib/core.ts:1394](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1394)
 
 主机名，用于日志分目录，默认 system
 
@@ -76,7 +76,7 @@ Defined in: [lib/core.ts:1236](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **method?**: `string`
 
-Defined in: [lib/core.ts:1244](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1244)
+Defined in: [lib/core.ts:1402](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1402)
 
 HTTP 请求方法，如 GET、POST
 
@@ -86,7 +86,7 @@ HTTP 请求方法，如 GET、POST
 
 > `optional` **path?**: `string`
 
-Defined in: [lib/core.ts:1232](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1232)
+Defined in: [lib/core.ts:1390](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1390)
 
 当前请求路径
 
@@ -96,7 +96,7 @@ Defined in: [lib/core.ts:1232](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **req?**: `IncomingMessage` \| `Http2ServerRequest` \| `null`
 
-Defined in: [lib/core.ts:1238](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1238)
+Defined in: [lib/core.ts:1396](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1396)
 
 原始 HTTP 请求对象
 
@@ -106,7 +106,7 @@ Defined in: [lib/core.ts:1238](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **rproxy?**: `boolean`
 
-Defined in: [lib/core.ts:1254](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1254)
+Defined in: [lib/core.ts:1412](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1412)
 
 是否经过反向代理
 
@@ -116,7 +116,7 @@ Defined in: [lib/core.ts:1254](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **status?**: `number`
 
-Defined in: [lib/core.ts:1246](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1246)
+Defined in: [lib/core.ts:1404](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1404)
 
 HTTP 响应状态码
 
@@ -126,6 +126,6 @@ HTTP 响应状态码
 
 > `optional` **urlFull?**: `string`
 
-Defined in: [lib/core.ts:1234](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1234)
+Defined in: [lib/core.ts:1392](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1392)
 
 站点完整基础 URL

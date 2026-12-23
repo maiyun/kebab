@@ -8,7 +8,7 @@
 
 > **sendProject**(`path`, `key`, `value`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1110](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1110)
+Defined in: [lib/core.ts:1268](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1268)
 
 向本机或局域网 RPC 发送项目配置更新操作
 

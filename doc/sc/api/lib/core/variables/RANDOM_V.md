@@ -8,6 +8,6 @@
 
 > `const` **RANDOM\_V**: `"ACEFGHJKLMNPRSTWXY34567"` = `'ACEFGHJKLMNPRSTWXY34567'`
 
-Defined in: [lib/core.ts:163](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L163)
+Defined in: [lib/core.ts:227](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L227)
 
 验证码字符集

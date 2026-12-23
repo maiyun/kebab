@@ -8,7 +8,7 @@
 
 > **formatEventStream**(`data`, `opt?`): `string`
 
-Defined in: [lib/core.ts:1787](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1787)
+Defined in: [lib/core.ts:1945](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1945)
 
 按 WHATWG Server-Sent Events 协议格式化单条事件帧
 对象与数组自动 JSON 序列化；字符串按行拆分为多条 `data:`，并剥离 event/id 中的换行防止帧注入。

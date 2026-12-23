@@ -6,7 +6,7 @@
 
 # Interface: IEventStreamOptions
 
-Defined in: [lib/core.ts:1771](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1771)
+Defined in: [lib/core.ts:1929](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1929)
 
 单条 SSE 事件帧选项
 
@@ -16,7 +16,7 @@ Defined in: [lib/core.ts:1771](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **event?**: `string`
 
-Defined in: [lib/core.ts:1773](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1773)
+Defined in: [lib/core.ts:1931](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1931)
 
 可选事件名（对应 event: 字段，自动去除换行）
 
@@ -26,7 +26,7 @@ Defined in: [lib/core.ts:1773](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **id?**: `string` \| `number`
 
-Defined in: [lib/core.ts:1775](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1775)
+Defined in: [lib/core.ts:1933](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1933)
 
 可选事件 ID（对应 id: 字段，供断线续传）
 
@@ -36,6 +36,6 @@ Defined in: [lib/core.ts:1775](https://github.com/maiyunnet/kebab/blob/master/li
 
 > `optional` **retry?**: `number`
 
-Defined in: [lib/core.ts:1777](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1777)
+Defined in: [lib/core.ts:1935](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1935)
 
 可选客户端建议重连毫秒数（对应 retry: 字段）

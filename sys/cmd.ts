@@ -16,6 +16,7 @@ import * as lText from '#kebab/lib/text.js';
 import * as lTime from '#kebab/lib/time.js';
 import * as lCore from '#kebab/lib/core.js';
 import * as rpc from '#kebab/lib/core/rpc.js';
+import * as sInd from '#kebab/sys/ind.js';
 
 // --- 检查语言包：node ./source/main locale -l ./source/www/example/data/locale/sc -d ./source/www/example ---
 
@@ -616,28 +617,92 @@ async function run(): Promise<void> {
         process.exit();
     }
 
-    // --- 读取配置文件 ---
+    // --- 读取环境变量与配置文件 ---
+    await lCore.loadEnv(kebab.ROOT_CWD);
     const configContent = await lFs.getContent(kebab.CONF_CWD + 'config.json', 'utf8');
     if (!configContent) {
         throw `File '${kebab.CONF_CWD}config.json' not found.`;
     }
     /** --- 系统 config.json --- */
     const config = lText.parseJson<any>(configContent);
+    lCore.resolveEnvVars(config);
     for (const key in config) {
         lCore.globalConfig[key] = config[key];
     }
 
     if (cmds[0] === '--ind' || cmds[0] === '-i') {
-        // --- 运行独立文件，如 node ./index --ind gps ---
-        if (!await lFs.isFile(kebab.IND_CWD + cmds[1] + '/index.js')) {
-            lCore.display('CMD ERROR', 'IND FILE "' + cmds[1] + '" NOT FOUND.');
-            return;
+        // --- 独立进程方式运行 ind，如 npx kebab --ind gps ---
+        const ok = await sInd.runIndEntry(cmds[1] ?? '', 'standalone', 0);
+        if (!ok) {
+            process.exit(1);
         }
-        process.title = cmds[1] + ' - kebab ind';
-        // --- 载入独立文件入口 ---
-        import((!kebab.IND_CWD.startsWith('/') ? '/' : '') + kebab.IND_CWD + cmds[1] + '/index.js').catch((e) => {
-            lCore.display('CMD ERROR', 'E', e);
-        });
+    }
+    else if (cmds[0] === 'ind-start' || cmds[0] === 'ind-stop' || cmds[0] === 'ind-restart') {
+        const indName = cmds[1];
+        if (!indName) {
+            lCore.display(`Usage: kebab ${cmds[0]} <name>`);
+            process.exit(1);
+        }
+        const indAction = cmds[0].slice(4) as lCore.TIndAction;
+        const time = lTime.stamp();
+        http.request({
+            'hostname': '127.0.0.1',
+            'port': config.rpcPort,
+            'path': '/' + rpc.sign({
+                'action': 'ind',
+                'name': indName,
+                'indAction': indAction,
+                'time': time,
+            }, lCore.globalConfig.rpcSecret),
+        }, function(res: http.IncomingMessage) {
+            const chunks: Buffer[] = [];
+            res.on('data', function(chunk: Buffer) {
+                chunks.push(chunk);
+            });
+            res.on('end', function() {
+                const str = Buffer.concat(chunks).toString();
+                if (str === 'Done') {
+                    lCore.display(`Command ${cmds[0]} ${indName} has been executed.`);
+                }
+                else {
+                    lCore.display('Returns an information exception: ' + str);
+                }
+                process.exit();
+            });
+        }).on('error', function() {
+            lCore.display('RPC Server Error.');
+            process.exit(1);
+        }).end();
+    }
+    else if (cmds[0] === 'ind-status') {
+        const time = lTime.stamp();
+        http.request({
+            'hostname': '127.0.0.1',
+            'port': config.rpcPort,
+            'path': '/' + rpc.sign({
+                'action': 'ind-status',
+                'time': time,
+            }, lCore.globalConfig.rpcSecret),
+        }, function(res: http.IncomingMessage) {
+            const chunks: Buffer[] = [];
+            res.on('data', function(chunk: Buffer) {
+                chunks.push(chunk);
+            });
+            res.on('end', function() {
+                const str = Buffer.concat(chunks).toString();
+                const parsed = lText.parseJson<{ 'result'?: number; 'list'?: lCore.IIndStatus[]; }>(str);
+                if (parsed && parsed.result === 1 && Array.isArray(parsed.list)) {
+                    lCore.display(lText.stringifyJson(parsed.list, 2));
+                }
+                else {
+                    lCore.display('Returns an information exception: ' + str);
+                }
+                process.exit();
+            });
+        }).on('error', function() {
+            lCore.display('RPC Server Error.');
+            process.exit(1);
+        }).end();
     }
     else {
         // --- 其他，如 node ./index reload 或 restart ---

@@ -8,7 +8,7 @@
 
 > **writeEventStream**(`res`, `data`, `opt?`): `void`
 
-Defined in: [lib/core.ts:1819](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1819)
+Defined in: [lib/core.ts:1977](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1977)
 
 向 SSE 响应写入单条标准事件帧
 

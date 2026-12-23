@@ -20,7 +20,7 @@
   - `cert.json`: 框架自动引入的证书配置
   - `config.json`: 框架的所有配置内容（如 db、kv 等连接信息也在本文件）
 - `ftmp/`: 上传文件的临时存放
-- `ind/`: 独立应用，可用 npx kebab --ind xxx 启动
+- `ind/`: 后台独立应用，可随 Kebab 托管启动，也可用 `npx kebab --ind xxx` 独立启动
 - `lib/`: 用户编写的库
 - `log/`: 日志
 - `mod/`: 用户定义的模型
@@ -340,3 +340,59 @@ const login = await logins.create({
 附加 `data` 仅接受 JSON 对象，保留空数组、嵌套对象和 `null`，编码上限为 16 KiB。不得保存密码或 Session 凭据。输入边界见 `ILoginIdentity` 和 `ILoginOptions`；所有 Redis 原子操作由框架实现，不需要业务项目自行编写 Lua。本实现依赖单节点 Redis 脚本，不支持 Redis Cluster 的跨槽操作。
 
 回归：`node abox/test/session-login.mjs`；真实 Redis 测试设置 `KEBAB_LOGIN_REDIS_HOST`，可选 `KEBAB_LOGIN_REDIS_PORT`、`KEBAB_LOGIN_REDIS_USER`、`KEBAB_LOGIN_REDIS_PASSWORD`、`KEBAB_LOGIN_REDIS_INDEX`、`KEBAB_LOGIN_REDIS_PRE`（项目 Kv 前缀），在项目前缀后追加随机测试前缀并仅清理该前缀。
+
+## 托管后台进程（ind）
+
+`ind/<name>/index.js` 支持两种运行方式：使用 `npx kebab --ind <name>` 独立启动，或在全局 `conf/config.json` 的 `ind` 数组中配置为随 Kebab Master 托管启动。托管模式由 Master 独立拉起子进程，与 HTTP worker 核数隔离，不会因多核重复启动。
+
+```json
+"ind": [
+    "local-sync",
+    {
+        "name": "mail-worker",
+        "mode": "node",
+        "instances": 2
+    },
+    {
+        "name": "billing-cron",
+        "mode": "cluster",
+        "ttl": 30,
+        "restartWithWeb": false
+    }
+]
+```
+
+- `mode`: 运行模式，支持 `node`（默认）和 `cluster`：
+  - `node`: 单机托管，每台服务器按 `instances`（默认 `1`，上限 `64`）启动对应数量的独立子进程，不依赖 KV。
+  - `cluster`: 共享同一 KV 实例与前缀的集群内只允许 1 个节点运行，其余节点处于热备（`standby`）状态。主节点定时续租；正常停机时先停止子进程再释放锁由备节点接管；异常宕机或续租失锁时，最多在 `ttl`（默认 `30` 秒，最小 `5` 秒）内完成故障转移并自停原主子进程。未配置 KV 或 KV 不可用时拒绝启动，不降级为本地多活。
+- `restartWithWeb`: 是否跟随 Web `restart` 一起重启，默认 `false`。托管 `ind` 重启严格采用先停旧进程再起新进程的顺序。
+- `autoRestart`: 异常退出后是否按指数退避自动拉起，默认 `true`；`cluster` 模式连续崩溃达到上限时主动释放锁让其他健康节点接管。
+- `stopTimeoutMs`: 优雅退出等待上限（毫秒），默认 `10000`，超时强制终止。
+
+入口文件兼容顶层直接执行，也支持导出 `start(ctx)` 与 `stop()` 生命周期函数（`ctx` 包含 `name`、`mode`、`slot` 和 `signal: AbortSignal`），在托管与 `--ind` 独立模式下行为一致：
+
+```ts
+import * as lCore from '@maiyunnet/kebab/lib/core.js';
+
+let timer: NodeJS.Timeout | null = null;
+
+export async function start(ctx: lCore.IIndContext): Promise<void> {
+    timer = setInterval(() => {
+        if (!ctx.signal.aborted) {
+            lCore.display(`[${ctx.name}] running on slot ${ctx.slot}`);
+        }
+    }, 5_000);
+}
+
+export async function stop(): Promise<void> {
+    if (timer) {
+        clearInterval(timer);
+        timer = null;
+    }
+}
+```
+
+命令行与 RPC 管理命令：
+
+- 命令行：`npx kebab ind-status`、`npx kebab ind-start <name>`、`npx kebab ind-stop <name>`、`npx kebab ind-restart <name>`；修改 `conf/config.json` 后执行 `npx kebab reload` 或 `npx kebab restart` 均会增量对齐托管列表（新增自动拉起、删除优雅停止）。
+- RPC 方法：`lCore.getIndStatus(hosts?)`、`lCore.sendInd(name, action?, hosts?)`。

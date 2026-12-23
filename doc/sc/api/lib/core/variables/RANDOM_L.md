@@ -8,6 +8,6 @@
 
 > `const` **RANDOM\_L**: `"abcdefghijklmnopqrstuvwxyz"` = `'abcdefghijklmnopqrstuvwxyz'`
 
-Defined in: [lib/core.ts:152](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L152)
+Defined in: [lib/core.ts:216](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L216)
 
 小写字母字符集

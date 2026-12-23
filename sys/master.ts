@@ -21,6 +21,7 @@ import * as lTime from '#kebab/lib/time.js';
 import * as lZip from '#kebab/lib/zip.js';
 import * as masterVhost from '#kebab/sys/master/vhost.js';
 import * as masterLogClean from '#kebab/sys/master/log-clean.js';
+import * as masterInd from '#kebab/sys/master/ind.js';
 
 const replaceVhost = masterVhost.replace;
 const isVhostFiles = masterVhost.isFiles;
@@ -85,6 +86,9 @@ let restartPromise: Promise<void> | null = null;
 
 /** --- 正在替换失联 worker 的任务，重启时先等它结束 --- */
 let workerCheckPromise: Promise<void> | null = null;
+
+/** --- Master 托管的独立后台进程（ind）管理器 --- */
+let indManager: masterInd.IndManager | null = null;
 
 /**
  * --- 判断路径是否在指定目录内 ---
@@ -421,6 +425,9 @@ async function run(): Promise<void> {
     for (let i = 0; i < cpuLengthMax; ++i) {
         await createChildProcess(i);
     }
+    // --- 由 Master 独立托管随启 ind（不挂在 HTTP worker 内，避免多核重复启动） ---
+    indManager = new masterInd.IndManager(lCore.globalConfig.ind);
+    await indManager.startAll();
     cluster.on('listening', function(worker: cluster.Worker, address: { 'address': string; 'port': number; 'addressType': number | string; }) {
         // --- 子进程开始监听 ---
         lCore.display(`[master] Listening: worker ${worker.process.pid ?? 'undefined'}, Address: ${address.address}:${address.port}.`);
@@ -499,6 +506,46 @@ function createRpcListener(): void {
                         workerList[pid].worker.send({
                             'action': 'reload'
                         });
+                    }
+                    // --- 同步重新读取 config.json 并增量对齐托管的 ind 列表 ---
+                    if (indManager) {
+                        await reloadIndConfig();
+                    }
+                    break;
+                }
+                case 'ind-status': {
+                    res.setHeader('cache-control', 'no-store');
+                    res.end(lText.stringifyJson({
+                        'result': 1,
+                        'list': indManager?.getStatus() ?? [],
+                    }));
+                    return;
+                }
+                case 'ind': {
+                    if (!msg.name || typeof msg.name !== 'string') {
+                        res.end('Invalid name');
+                        return;
+                    }
+                    if (!/^[a-zA-Z0-9_-]+$/.test(msg.name)) {
+                        res.end('Invalid name format');
+                        return;
+                    }
+                    if (msg.indAction !== 'start' && msg.indAction !== 'stop' && msg.indAction !== 'restart') {
+                        res.end('Invalid indAction');
+                        return;
+                    }
+                    if (!indManager?.has(msg.name)) {
+                        res.end('Ind not found');
+                        return;
+                    }
+                    if (msg.indAction === 'start') {
+                        await indManager.start(msg.name);
+                    }
+                    else if (msg.indAction === 'stop') {
+                        await indManager.stop(msg.name);
+                    }
+                    else {
+                        await indManager.restart(msg.name);
                     }
                     break;
                 }
@@ -1247,7 +1294,10 @@ async function gracefulStop(): Promise<void> {
         const workers = Object.values(cluster.workers ?? {}).filter(
             (worker): worker is cluster.Worker => worker !== undefined
         );
-        await Promise.all(workers.map(worker => stopWorker(worker)));
+        await Promise.all([
+            ...workers.map(worker => stopWorker(worker)),
+            indManager ? indManager.stopAll() : Promise.resolve(),
+        ]);
         lCore.display('[master] Graceful stop completed.');
         process.exit(0);
     })();
@@ -1306,6 +1356,46 @@ async function restartWorkerList(): Promise<void> {
         stopWorker(entry.worker, false).catch((e: unknown) => {
             lCore.display('[master] [restartWorkerList] [stopWorker]', e);
         });
+    }
+    // --- 重读 config.json 增量对齐托管 ind，并联动重启 restartWithWeb: true 的项 ---
+    if (!stopping && indManager) {
+        await reloadIndConfig(true);
+    }
+}
+
+/**
+ * --- 重新读取 conf/config.json 并同步刷新 Master 的 KV 与托管 ind 配置 ---
+ * @param restartWithWeb 是否同时重启保留且启用了 restartWithWeb 的 ind（仅 Web restart 时为 true）
+ */
+async function reloadIndConfig(restartWithWeb = false): Promise<void> {
+    if (!indManager) {
+        return;
+    }
+    const content = await lFs.getContent(kebab.CONF_CWD + 'config.json', 'utf8');
+    if (!content) {
+        if (restartWithWeb) {
+            await indManager.restartWithWeb();
+        }
+        return;
+    }
+    const config = lText.parseJson<Record<string, kebab.Json>>(content);
+    if (!config) {
+        if (restartWithWeb) {
+            await indManager.restartWithWeb();
+        }
+        return;
+    }
+    lCore.resolveEnvVars(config);
+    if (config.kv && typeof config.kv === 'object') {
+        lCore.globalConfig.kv = config.kv;
+    }
+    if (Array.isArray(config.ind)) {
+        lCore.globalConfig.ind = config.ind;
+        await indManager.reload(lCore.globalConfig.ind, { 'restartWithWeb': restartWithWeb });
+        return;
+    }
+    if (restartWithWeb) {
+        await indManager.restartWithWeb();
     }
 }
 
@@ -1450,13 +1540,29 @@ function startFileWatcher(): void {
     let debounceTimer: NodeJS.Timeout | null = null;
     /** --- 是否正在重启中 --- */
     let restarting = false;
+    /** --- 本轮防抖窗口内待重启的目标集合 --- */
+    let pendingWorkers = false;
+    let pendingAllInds = false;
+    const pendingIndNames = new Set<string>();
     /**
      * --- 跳过依赖、日志、临时及非运行目录，避免监听太多文件而用完系统额度（ENOSPC）---
      */
     const SKIP_DIRS = new Set(['node_modules', 'log', 'ftmp', 'abox']);
 
-    /** --- 触发 worker 重载 --- */
-    const triggerReload = (formatName: string): void => {
+    /** --- 触发 worker 或定向 ind 重载 --- */
+    const triggerReload = (formatName: string, scope: 'www' | 'ind' | 'shared', indName?: string): void => {
+        if (scope === 'www') {
+            pendingWorkers = true;
+        }
+        else if (scope === 'ind') {
+            if (indName) {
+                pendingIndNames.add(indName);
+            }
+        }
+        else {
+            pendingWorkers = true;
+            pendingAllInds = true;
+        }
         if (debounceTimer) {
             clearTimeout(debounceTimer);
         }
@@ -1466,11 +1572,37 @@ function startFileWatcher(): void {
             if (restarting) {
                 return;
             }
+            const reloadWorkers = pendingWorkers;
+            const reloadAllInds = pendingAllInds;
+            const reloadIndNames = Array.from(pendingIndNames);
+            pendingWorkers = false;
+            pendingAllInds = false;
+            pendingIndNames.clear();
+
+            if (!reloadWorkers && !reloadAllInds && !reloadIndNames.length) {
+                return;
+            }
             restarting = true;
-            lCore.display(`[HMR] File changed: ${formatName}, reloading workers...`);
-            restartWorkers().then(() => {
+            lCore.display(`[HMR] File changed: ${formatName}, reloading...`);
+            const tasks: Array<Promise<unknown>> = [];
+            if (reloadWorkers) {
+                tasks.push(restartWorkers());
+            }
+            if (indManager) {
+                if (reloadAllInds) {
+                    tasks.push(indManager.restartAllRunning());
+                }
+                else {
+                    for (const name of reloadIndNames) {
+                        if (indManager.has(name)) {
+                            tasks.push(indManager.restart(name));
+                        }
+                    }
+                }
+            }
+            Promise.all(tasks).then(() => {
                 restarting = false;
-                lCore.display('[HMR] All workers reloaded.');
+                lCore.display('[HMR] Reload completed.');
             }).catch((e) => {
                 restarting = false;
                 lCore.display('[HMR] Reload error:', e);
@@ -1509,8 +1641,9 @@ function startFileWatcher(): void {
     /**
      * --- 逐个监听筛选后的目录，避免连 .git 等已跳过的目录也一起监听 ---
      * @param dir 要监听的根目录路径
+     * @param scope 目录作用域（www 仅重启 worker，ind 定向重启对应 ind，shared 两者都重启）
      */
-    const watchDir = async (dir: string): Promise<void> => {
+    const watchDir = async (dir: string, scope: 'www' | 'ind' | 'shared'): Promise<void> => {
         // --- 去除末尾的路径分隔符，防止拼接时产生双斜杠 ---
         dir = dir.replace(/\/+$/, '');
         if (!await lFs.isDir(dir)) {
@@ -1530,7 +1663,12 @@ function startFileWatcher(): void {
                     if (!formatName.endsWith('.js') && !formatName.endsWith('.json')) {
                         return;
                     }
-                    triggerReload(formatName);
+                    let indName: string | undefined;
+                    if (scope === 'ind') {
+                        const rel = path.relative(dir, `${d}/${formatName}`).replace(/\\/g, '/');
+                        indName = rel.split('/')[0];
+                    }
+                    triggerReload(formatName, scope, indName);
                 });
                 watcher.on('error', (err) => {
                     lCore.display(`[HMR] Watcher error on ${d}:`, err);
@@ -1544,9 +1682,15 @@ function startFileWatcher(): void {
     };
 
     // --- 监听用户项目、独立任务、自定义库及模型目录 ---
-    for (const dir of [kebab.WWW_CWD, kebab.IND_CWD, kebab.LIB_CWD, kebab.MOD_CWD]) {
-        watchDir(dir).catch((e: unknown) => {
-            lCore.display(`[HMR] Cannot watch directory: ${dir}`, e);
+    const watchTargets: Array<{ 'dir': string; 'scope': 'www' | 'ind' | 'shared'; }> = [
+        { 'dir': kebab.WWW_CWD, 'scope': 'www' },
+        { 'dir': kebab.IND_CWD, 'scope': 'ind' },
+        { 'dir': kebab.LIB_CWD, 'scope': 'shared' },
+        { 'dir': kebab.MOD_CWD, 'scope': 'shared' },
+    ];
+    for (const target of watchTargets) {
+        watchDir(target.dir, target.scope).catch((e: unknown) => {
+            lCore.display(`[HMR] Cannot watch directory: ${target.dir}`, e);
         });
     }
 }

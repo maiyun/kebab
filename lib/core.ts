@@ -46,6 +46,70 @@ export interface ILogRetentionConfig {
     'intervalHours'?: number;
 }
 
+/** --- 随 Kebab 自动启动的 ind 运行模式：node 为单机托管，cluster 为同 KV 全集群单例 --- */
+export type TIndMode = 'node' | 'cluster';
+
+/** --- 托管 ind 的控制动作 --- */
+export type TIndAction = 'start' | 'stop' | 'restart';
+
+/** --- 托管 ind 的运行状态 --- */
+export type TIndState = 'running' | 'standby' | 'stopped' | 'backoff' | 'error';
+
+/** --- 单条 ind 托管配置 --- */
+export interface IIndConfig {
+    /** --- ind 目录名（对应 ind/<name>/index.js），仅允许字母、数字、下划线和短横线 --- */
+    'name': string;
+    /** --- 运行模式，默认 node --- */
+    'mode'?: TIndMode;
+    /** --- node 模式下的单机实例数，默认 1；cluster 模式固定为 1 --- */
+    'instances'?: number;
+    /** --- cluster 模式下的 KV 分布式锁租约过期秒数，默认 30，最小 5 --- */
+    'ttl'?: number;
+    /** --- 是否跟随 Web 的 restart 命令一起重启，默认 false --- */
+    'restartWithWeb'?: boolean;
+    /** --- 异常退出后是否自动拉起，默认 true --- */
+    'autoRestart'?: boolean;
+    /** --- 优雅退出等待上限（毫秒），超时强杀，默认 10000 --- */
+    'stopTimeoutMs'?: number;
+}
+
+/** --- conf/config.json 的 ind 配置项；字符串简写等价于 { name, mode: 'node' } --- */
+export type TIndEntry = string | IIndConfig;
+
+/** --- 单个托管 ind 的运行状态快照 --- */
+export interface IIndStatus {
+    /** --- ind 目录名 --- */
+    'name': string;
+    /** --- 运行模式 --- */
+    'mode': TIndMode;
+    /** --- 当前状态 --- */
+    'state': TIndState;
+    /** --- 目标实例数 --- */
+    'instances': number;
+    /** --- cluster 模式下当前节点是否持有主锁，node 模式恒为 false --- */
+    'leader': boolean;
+    /** --- 当前存活的子进程 PID 列表 --- */
+    'pids': number[];
+    /** --- 累计自动拉起次数 --- */
+    'restarts': number;
+    /** --- 最近一次启动时间戳（毫秒），未启动时为 0 --- */
+    'startedAt': number;
+    /** --- 最近一次错误信息，无错误时为空字符串 --- */
+    'lastError': string;
+}
+
+/** --- 传入 ind/<name>/index.js 可选 start(ctx) 的运行上下文 --- */
+export interface IIndContext {
+    /** --- ind 目录名 --- */
+    'name': string;
+    /** --- 运行模式，独立命令行启动时为 standalone --- */
+    'mode': TIndMode | 'standalone';
+    /** --- 单机实例槽位编号（从 0 起） --- */
+    'slot': number;
+    /** --- 收到停机指令或终止信号时自动触发中断 --- */
+    'signal': AbortSignal;
+}
+
 /** --- 全局参数 --- */
 export const globalConfig: kebab.IConfig & {
     'httpPort': number;
@@ -55,7 +119,7 @@ export const globalConfig: kebab.IConfig & {
     'debug': boolean;
     'max': number;
     'hosts': string[];
-    'ind': string[];
+    'ind': TIndEntry[];
     /** --- 日志格式，csv 或 jsonl，默认 jsonl --- */
     'logFormat': 'csv' | 'jsonl';
     /** --- 日志自动清理策略，设为 false 关闭自动清理 --- */
@@ -931,6 +995,100 @@ export async function sendPm2(
             debug('[CORE][sendPm2] rpc server content error:', str);
         }
         return [address, { 'result': str === 'Done', 'return': str }] as const;
+    }));
+    return Object.fromEntries(results);
+}
+
+/**
+ * --- 向本机或局域网主进程 RPC 发送托管 ind 控制命令（start / stop / restart） ---
+ * @param name ind 目录名
+ * @param action 控制动作，默认 restart
+ * @param hosts 局域网主机列表，config 表示使用全局配置；省略或为空时发送到本机 RPC
+ * @returns 各主机执行结果
+ */
+export async function sendInd(
+    name: string, action: TIndAction = 'restart', hosts?: string[] | 'config'
+): Promise<Record<string, {
+        'result': boolean;
+        'return': string;
+    }>> {
+    if (hosts === 'config') {
+        hosts = globalConfig.hosts;
+    }
+    // --- 未传或 config 展开后为空数组，均回退到本机 ---
+    if (!hosts?.length) {
+        hosts = ['127.0.0.1'];
+    }
+    /** --- 并行发送，各主机独立等待，结果保持输入顺序 --- */
+    const results = await Promise.all(hosts.map(async (host) => {
+        const address = getRpcAddress(host);
+        const res = await lUndici.get(`http://${address}/` + rpc.sign({
+            'action': 'ind',
+            'time': lTime.stamp(),
+            'name': name,
+            'indAction': action
+        }, globalConfig.rpcSecret), {
+            'timeout': 30
+        });
+        const content = await res.getContent();
+        if (!content?.length) {
+            return [address, { 'result': false, 'return': getRpcResponseError(res) }] as const;
+        }
+        const str = content.toString();
+        if (str !== 'Done') {
+            debug('[CORE][sendInd] rpc server content error:', str);
+        }
+        return [address, { 'result': str === 'Done', 'return': str }] as const;
+    }));
+    return Object.fromEntries(results);
+}
+
+/**
+ * --- 向本机或局域网主进程 RPC 查询托管 ind 的实时运行状态 ---
+ * @param hosts 局域网主机列表，config 表示使用全局配置；省略或为空时查询本机 RPC
+ * @returns 各主机返回的托管 ind 状态列表
+ */
+export async function getIndStatus(hosts?: string[] | 'config'): Promise<Record<string, {
+    'result': boolean;
+    'list': IIndStatus[];
+    'error'?: string;
+}>> {
+    if (hosts === 'config') {
+        hosts = globalConfig.hosts;
+    }
+    // --- 未传或 config 展开后为空数组，均回退到本机 ---
+    if (!hosts?.length) {
+        hosts = ['127.0.0.1'];
+    }
+    /** --- 并行查询，各主机独立返回状态 --- */
+    const results = await Promise.all(hosts.map(async (host) => {
+        const address = getRpcAddress(host);
+        const res = await lUndici.get(`http://${address}/` + rpc.sign({
+            'action': 'ind-status',
+            'time': lTime.stamp()
+        }, globalConfig.rpcSecret), {
+            'timeout': 10
+        });
+        const content = await res.getContent();
+        if (!content?.length) {
+            return [address, {
+                'result': false,
+                'list': [],
+                'error': getRpcResponseError(res),
+            }] as const;
+        }
+        const parsed = lText.parseJson<{ 'result'?: number; 'list'?: IIndStatus[]; }>(content.toString());
+        if (!parsed || parsed.result !== 1 || !Array.isArray(parsed.list)) {
+            return [address, {
+                'result': false,
+                'list': [],
+                'error': content.toString(),
+            }] as const;
+        }
+        return [address, {
+            'result': true,
+            'list': parsed.list,
+        }] as const;
     }));
     return Object.fromEntries(results);
 }

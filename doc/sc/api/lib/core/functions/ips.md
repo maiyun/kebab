@@ -8,7 +8,7 @@
 
 > **ips**(`ctr`): `object`
 
-Defined in: [lib/core.ts:429](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L429)
+Defined in: [lib/core.ts:493](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L493)
 
 获取 CF 和 X 的 IP
 
