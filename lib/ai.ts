@@ -11,6 +11,8 @@ import * as kebab from '#kebab/index.js';
 import * as lCore from '#kebab/lib/core.js';
 import * as lText from '#kebab/lib/text.js';
 import * as sCtr from '#kebab/sys/ctr.js';
+import * as lAiAnthropic from './ai/anthropic.js';
+import * as lAiGemini from './ai/gemini.js';
 
 /**
  * --- 参考：https://help.aliyun.com/zh/model-studio/what-is-model-studio ---
@@ -50,12 +52,26 @@ export enum ESERVICE {
     'OPENROUTER',
     /** --- OfoxAI --- */
     'OFOX',
+    /** --- Anthropic --- */
+    'ANTHROPIC',
+}
+
+/** --- 接口协议定义 --- */
+export enum EPROTOCOL {
+    /** --- OpenAI 兼容协议 --- */
+    'OPENAI',
+    /** --- Google Gemini 原生协议 --- */
+    'GEMINI',
+    /** --- Anthropic Messages 原生协议 --- */
+    'ANTHROPIC',
 }
 
 /** --- 选项 --- */
 export interface IOptions {
     /** --- 服务商 ---- */
     'service': ESERVICE;
+    /** --- 接口协议，不传时按服务商使用默认协议 --- */
+    'protocol'?: EPROTOCOL;
     /** --- 覆盖配置的接入点。百炼只填 API Host（域名） --- */
     'endpoint'?: string;
     /** --- 密钥 --- */
@@ -113,6 +129,8 @@ export class Ai {
 
     private readonly _service: ESERVICE;
 
+    private readonly _protocol: EPROTOCOL;
+
     private readonly _endpoint: string;
 
     private readonly _dashScopeBaseURL: string = '';
@@ -136,6 +154,7 @@ export class Ai {
             configAi = ctrEtc;
         }
         const secretKey = opt.secretKey ?? configAi?.skey ?? '';
+        const protocol = opt.protocol ?? resolveDefaultProtocol(opt.service);
         let endpoint: string;
         switch (opt.service) {
             case ESERVICE.ALICN:
@@ -164,35 +183,48 @@ export class Ai {
                 break;
             }
             case ESERVICE.GEMINI: {
-                endpoint = opt.endpoint ?? `https://generativelanguage.googleapis.com/v1beta/openai/`;
+                const defaultUrl = protocol === EPROTOCOL.OPENAI
+                    ? 'https://generativelanguage.googleapis.com/v1beta/openai/'
+                    : 'https://generativelanguage.googleapis.com';
+                endpoint = resolveEndpoint(opt.endpoint, configAi?.endpoint, defaultUrl);
+                break;
+            }
+            case ESERVICE.ANTHROPIC: {
+                const defaultUrl = protocol === EPROTOCOL.OPENAI
+                    ? 'https://api.anthropic.com/v1'
+                    : 'https://api.anthropic.com';
+                endpoint = resolveEndpoint(opt.endpoint, configAi?.endpoint, defaultUrl);
                 break;
             }
             case ESERVICE.GROK: {
-                endpoint = opt.endpoint ?? `https://api.x.ai/v1`;
+                endpoint = resolveEndpoint(opt.endpoint, configAi?.endpoint, 'https://api.x.ai/v1');
                 break;
             }
             case ESERVICE.VOLCN: {
-                endpoint = opt.endpoint ?? `https://ark.cn-beijing.volces.com/api/v3`;
+                endpoint = resolveEndpoint(opt.endpoint, configAi?.endpoint, 'https://ark.cn-beijing.volces.com/api/v3');
                 break;
             }
             case ESERVICE.VOLAS: {
-                endpoint = opt.endpoint ?? `https://ark.ap-southeast.bytepluses.com/api/v3`;
+                endpoint = resolveEndpoint(opt.endpoint, configAi?.endpoint, 'https://ark.ap-southeast.bytepluses.com/api/v3');
                 break;
             }
             case ESERVICE.DEEPSEEK: {
-                endpoint = opt.endpoint ?? `https://api.deepseek.com`;
+                endpoint = resolveEndpoint(opt.endpoint, configAi?.endpoint, 'https://api.deepseek.com');
                 break;
             }
             case ESERVICE.MIMO: {
-                endpoint = opt.endpoint ?? `https://api.xiaomimimo.com/v1`;
+                endpoint = resolveEndpoint(opt.endpoint, configAi?.endpoint, 'https://api.xiaomimimo.com/v1');
                 break;
             }
             case ESERVICE.OPENROUTER: {
-                endpoint = opt.endpoint ?? `https://openrouter.ai/api/v1`;
+                endpoint = resolveEndpoint(opt.endpoint, configAi?.endpoint, 'https://openrouter.ai/api/v1');
                 break;
             }
             case ESERVICE.OFOX: {
-                endpoint = opt.endpoint ?? `https://api.ofox.ai/v1`;
+                const defaultUrl = protocol === EPROTOCOL.ANTHROPIC
+                    ? 'https://api.ofox.ai/anthropic'
+                    : 'https://api.ofox.ai/v1';
+                endpoint = resolveEndpoint(opt.endpoint, configAi?.endpoint, defaultUrl);
                 break;
             }
             default: {
@@ -204,6 +236,7 @@ export class Ai {
         this._timeout = opt.timeout;
         this._secretKey = secretKey;
         this._service = opt.service;
+        this._protocol = protocol;
         this._endpoint = endpoint;
     }
 
@@ -241,6 +274,11 @@ export class Ai {
     /** --- 获取当前服务商 --- */
     public get service(): ESERVICE {
         return this._service;
+    }
+
+    /** --- 获取当前接口协议 --- */
+    public get protocol(): EPROTOCOL {
+        return this._protocol;
     }
 
     /**
@@ -302,15 +340,24 @@ export class Ai {
                 ? obj['error'] as Record<string, any>
                 : null;
             code = String(obj['code'] ?? nested?.['code'] ?? '');
-            type = String(obj['type'] ?? nested?.['type'] ?? '');
-            let hdrReqId = '';
+            const rawType = obj['type'] === 'error' && nested?.['type']
+                ? nested['type']
+                : (obj['type'] ?? nested?.['type'] ?? (typeof nested?.['status'] === 'string' ? nested['status'] : ''));
+            type = String(rawType ?? '');
+            let hdrReqId: string | undefined;
             const headers = obj['headers'];
             if (headers) {
                 if (typeof headers.get === 'function') {
-                    hdrReqId = String(headers.get('x-request-id') ?? headers.get('request-id') ?? '');
+                    const val = headers.get('x-request-id') ?? headers.get('request-id');
+                    if (val) {
+                        hdrReqId = String(val);
+                    }
                 }
                 else if (typeof headers === 'object') {
-                    hdrReqId = String(headers['x-request-id'] ?? headers['request-id'] ?? '');
+                    const val = headers['x-request-id'] ?? headers['request-id'];
+                    if (val) {
+                        hdrReqId = String(val);
+                    }
                 }
             }
             requestId = String(
@@ -357,6 +404,11 @@ export class Ai {
             c === 'content_policy_violation' ||
             c === 'responsibleaipolicyviolation' ||
             c === 'prohibited_content' ||
+            c === 'safety' ||
+            c === 'recitation' ||
+            c === 'blocklist' ||
+            c === 'spii' ||
+            c === 'image_safety' ||
             c.includes('sensitivecontentdetected')
         ) {
             return true;
@@ -417,6 +469,10 @@ export class Ai {
         if (!this._startRequest('chat', body.model)) {
             return false;
         }
+        if (this._protocol !== EPROTOCOL.OPENAI) {
+            this._setError('chat', 'Unsupported protocol', typeof body.model === 'string' ? body.model : undefined);
+            return false;
+        }
         try {
             return await this.link.chat.completions.create(body, options);
         }
@@ -434,26 +490,52 @@ export class Ai {
     public async response(
         body: openai.default.Responses.ResponseCreateParamsNonStreaming,
         options?: openai.default.RequestOptions
-    ): Promise<openai.APIPromise<openai.default.Responses.Response> | false>;
+    ): Promise<openai.default.Responses.Response | false>;
     /** --- 创建流式 Response --- */
     public async response(
         body: openai.default.Responses.ResponseCreateParamsStreaming,
         options?: openai.default.RequestOptions
-    ): Promise<openai.APIPromise<streaming.Stream<openai.default.Responses.ResponseStreamEvent>> | false>;
+    ): Promise<AsyncIterable<openai.default.Responses.ResponseStreamEvent> | false>;
     /**
-     * --- 创建 Responses API 对话，支持非流式与流式以及传入 AbortSignal 等请求选项 ---
+     * --- 创建 Responses API 对话，支持 OpenAI、Gemini 与 Anthropic 协议，支持非流式与流式以及传入 AbortSignal 等请求选项 ---
      * @param body OpenAI Responses API 请求体
-     * @param options 可选 OpenAI SDK 请求选项（如 signal、timeout、headers）
+     * @param options 可选请求选项（如 signal、timeout、headers）
      * @returns 上游响应或流对象；失败、审核拦截或主动中止时返回 false（详情可经 getError() 读取）
      */
     public async response(
         body: openai.default.Responses.ResponseCreateParams,
         options?: openai.default.RequestOptions
-    ): Promise<openai.APIPromise<openai.default.Responses.Response> |
-        openai.APIPromise<streaming.Stream<openai.default.Responses.ResponseStreamEvent>> |
+    ): Promise<openai.default.Responses.Response |
+        AsyncIterable<openai.default.Responses.ResponseStreamEvent> |
         false> {
-        if (!this._startRequest('response', body.model)) {
+        const model = typeof body.model === 'string' ? body.model : undefined;
+        if (!this._startRequest('response', model)) {
             return false;
+        }
+        if (this._protocol === EPROTOCOL.GEMINI || this._protocol === EPROTOCOL.ANTHROPIC) {
+            if (!this._secretKey) {
+                this._setError('response', 'Missing API key', model);
+                return false;
+            }
+            const ctx = {
+                'endpoint': this._endpoint,
+                'secretKey': this._secretKey,
+                'fetch': this._fetch,
+                'timeout': this._timeout,
+                'requestOptions': options,
+            };
+            const result = this._protocol === EPROTOCOL.GEMINI
+                ? await lAiGemini.callResponse(ctx, body)
+                : await lAiAnthropic.callResponse(ctx, body);
+            if (!result.ok) {
+                const info = this._setError('response', result.error, model, result.status, result.requestId);
+                if (!info.moderated && !info.aborted) {
+                    lCore.debug('[AI][RESPONSE]', result.error);
+                    lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
+                }
+                return false;
+            }
+            return result.data;
         }
         try {
             return await this.link.responses.create(
@@ -462,7 +544,7 @@ export class Ai {
             );
         }
         catch (e: unknown) {
-            const info = this._setError('response', e, typeof body.model === 'string' ? body.model : undefined);
+            const info = this._setError('response', e, model);
             if (!info.moderated && !info.aborted) {
                 lCore.debug('[AI][RESPONSE]', e);
                 lCore.log(this._ctr ?? {}, this._formatErrorLog(info), '-error');
@@ -482,6 +564,10 @@ export class Ai {
         options?: openai.default.RequestOptions
     ): Promise<openai.APIPromise<openai.default.CreateEmbeddingResponse> | false> {
         if (!this._startRequest('embedding', body.model)) {
+            return false;
+        }
+        if (this._protocol !== EPROTOCOL.OPENAI) {
+            this._setError('embedding', 'Unsupported protocol', typeof body.model === 'string' ? body.model : undefined);
             return false;
         }
         try {
@@ -698,7 +784,8 @@ export class Ai {
             case ESERVICE.DEEPSEEK:
             case ESERVICE.MIMO:
             case ESERVICE.OPENROUTER:
-            case ESERVICE.OFOX: {
+            case ESERVICE.OFOX:
+            case ESERVICE.ANTHROPIC: {
                 this._setError('image', 'Unsupported service', opt.model);
                 return false;
             }
@@ -953,9 +1040,42 @@ export class Ai {
 /**
  * --- 创建一个 AI 对象 ---
  * @param ctrEtc 控制器或服务商配置
- * @param opt 选项，其中 endpoint 优先于服务商配置
+ * @param opt 选项，其中 endpoint 优先于服务商配置，protocol 不传时按服务商选择默认协议
  * @returns AI 对象，百炼配置有误时调用方法返回 false，详情见 getError()
  */
 export function get(ctrEtc: sCtr.Ctr | kebab.IConfigAi, opt: IOptions): Ai {
     return new Ai(ctrEtc, opt);
+}
+
+/**
+ * --- 按服务商推导默认接口协议 ---
+ * @param service 服务商枚举
+ * @returns 默认协议枚举
+ */
+function resolveDefaultProtocol(service: ESERVICE): EPROTOCOL {
+    if (service === ESERVICE.GEMINI) {
+        return EPROTOCOL.GEMINI;
+    }
+    if (service === ESERVICE.ANTHROPIC) {
+        return EPROTOCOL.ANTHROPIC;
+    }
+    return EPROTOCOL.OPENAI;
+}
+
+/**
+ * --- 按调用参数 > 非空配置 > 服务商默认值的优先级解析接入点 ---
+ * @param override 调用参数传入的接入点
+ * @param configured 配置文件中的接入点
+ * @param fallback 服务商与协议对应的默认接入点
+ * @returns 最终接入点地址
+ */
+function resolveEndpoint(override: string | undefined, configured: string | undefined, fallback: string): string {
+    if (override !== undefined) {
+        return override;
+    }
+    const trimmed = configured?.trim();
+    if (trimmed) {
+        return trimmed;
+    }
+    return fallback;
 }

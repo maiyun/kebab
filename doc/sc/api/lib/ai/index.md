@@ -8,6 +8,7 @@
 
 ## Enumerations
 
+- [EPROTOCOL](enumerations/EPROTOCOL.md)
 - [ESERVICE](enumerations/ESERVICE.md)
 
 ## Classes

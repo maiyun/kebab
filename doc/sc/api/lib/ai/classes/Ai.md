@@ -6,7 +6,7 @@
 
 # Class: Ai
 
-Defined in: [lib/ai.ts:104](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L104)
+Defined in: [lib/ai.ts:120](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L120)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [lib/ai.ts:104](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **new Ai**(`ctrEtc`, `opt`): `Ai`
 
-Defined in: [lib/ai.ts:127](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L127)
+Defined in: [lib/ai.ts:145](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L145)
 
 #### Parameters
 
@@ -38,7 +38,7 @@ Defined in: [lib/ai.ts:127](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **get** **link**(): `OpenAI`
 
-Defined in: [lib/ai.ts:211](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L211)
+Defined in: [lib/ai.ts:244](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L244)
 
 首次访问时获取或创建 OpenAI SDK 客户端
 
@@ -48,13 +48,29 @@ Defined in: [lib/ai.ts:211](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 ***
 
+### protocol
+
+#### Get Signature
+
+> **get** **protocol**(): [`EPROTOCOL`](../enumerations/EPROTOCOL.md)
+
+Defined in: [lib/ai.ts:280](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L280)
+
+获取当前接口协议
+
+##### Returns
+
+[`EPROTOCOL`](../enumerations/EPROTOCOL.md)
+
+***
+
 ### service
 
 #### Get Signature
 
 > **get** **service**(): [`ESERVICE`](../enumerations/ESERVICE.md)
 
-Defined in: [lib/ai.ts:242](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L242)
+Defined in: [lib/ai.ts:275](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L275)
 
 获取当前服务商
 
@@ -84,7 +100,7 @@ OpenAI Chat Completions 请求体
 
 > **chat**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`ChatCompletion`\>\>
 
-Defined in: [lib/ai.ts:396](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L396)
+Defined in: [lib/ai.ts:448](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L448)
 
 创建非流式对话
 
@@ -106,7 +122,7 @@ Defined in: [lib/ai.ts:396](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **chat**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`Stream`\<`ChatCompletionChunk`\>\>\>
 
-Defined in: [lib/ai.ts:401](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L401)
+Defined in: [lib/ai.ts:453](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L453)
 
 创建流式对话
 
@@ -130,7 +146,7 @@ Defined in: [lib/ai.ts:401](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **embedding**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`CreateEmbeddingResponse`\>\>
 
-Defined in: [lib/ai.ts:480](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L480)
+Defined in: [lib/ai.ts:562](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L562)
 
 创建文本向量，支持传入 AbortSignal 等请求选项
 
@@ -160,7 +176,7 @@ OpenAI Embeddings 请求体
 
 > **getError**(): [`IError`](../interfaces/IError.md) \| `null`
 
-Defined in: [lib/ai.ts:251](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L251)
+Defined in: [lib/ai.ts:289](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L289)
 
 获取最近一次 AI 调用失败的错误详情
 每次发起新调用前会自动清空；仅当最近一次调用返回 false 时有值。
@@ -177,7 +193,7 @@ Defined in: [lib/ai.ts:251](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **image**(`opt`): `Promise`\<`false` \| \{ `list`: `object`[]; `request`: `string`; `seed`: `number`; \}\>
 
-Defined in: [lib/ai.ts:501](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L501)
+Defined in: [lib/ai.ts:587](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L587)
 
 生成图像，不支持 GEMINI、GROK 服务商
 
@@ -241,7 +257,7 @@ Defined in: [lib/ai.ts:501](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **poll**(`opt`): `Promise`\<`false` \| \{ `add?`: `number`; `end?`: `number`; `error?`: `string`; `start?`: `number`; `status`: `"FAILED"` \| `"PENDING"` \| `"RUNNING"` \| `"SUCCEEDED"` \| `"CANCELED"` \| `"UNKNOWN"`; `task`: `string`; `url?`: `string`; \}\>
 
-Defined in: [lib/ai.ts:892](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L892)
+Defined in: [lib/ai.ts:979](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L979)
 
 轮询任务
 
@@ -265,7 +281,7 @@ Defined in: [lib/ai.ts:892](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 ### response()
 
-创建 Responses API 对话，支持非流式与流式以及传入 AbortSignal 等请求选项
+创建 Responses API 对话，支持 OpenAI、Gemini 与 Anthropic 协议，支持非流式与流式以及传入 AbortSignal 等请求选项
 
 #### Param
 
@@ -277,13 +293,13 @@ OpenAI Responses API 请求体
 
 **options**
 
-可选 OpenAI SDK 请求选项（如 signal、timeout、headers）
+可选请求选项（如 signal、timeout、headers）
 
 #### Call Signature
 
-> **response**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`Response`\>\>
+> **response**(`body`, `options?`): `Promise`\<`false` \| `Response`\>
 
-Defined in: [lib/ai.ts:434](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L434)
+Defined in: [lib/ai.ts:490](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L490)
 
 创建非流式 Response
 
@@ -299,13 +315,13 @@ Defined in: [lib/ai.ts:434](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 ##### Returns
 
-`Promise`\<`false` \| `APIPromise`\<`Response`\>\>
+`Promise`\<`false` \| `Response`\>
 
 #### Call Signature
 
-> **response**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`Stream`\<`ResponseStreamEvent`\>\>\>
+> **response**(`body`, `options?`): `Promise`\<`false` \| `AsyncIterable`\<`ResponseStreamEvent`, `any`, `any`\>\>
 
-Defined in: [lib/ai.ts:439](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L439)
+Defined in: [lib/ai.ts:495](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L495)
 
 创建流式 Response
 
@@ -321,7 +337,7 @@ Defined in: [lib/ai.ts:439](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 ##### Returns
 
-`Promise`\<`false` \| `APIPromise`\<`Stream`\<`ResponseStreamEvent`\>\>\>
+`Promise`\<`false` \| `AsyncIterable`\<`ResponseStreamEvent`, `any`, `any`\>\>
 
 ***
 
@@ -329,7 +345,7 @@ Defined in: [lib/ai.ts:439](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **video**(`opt`): `Promise`\<`false` \| \{ `request`: `string`; `seed`: `number`; `status`: `"FAILED"` \| `"PENDING"` \| `"RUNNING"` \| `"SUCCEEDED"` \| `"CANCELED"` \| `"UNKNOWN"`; `task`: `string`; \}\>
 
-Defined in: [lib/ai.ts:709](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L709)
+Defined in: [lib/ai.ts:796](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L796)
 
 异步生成视频，仅支持 ALICN、ALIAS、ALINE
 

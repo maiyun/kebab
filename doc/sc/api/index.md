@@ -8,6 +8,9 @@
 
 - [index](index/index.md)
 - [lib/ai](lib/ai/index.md)
+- [lib/ai/anthropic](lib/ai/anthropic/index.md)
+- [lib/ai/gemini](lib/ai/gemini/index.md)
+- [lib/ai/shared](lib/ai/shared/index.md)
 - [lib/buffer](lib/buffer/index.md)
 - [lib/captcha](lib/captcha/index.md)
 - [lib/consistent](lib/consistent/index.md)

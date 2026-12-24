@@ -439,6 +439,8 @@ async function run(): Promise<void> {
         config.ai['OPENROUTER'].skey ??= '';
         config.ai['OFOX'] ??= {};
         config.ai['OFOX'].skey ??= '';
+        config.ai['ANTHROPIC'] ??= {};
+        config.ai['ANTHROPIC'].skey ??= '';
         // --- config - vector ---
         config.vector ??= {};
         config.vector.host ??= '127.0.0.1';

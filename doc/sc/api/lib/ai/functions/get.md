@@ -8,7 +8,7 @@
 
 > **get**(`ctrEtc`, `opt`): [`Ai`](../classes/Ai.md)
 
-Defined in: [lib/ai.ts:959](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L959)
+Defined in: [lib/ai.ts:1046](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L1046)
 
 创建一个 AI 对象
 
@@ -24,7 +24,7 @@ Defined in: [lib/ai.ts:959](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 [`IOptions`](../interfaces/IOptions.md)
 
-选项，其中 endpoint 优先于服务商配置
+选项，其中 endpoint 优先于服务商配置，protocol 不传时按服务商选择默认协议
 
 ## Returns
 

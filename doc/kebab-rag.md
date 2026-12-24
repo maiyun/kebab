@@ -1784,6 +1784,9 @@ index.md
 
 - [index](index/index.md)
 - [lib/ai](lib/ai/index.md)
+- [lib/ai/anthropic](lib/ai/anthropic/index.md)
+- [lib/ai/gemini](lib/ai/gemini/index.md)
+- [lib/ai/shared](lib/ai/shared/index.md)
 - [lib/buffer](lib/buffer/index.md)
 - [lib/captcha](lib/captcha/index.md)
 - [lib/consistent](lib/consistent/index.md)
@@ -2091,6 +2094,59 @@ index/variables/WWW_CWD.md
 
 Defined in: [index.ts:38](https://github.com/maiyunnet/kebab/blob/master/index.ts#L38)
 
+lib/ai/anthropic/functions/callResponse.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/anthropic](../index.md) / callResponse
+
+# Function: callResponse()
+
+> **callResponse**(`ctx`, `body`): `Promise`\<[`TProtocolResult`](../../shared/type-aliases/TProtocolResult.md)\<`Response` \| `AsyncIterable`\<`ResponseStreamEvent`, `any`, `any`\>\>\>
+
+Defined in: lib/ai/anthropic.ts:79
+
+通过 Anthropic Messages 原生 REST 协议执行 Responses API 请求
+同时支持非流式与 SSE 流式；流式调用在 HTTP 建连失败时直接返回失败结果。
+
+## Parameters
+
+### ctx
+
+[`IProtocolContext`](../../shared/interfaces/IProtocolContext.md)
+
+协议连接上下文
+
+### body
+
+`ResponseCreateParams`
+
+OpenAI Responses API 请求体
+
+## Returns
+
+`Promise`\<[`TProtocolResult`](../../shared/type-aliases/TProtocolResult.md)\<`Response` \| `AsyncIterable`\<`ResponseStreamEvent`, `any`, `any`\>\>\>
+
+成功返回归一化响应对象或流事件迭代器，失败返回结构化错误
+
+lib/ai/anthropic/index.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / lib/ai/anthropic
+
+# lib/ai/anthropic
+
+## Functions
+
+- [callResponse](functions/callResponse.md)
+
 lib/ai/classes/Ai.md
 ---
 
@@ -2102,7 +2158,7 @@ lib/ai/classes/Ai.md
 
 # Class: Ai
 
-Defined in: [lib/ai.ts:104](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L104)
+Defined in: [lib/ai.ts:120](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L120)
 
 ## Constructors
 
@@ -2110,7 +2166,7 @@ Defined in: [lib/ai.ts:104](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **new Ai**(`ctrEtc`, `opt`): `Ai`
 
-Defined in: [lib/ai.ts:127](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L127)
+Defined in: [lib/ai.ts:145](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L145)
 
 #### Parameters
 
@@ -2134,7 +2190,7 @@ Defined in: [lib/ai.ts:127](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **get** **link**(): `OpenAI`
 
-Defined in: [lib/ai.ts:211](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L211)
+Defined in: [lib/ai.ts:244](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L244)
 
 首次访问时获取或创建 OpenAI SDK 客户端
 
@@ -2144,13 +2200,29 @@ Defined in: [lib/ai.ts:211](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 ***
 
+### protocol
+
+#### Get Signature
+
+> **get** **protocol**(): [`EPROTOCOL`](../enumerations/EPROTOCOL.md)
+
+Defined in: [lib/ai.ts:280](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L280)
+
+获取当前接口协议
+
+##### Returns
+
+[`EPROTOCOL`](../enumerations/EPROTOCOL.md)
+
+***
+
 ### service
 
 #### Get Signature
 
 > **get** **service**(): [`ESERVICE`](../enumerations/ESERVICE.md)
 
-Defined in: [lib/ai.ts:242](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L242)
+Defined in: [lib/ai.ts:275](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L275)
 
 获取当前服务商
 
@@ -2180,7 +2252,7 @@ OpenAI Chat Completions 请求体
 
 > **chat**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`ChatCompletion`\>\>
 
-Defined in: [lib/ai.ts:396](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L396)
+Defined in: [lib/ai.ts:448](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L448)
 
 创建非流式对话
 
@@ -2202,7 +2274,7 @@ Defined in: [lib/ai.ts:396](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **chat**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`Stream`\<`ChatCompletionChunk`\>\>\>
 
-Defined in: [lib/ai.ts:401](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L401)
+Defined in: [lib/ai.ts:453](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L453)
 
 创建流式对话
 
@@ -2226,7 +2298,7 @@ Defined in: [lib/ai.ts:401](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **embedding**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`CreateEmbeddingResponse`\>\>
 
-Defined in: [lib/ai.ts:480](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L480)
+Defined in: [lib/ai.ts:562](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L562)
 
 创建文本向量，支持传入 AbortSignal 等请求选项
 
@@ -2256,7 +2328,7 @@ OpenAI Embeddings 请求体
 
 > **getError**(): [`IError`](../interfaces/IError.md) \| `null`
 
-Defined in: [lib/ai.ts:251](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L251)
+Defined in: [lib/ai.ts:289](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L289)
 
 获取最近一次 AI 调用失败的错误详情
 每次发起新调用前会自动清空；仅当最近一次调用返回 false 时有值。
@@ -2273,7 +2345,7 @@ Defined in: [lib/ai.ts:251](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **image**(`opt`): `Promise`\<`false` \| \{ `list`: `object`[]; `request`: `string`; `seed`: `number`; \}\>
 
-Defined in: [lib/ai.ts:501](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L501)
+Defined in: [lib/ai.ts:587](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L587)
 
 生成图像，不支持 GEMINI、GROK 服务商
 
@@ -2337,7 +2409,7 @@ Defined in: [lib/ai.ts:501](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **poll**(`opt`): `Promise`\<`false` \| \{ `add?`: `number`; `end?`: `number`; `error?`: `string`; `start?`: `number`; `status`: `"FAILED"` \| `"PENDING"` \| `"RUNNING"` \| `"SUCCEEDED"` \| `"CANCELED"` \| `"UNKNOWN"`; `task`: `string`; `url?`: `string`; \}\>
 
-Defined in: [lib/ai.ts:892](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L892)
+Defined in: [lib/ai.ts:979](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L979)
 
 轮询任务
 
@@ -2361,7 +2433,7 @@ Defined in: [lib/ai.ts:892](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 ### response()
 
-创建 Responses API 对话，支持非流式与流式以及传入 AbortSignal 等请求选项
+创建 Responses API 对话，支持 OpenAI、Gemini 与 Anthropic 协议，支持非流式与流式以及传入 AbortSignal 等请求选项
 
 #### Param
 
@@ -2373,13 +2445,13 @@ OpenAI Responses API 请求体
 
 **options**
 
-可选 OpenAI SDK 请求选项（如 signal、timeout、headers）
+可选请求选项（如 signal、timeout、headers）
 
 #### Call Signature
 
-> **response**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`Response`\>\>
+> **response**(`body`, `options?`): `Promise`\<`false` \| `Response`\>
 
-Defined in: [lib/ai.ts:434](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L434)
+Defined in: [lib/ai.ts:490](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L490)
 
 创建非流式 Response
 
@@ -2395,13 +2467,13 @@ Defined in: [lib/ai.ts:434](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 ##### Returns
 
-`Promise`\<`false` \| `APIPromise`\<`Response`\>\>
+`Promise`\<`false` \| `Response`\>
 
 #### Call Signature
 
-> **response**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`Stream`\<`ResponseStreamEvent`\>\>\>
+> **response**(`body`, `options?`): `Promise`\<`false` \| `AsyncIterable`\<`ResponseStreamEvent`, `any`, `any`\>\>
 
-Defined in: [lib/ai.ts:439](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L439)
+Defined in: [lib/ai.ts:495](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L495)
 
 创建流式 Response
 
@@ -2417,7 +2489,7 @@ Defined in: [lib/ai.ts:439](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 ##### Returns
 
-`Promise`\<`false` \| `APIPromise`\<`Stream`\<`ResponseStreamEvent`\>\>\>
+`Promise`\<`false` \| `AsyncIterable`\<`ResponseStreamEvent`, `any`, `any`\>\>
 
 ***
 
@@ -2425,7 +2497,7 @@ Defined in: [lib/ai.ts:439](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **video**(`opt`): `Promise`\<`false` \| \{ `request`: `string`; `seed`: `number`; `status`: `"FAILED"` \| `"PENDING"` \| `"RUNNING"` \| `"SUCCEEDED"` \| `"CANCELED"` \| `"UNKNOWN"`; `task`: `string`; \}\>
 
-Defined in: [lib/ai.ts:709](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L709)
+Defined in: [lib/ai.ts:796](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L796)
 
 异步生成视频，仅支持 ALICN、ALIAS、ALINE
 
@@ -2507,6 +2579,51 @@ Defined in: [lib/ai.ts:709](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 `Promise`\<`false` \| \{ `request`: `string`; `seed`: `number`; `status`: `"FAILED"` \| `"PENDING"` \| `"RUNNING"` \| `"SUCCEEDED"` \| `"CANCELED"` \| `"UNKNOWN"`; `task`: `string`; \}\>
 
+lib/ai/enumerations/EPROTOCOL.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / [lib/ai](../index.md) / EPROTOCOL
+
+# Enumeration: EPROTOCOL
+
+Defined in: [lib/ai.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L60)
+
+接口协议定义
+
+## Enumeration Members
+
+### ANTHROPIC
+
+> **ANTHROPIC**: `2`
+
+Defined in: [lib/ai.ts:66](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L66)
+
+Anthropic Messages 原生协议
+
+***
+
+### GEMINI
+
+> **GEMINI**: `1`
+
+Defined in: [lib/ai.ts:64](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L64)
+
+Google Gemini 原生协议
+
+***
+
+### OPENAI
+
+> **OPENAI**: `0`
+
+Defined in: [lib/ai.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L62)
+
+OpenAI 兼容协议
+
 lib/ai/enumerations/ESERVICE.md
 ---
 
@@ -2518,7 +2635,7 @@ lib/ai/enumerations/ESERVICE.md
 
 # Enumeration: ESERVICE
 
-Defined in: [lib/ai.ts:21](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L21)
+Defined in: [lib/ai.ts:23](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L23)
 
 服务商定义
 
@@ -2528,7 +2645,7 @@ Defined in: [lib/ai.ts:21](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **ALIAS**: `1`
 
-Defined in: [lib/ai.ts:25](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L25)
+Defined in: [lib/ai.ts:27](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L27)
 
 阿里新加坡
 
@@ -2538,7 +2655,7 @@ Defined in: [lib/ai.ts:25](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **ALICN**: `0`
 
-Defined in: [lib/ai.ts:23](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L23)
+Defined in: [lib/ai.ts:25](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L25)
 
 阿里中国大陆区
 
@@ -2548,9 +2665,19 @@ Defined in: [lib/ai.ts:23](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **ALINE**: `2`
 
-Defined in: [lib/ai.ts:27](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L27)
+Defined in: [lib/ai.ts:29](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L29)
 
 阿里美国
+
+***
+
+### ANTHROPIC
+
+> **ANTHROPIC**: `14`
+
+Defined in: [lib/ai.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L56)
+
+Anthropic
 
 ***
 
@@ -2558,7 +2685,7 @@ Defined in: [lib/ai.ts:27](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **AZURE**: `3`
 
-Defined in: [lib/ai.ts:29](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L29)
+Defined in: [lib/ai.ts:31](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L31)
 
 微软 Azure
 
@@ -2568,7 +2695,7 @@ Defined in: [lib/ai.ts:29](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **AZURE2**: `4`
 
-Defined in: [lib/ai.ts:31](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L31)
+Defined in: [lib/ai.ts:33](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L33)
 
 微软 Azure 2
 
@@ -2578,7 +2705,7 @@ Defined in: [lib/ai.ts:31](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **AZURE3**: `5`
 
-Defined in: [lib/ai.ts:33](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L33)
+Defined in: [lib/ai.ts:35](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L35)
 
 微软 Azure 3
 
@@ -2588,7 +2715,7 @@ Defined in: [lib/ai.ts:33](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **DEEPSEEK**: `10`
 
-Defined in: [lib/ai.ts:43](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L43)
+Defined in: [lib/ai.ts:45](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L45)
 
 Deepseek
 
@@ -2598,7 +2725,7 @@ Deepseek
 
 > **GEMINI**: `6`
 
-Defined in: [lib/ai.ts:35](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L35)
+Defined in: [lib/ai.ts:37](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L37)
 
 Gemini
 
@@ -2608,7 +2735,7 @@ Gemini
 
 > **GROK**: `7`
 
-Defined in: [lib/ai.ts:37](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L37)
+Defined in: [lib/ai.ts:39](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L39)
 
 Grok
 
@@ -2618,7 +2745,7 @@ Grok
 
 > **MIMO**: `11`
 
-Defined in: [lib/ai.ts:45](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L45)
+Defined in: [lib/ai.ts:47](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L47)
 
 小米 MIMO
 
@@ -2628,7 +2755,7 @@ Defined in: [lib/ai.ts:45](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **OFOX**: `13`
 
-Defined in: [lib/ai.ts:52](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L52)
+Defined in: [lib/ai.ts:54](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L54)
 
 OfoxAI
 
@@ -2638,7 +2765,7 @@ OfoxAI
 
 > **OPENROUTER**: `12`
 
-Defined in: [lib/ai.ts:50](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L50)
+Defined in: [lib/ai.ts:52](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L52)
 
 OpenRouter
 
@@ -2648,7 +2775,7 @@ OpenRouter
 
 > **VOLAS**: `9`
 
-Defined in: [lib/ai.ts:41](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L41)
+Defined in: [lib/ai.ts:43](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L43)
 
 火山引擎国际区
 
@@ -2658,7 +2785,7 @@ Defined in: [lib/ai.ts:41](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **VOLCN**: `8`
 
-Defined in: [lib/ai.ts:39](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L39)
+Defined in: [lib/ai.ts:41](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L41)
 
 火山引擎中国大陆区
 
@@ -2675,7 +2802,7 @@ lib/ai/functions/get.md
 
 > **get**(`ctrEtc`, `opt`): [`Ai`](../classes/Ai.md)
 
-Defined in: [lib/ai.ts:959](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L959)
+Defined in: [lib/ai.ts:1046](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L1046)
 
 创建一个 AI 对象
 
@@ -2691,13 +2818,66 @@ Defined in: [lib/ai.ts:959](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 [`IOptions`](../interfaces/IOptions.md)
 
-选项，其中 endpoint 优先于服务商配置
+选项，其中 endpoint 优先于服务商配置，protocol 不传时按服务商选择默认协议
 
 ## Returns
 
 [`Ai`](../classes/Ai.md)
 
 AI 对象，百炼配置有误时调用方法返回 false，详情见 getError()
+
+lib/ai/gemini/functions/callResponse.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/gemini](../index.md) / callResponse
+
+# Function: callResponse()
+
+> **callResponse**(`ctx`, `body`): `Promise`\<[`TProtocolResult`](../../shared/type-aliases/TProtocolResult.md)\<`Response` \| `AsyncIterable`\<`ResponseStreamEvent`, `any`, `any`\>\>\>
+
+Defined in: lib/ai/gemini.ts:58
+
+通过 Google Gemini Interactions API（/v1beta/interactions）执行 Responses API 请求
+同时支持非流式与 SSE 流式；流式调用在 HTTP 建连失败时直接返回失败结果。
+
+## Parameters
+
+### ctx
+
+[`IProtocolContext`](../../shared/interfaces/IProtocolContext.md)
+
+协议连接上下文
+
+### body
+
+`ResponseCreateParams`
+
+OpenAI Responses API 请求体
+
+## Returns
+
+`Promise`\<[`TProtocolResult`](../../shared/type-aliases/TProtocolResult.md)\<`Response` \| `AsyncIterable`\<`ResponseStreamEvent`, `any`, `any`\>\>\>
+
+成功返回归一化响应对象或流事件迭代器，失败返回结构化错误
+
+lib/ai/gemini/index.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / lib/ai/gemini
+
+# lib/ai/gemini
+
+## Functions
+
+- [callResponse](functions/callResponse.md)
 
 lib/ai/index.md
 ---
@@ -2712,6 +2892,7 @@ lib/ai/index.md
 
 ## Enumerations
 
+- [EPROTOCOL](enumerations/EPROTOCOL.md)
 - [ESERVICE](enumerations/ESERVICE.md)
 
 ## Classes
@@ -2738,7 +2919,7 @@ lib/ai/interfaces/IError.md
 
 # Interface: IError
 
-Defined in: [lib/ai.ts:70](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L70)
+Defined in: [lib/ai.ts:86](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L86)
 
 AI 调用错误详情
 
@@ -2748,7 +2929,7 @@ AI 调用错误详情
 
 > `optional` **aborted?**: `boolean`
 
-Defined in: [lib/ai.ts:90](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L90)
+Defined in: [lib/ai.ts:106](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L106)
 
 是否为调用方主动通过 signal 中止请求（属于正常取消，不写服务端错误日志）
 
@@ -2758,7 +2939,7 @@ Defined in: [lib/ai.ts:90](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **action**: `"video"` \| `"image"` \| `"response"` \| `"embedding"` \| `"chat"` \| `"poll"`
 
-Defined in: [lib/ai.ts:72](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L72)
+Defined in: [lib/ai.ts:88](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L88)
 
 触发错误的方法
 
@@ -2768,7 +2949,7 @@ Defined in: [lib/ai.ts:72](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **code**: `string`
 
-Defined in: [lib/ai.ts:80](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L80)
+Defined in: [lib/ai.ts:96](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L96)
 
 上游错误码（如 model_not_found、DataInspectionFailed）
 
@@ -2778,7 +2959,7 @@ Defined in: [lib/ai.ts:80](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **message**: `string`
 
-Defined in: [lib/ai.ts:86](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L86)
+Defined in: [lib/ai.ts:102](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L102)
 
 错误消息摘要
 
@@ -2788,7 +2969,7 @@ Defined in: [lib/ai.ts:86](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > `optional` **model?**: `string`
 
-Defined in: [lib/ai.ts:76](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L76)
+Defined in: [lib/ai.ts:92](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L92)
 
 请求模型名（如可用）
 
@@ -2798,7 +2979,7 @@ Defined in: [lib/ai.ts:76](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **moderated**: `boolean`
 
-Defined in: [lib/ai.ts:88](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L88)
+Defined in: [lib/ai.ts:104](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L104)
 
 是否为模型服务商内容安全/审核拦截（属于已知业务拦截，不写服务端错误日志）
 
@@ -2808,7 +2989,7 @@ Defined in: [lib/ai.ts:88](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > `optional` **raw?**: `unknown`
 
-Defined in: [lib/ai.ts:92](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L92)
+Defined in: [lib/ai.ts:108](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L108)
 
 上游原始错误体（如有）
 
@@ -2818,7 +2999,7 @@ Defined in: [lib/ai.ts:92](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **requestId**: `string`
 
-Defined in: [lib/ai.ts:84](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L84)
+Defined in: [lib/ai.ts:100](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L100)
 
 上游请求追踪 ID（x-request-id / request_id）
 
@@ -2828,7 +3009,7 @@ Defined in: [lib/ai.ts:84](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **service**: [`ESERVICE`](../enumerations/ESERVICE.md)
 
-Defined in: [lib/ai.ts:74](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L74)
+Defined in: [lib/ai.ts:90](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L90)
 
 服务商
 
@@ -2838,7 +3019,7 @@ Defined in: [lib/ai.ts:74](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **status**: `number`
 
-Defined in: [lib/ai.ts:78](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L78)
+Defined in: [lib/ai.ts:94](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L94)
 
 HTTP 状态码，无 HTTP 响应时为 0
 
@@ -2848,7 +3029,7 @@ HTTP 状态码，无 HTTP 响应时为 0
 
 > **type**: `string`
 
-Defined in: [lib/ai.ts:82](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L82)
+Defined in: [lib/ai.ts:98](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L98)
 
 上游错误类型（如 invalid_request_error）
 
@@ -2863,7 +3044,7 @@ lib/ai/interfaces/IOptions.md
 
 # Interface: IOptions
 
-Defined in: [lib/ai.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L56)
+Defined in: [lib/ai.ts:70](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L70)
 
 选项
 
@@ -2873,7 +3054,7 @@ Defined in: [lib/ai.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > `optional` **endpoint?**: `string`
 
-Defined in: [lib/ai.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L60)
+Defined in: [lib/ai.ts:76](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L76)
 
 覆盖配置的接入点。百炼只填 API Host（域名）
 
@@ -2883,7 +3064,7 @@ Defined in: [lib/ai.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > `optional` **fetch?**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [lib/ai.ts:64](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L64)
+Defined in: [lib/ai.ts:80](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L80)
 
 自定义 fetch 函数
 
@@ -2903,11 +3084,21 @@ Defined in: [lib/ai.ts:64](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 ***
 
+### protocol?
+
+> `optional` **protocol?**: [`EPROTOCOL`](../enumerations/EPROTOCOL.md)
+
+Defined in: [lib/ai.ts:74](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L74)
+
+接口协议，不传时按服务商使用默认协议
+
+***
+
 ### secretKey?
 
 > `optional` **secretKey?**: `string`
 
-Defined in: [lib/ai.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L62)
+Defined in: [lib/ai.ts:78](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L78)
 
 密钥
 
@@ -2917,7 +3108,7 @@ Defined in: [lib/ai.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **service**: [`ESERVICE`](../enumerations/ESERVICE.md)
 
-Defined in: [lib/ai.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L58)
+Defined in: [lib/ai.ts:72](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L72)
 
 服务商 -
 
@@ -2927,9 +3118,669 @@ Defined in: [lib/ai.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > `optional` **timeout?**: `number`
 
-Defined in: [lib/ai.ts:66](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L66)
+Defined in: [lib/ai.ts:82](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L82)
 
 请求超时，毫秒
+
+lib/ai/shared/functions/buildRequestSignal.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / buildRequestSignal
+
+# Function: buildRequestSignal()
+
+> **buildRequestSignal**(`defaultTimeout?`, `requestOptions?`): `AbortSignal` \| `undefined`
+
+Defined in: lib/ai/shared.ts:70
+
+组合超时信号与调用方传入的 AbortSignal
+
+## Parameters
+
+### defaultTimeout?
+
+`number`
+
+实例默认超时毫秒数
+
+### requestOptions?
+
+`RequestOptions`
+
+单次调用选项
+
+## Returns
+
+`AbortSignal` \| `undefined`
+
+组合后的 AbortSignal；均未配置时返回 undefined
+
+lib/ai/shared/functions/buildResponseObject.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / buildResponseObject
+
+# Function: buildResponseObject()
+
+> **buildResponseObject**(`opt`): `Response`
+
+Defined in: lib/ai/shared.ts:234
+
+构造归一化后的 OpenAI Responses 对象
+
+## Parameters
+
+### opt
+
+响应核心字段
+
+#### error?
+
+\{ `code`: `string`; `message`: `string`; \}
+
+#### error.code
+
+`string`
+
+#### error.message
+
+`string`
+
+#### id
+
+`string`
+
+#### incompleteReason?
+
+`"content_filter"` \| `"max_output_tokens"`
+
+#### model
+
+`string`
+
+#### output
+
+`Record`\<`string`, `unknown`\>[]
+
+#### outputText
+
+`string`
+
+#### status
+
+`"failed"` \| `"completed"` \| `"in_progress"` \| `"incomplete"`
+
+#### usage?
+
+\{ `input_tokens`: `number`; `input_tokens_details?`: \{ `cached_tokens`: `number`; \}; `output_tokens`: `number`; `output_tokens_details?`: \{ `reasoning_tokens`: `number`; \}; `total_tokens`: `number`; \}
+
+#### usage.input_tokens
+
+`number`
+
+#### usage.input_tokens_details?
+
+\{ `cached_tokens`: `number`; \}
+
+#### usage.input_tokens_details.cached_tokens
+
+`number`
+
+#### usage.output_tokens
+
+`number`
+
+#### usage.output_tokens_details?
+
+\{ `reasoning_tokens`: `number`; \}
+
+#### usage.output_tokens_details.reasoning_tokens
+
+`number`
+
+#### usage.total_tokens
+
+`number`
+
+## Returns
+
+`Response`
+
+符合 OpenAI Responses 契约的响应对象
+
+lib/ai/shared/functions/guessImageMimeType.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / guessImageMimeType
+
+# Function: guessImageMimeType()
+
+> **guessImageMimeType**(`url`): `string`
+
+Defined in: lib/ai/shared.ts:190
+
+按扩展名粗略推断图片 MIME 类型，无法识别时回退 image/jpeg
+
+## Parameters
+
+### url
+
+`string`
+
+图片地址
+
+## Returns
+
+`string`
+
+MIME 类型字符串
+
+lib/ai/shared/functions/mergeRequestHeaders.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / mergeRequestHeaders
+
+# Function: mergeRequestHeaders()
+
+> **mergeRequestHeaders**(`base`, `extra?`): `Record`\<`string`, `string`\>
+
+Defined in: lib/ai/shared.ts:97
+
+合并协议默认请求头与单次调用传入的自定义请求头
+
+## Parameters
+
+### base
+
+`Record`\<`string`, `string`\>
+
+协议默认请求头（键名小写）
+
+### extra?
+
+`HeadersLike`
+
+调用方在 RequestOptions.headers 中传入的请求头
+
+## Returns
+
+`Record`\<`string`, `string`\>
+
+合并后的请求头映射
+
+lib/ai/shared/functions/parseBase64DataUrl.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / parseBase64DataUrl
+
+# Function: parseBase64DataUrl()
+
+> **parseBase64DataUrl**(`url`): [`IParsedDataUrl`](../interfaces/IParsedDataUrl.md) \| `null`
+
+Defined in: lib/ai/shared.ts:174
+
+解析 base64 编码的 Data URL
+
+## Parameters
+
+### url
+
+`string`
+
+原始地址字符串
+
+## Returns
+
+[`IParsedDataUrl`](../interfaces/IParsedDataUrl.md) \| `null`
+
+解析成功返回 mimeType 与 base64 数据，否则返回 null
+
+lib/ai/shared/functions/parseJsonObject.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / parseJsonObject
+
+# Function: parseJsonObject()
+
+> **parseJsonObject**(`raw`): `Record`\<`string`, `unknown`\>
+
+Defined in: lib/ai/shared.ts:215
+
+将 Responses API 的工具参数 JSON 字符串解析为普通对象
+
+## Parameters
+
+### raw
+
+`unknown`
+
+原始参数字符串或对象
+
+## Returns
+
+`Record`\<`string`, `unknown`\>
+
+解析后的对象；解析失败或非对象时返回空对象
+
+lib/ai/shared/functions/readErrorBody.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / readErrorBody
+
+# Function: readErrorBody()
+
+> **readErrorBody**(`res`): `Promise`\<`unknown`\>
+
+Defined in: lib/ai/shared.ts:152
+
+读取非 2xx HTTP 响应体，优先按 JSON 解析以便保留结构化错误
+
+## Parameters
+
+### res
+
+`Response`
+
+Fetch 响应对象
+
+## Returns
+
+`Promise`\<`unknown`\>
+
+解析后的错误对象或原始文本
+
+lib/ai/shared/functions/readRequestId.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / readRequestId
+
+# Function: readRequestId()
+
+> **readRequestId**(`headers`): `string`
+
+Defined in: lib/ai/shared.ts:140
+
+从响应头中提取常见的上游追踪 ID
+
+## Parameters
+
+### headers
+
+`Headers`
+
+HTTP 响应头
+
+## Returns
+
+`string`
+
+追踪 ID，不存在时返回空串
+
+lib/ai/shared/functions/readSseEvents.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / readSseEvents
+
+# Function: readSseEvents()
+
+> **readSseEvents**(`body`): `AsyncGenerator`\<[`ISseEvent`](../interfaces/ISseEvent.md)\>
+
+Defined in: lib/ai/shared.ts:279
+
+按 WHATWG SSE 规范逐帧解析二进制响应流
+
+## Parameters
+
+### body
+
+`ReadableStream`\<`Uint8Array`\<`ArrayBufferLike`\>\>
+
+Fetch 响应体的 ReadableStream
+
+## Returns
+
+`AsyncGenerator`\<[`ISseEvent`](../interfaces/ISseEvent.md)\>
+
+异步迭代的 SSE 帧序列
+
+lib/ai/shared/index.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../index.md) / lib/ai/shared
+
+# lib/ai/shared
+
+## Interfaces
+
+- [IParsedDataUrl](interfaces/IParsedDataUrl.md)
+- [IProtocolContext](interfaces/IProtocolContext.md)
+- [IProtocolFailure](interfaces/IProtocolFailure.md)
+- [IProtocolSuccess](interfaces/IProtocolSuccess.md)
+- [ISseEvent](interfaces/ISseEvent.md)
+
+## Type Aliases
+
+- [TProtocolResult](type-aliases/TProtocolResult.md)
+
+## Functions
+
+- [buildRequestSignal](functions/buildRequestSignal.md)
+- [buildResponseObject](functions/buildResponseObject.md)
+- [guessImageMimeType](functions/guessImageMimeType.md)
+- [mergeRequestHeaders](functions/mergeRequestHeaders.md)
+- [parseBase64DataUrl](functions/parseBase64DataUrl.md)
+- [parseJsonObject](functions/parseJsonObject.md)
+- [readErrorBody](functions/readErrorBody.md)
+- [readRequestId](functions/readRequestId.md)
+- [readSseEvents](functions/readSseEvents.md)
+
+lib/ai/shared/interfaces/IParsedDataUrl.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / IParsedDataUrl
+
+# Interface: IParsedDataUrl
+
+Defined in: lib/ai/shared.ts:57
+
+解析后的 Data URL 图片内容
+
+## Properties
+
+### data
+
+> **data**: `string`
+
+Defined in: lib/ai/shared.ts:61
+
+Base64 编码正文
+
+***
+
+### mimeType
+
+> **mimeType**: `string`
+
+Defined in: lib/ai/shared.ts:59
+
+MIME 类型
+
+lib/ai/shared/interfaces/IProtocolContext.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / IProtocolContext
+
+# Interface: IProtocolContext
+
+Defined in: lib/ai/shared.ts:12
+
+协议适配器发起请求所需的连接上下文
+
+## Properties
+
+### endpoint
+
+> **endpoint**: `string`
+
+Defined in: lib/ai/shared.ts:14
+
+服务商接入点基础地址
+
+***
+
+### fetch
+
+> **fetch**: (`input`, `init?`) => `Promise`\<`Response`\>
+
+Defined in: lib/ai/shared.ts:18
+
+HTTP 请求实现（默认使用原生 fetch，可通过 opt.fetch 传入包装后的 lUndici.fetch 等自定义实现）
+
+#### Parameters
+
+##### input
+
+`string` \| `Request` \| `URL`
+
+##### init?
+
+`RequestInit`
+
+#### Returns
+
+`Promise`\<`Response`\>
+
+***
+
+### requestOptions?
+
+> `optional` **requestOptions?**: `RequestOptions`
+
+Defined in: lib/ai/shared.ts:22
+
+单次调用传入的请求选项
+
+***
+
+### secretKey
+
+> **secretKey**: `string`
+
+Defined in: lib/ai/shared.ts:16
+
+鉴权密钥
+
+***
+
+### timeout?
+
+> `optional` **timeout?**: `number`
+
+Defined in: lib/ai/shared.ts:20
+
+默认请求超时时间，单位毫秒
+
+lib/ai/shared/interfaces/IProtocolFailure.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / IProtocolFailure
+
+# Interface: IProtocolFailure
+
+Defined in: lib/ai/shared.ts:26
+
+协议适配器的统一失败返回结构
+
+## Properties
+
+### error
+
+> **error**: `unknown`
+
+Defined in: lib/ai/shared.ts:30
+
+原始错误对象、上游 JSON 或错误文本
+
+***
+
+### ok
+
+> **ok**: `false`
+
+Defined in: lib/ai/shared.ts:28
+
+请求是否成功
+
+***
+
+### requestId
+
+> **requestId**: `string`
+
+Defined in: lib/ai/shared.ts:34
+
+上游响应头中的追踪 ID
+
+***
+
+### status
+
+> **status**: `number`
+
+Defined in: lib/ai/shared.ts:32
+
+HTTP 状态码，无响应时为 0
+
+lib/ai/shared/interfaces/IProtocolSuccess.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / IProtocolSuccess
+
+# Interface: IProtocolSuccess\<T\>
+
+Defined in: lib/ai/shared.ts:38
+
+协议适配器的统一成功返回结构
+
+## Type Parameters
+
+### T
+
+`T`
+
+## Properties
+
+### data
+
+> **data**: `T`
+
+Defined in: lib/ai/shared.ts:42
+
+归一化后的响应对象或流
+
+***
+
+### ok
+
+> **ok**: `true`
+
+Defined in: lib/ai/shared.ts:40
+
+请求是否成功
+
+lib/ai/shared/interfaces/ISseEvent.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / ISseEvent
+
+# Interface: ISseEvent
+
+Defined in: lib/ai/shared.ts:49
+
+解析后的 SSE 单帧事件
+
+## Properties
+
+### data
+
+> **data**: `string`
+
+Defined in: lib/ai/shared.ts:53
+
+合并后的 data 载荷
+
+***
+
+### event
+
+> **event**: `string`
+
+Defined in: lib/ai/shared.ts:51
+
+事件名，未显式声明时为空串
+
+lib/ai/shared/type-aliases/TProtocolResult.md
+---
+
+[**Documents for @maiyunnet/kebab**](../../../../index.md)
+
+***
+
+[Documents for @maiyunnet/kebab](../../../../index.md) / [lib/ai/shared](../index.md) / TProtocolResult
+
+# Type Alias: TProtocolResult\<T\>
+
+> **TProtocolResult**\<`T`\> = [`IProtocolSuccess`](../interfaces/IProtocolSuccess.md)\<`T`\> \| [`IProtocolFailure`](../interfaces/IProtocolFailure.md)
+
+Defined in: lib/ai/shared.ts:46
+
+协议适配器调用结果
+
+## Type Parameters
+
+### T
+
+`T`
 
 lib/buffer/classes/Reader.md
 ---

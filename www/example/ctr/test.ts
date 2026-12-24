@@ -222,6 +222,8 @@ export default class extends sCtr.Ctr {
             `<br><a href="${this._config.const.urlBase}test/ai-stream">View "test/ai-stream"</a>`,
             `<br><a href="${this._config.const.urlBase}test/ai?action=chat">View "test/ai?action=chat"</a>`,
             `<br><a href="${this._config.const.urlBase}test/ai?action=response">View "test/ai?action=response"</a>`,
+            `<br><a href="${this._config.const.urlBase}test/ai?action=response&service=gemini">View "test/ai?action=response&service=gemini"</a>`,
+            `<br><a href="${this._config.const.urlBase}test/ai?action=response&service=ofox&protocol=anthropic">View "test/ai?action=response&service=ofox&protocol=anthropic"</a>`,
             `<br><a href="${this._config.const.urlBase}test/ai?action=text-to-image">View "test/ai?action=text-to-image"</a>`,
             `<br><a href="${this._config.const.urlBase}test/ai?action=image-to-image">View "test/ai?action=image-to-image"</a>`,
             `<br><a href="${this._config.const.urlBase}test/ai?action=text-to-video">View "test/ai?action=text-to-video"</a>`,
@@ -4967,13 +4969,18 @@ rtn.push(reader.readBCDString());</pre>${JSON.stringify(rtn)}`);
     public async ai(): Promise<string> {
         this.timeout = 60_000 * 10;
 
+        const serviceKey = this._get['service']?.toUpperCase() ?? 'ALICN';
+        const protocolKey = this._get['protocol']?.toUpperCase();
+        const protocol: lAi.EPROTOCOL | undefined = protocolKey && Object.hasOwn(lAi.EPROTOCOL, protocolKey)
+            ? (lAi.EPROTOCOL as any)[protocolKey]
+            : undefined;
         const echo = [`<pre>const ai = lAi.get(this, {
-    'service': lAi.ESERVICE.${lText.htmlescape(this._get['service']?.toUpperCase() ?? 'ALICN')},
+    'service': lAi.ESERVICE.${lText.htmlescape(serviceKey)},${protocol !== undefined && protocolKey ? `\n    'protocol': lAi.EPROTOCOL.${lText.htmlescape(protocolKey)},` : ''}
 });</pre>`];
 
         const ai = lAi.get(this, {
-            'service': (lAi.ESERVICE as any)[this._get['service']?.toUpperCase() ?? 'ALICN'] ?? lAi.ESERVICE.ALICN,
-            'endpoint': this._get['service'] === 'ofox' ? 'https://api.ofox.io/v1' : undefined,
+            'service': (lAi.ESERVICE as any)[serviceKey] ?? lAi.ESERVICE.ALICN,
+            ...(protocol !== undefined ? { 'protocol': protocol } : {}),
         });
 
         switch (this._get['action']) {
@@ -5126,7 +5133,24 @@ rtn.push(reader.readBCDString());</pre>${JSON.stringify(rtn)}`);
             }
             case 'response': {
                 // --- Responses API：多轮对话 + Function Calling + 数据库存储方案 ---
-                let model = ai.service === lAi.ESERVICE.ALICN ? 'qwen3.5-flash' : 'openai/gpt-5-nano';
+                let model = this._get['model'] ?? '';
+                if (!model) {
+                    if (ai.service === lAi.ESERVICE.ALICN) {
+                        model = 'qwen3.8-flash';
+                    }
+                    else if (ai.service === lAi.ESERVICE.GEMINI) {
+                        model = 'gemini-helium';
+                    }
+                    else if (ai.service === lAi.ESERVICE.ANTHROPIC) {
+                        model = 'claude-haiku-5-5';
+                    }
+                    else if (ai.service === lAi.ESERVICE.OFOX && ai.protocol === lAi.EPROTOCOL.ANTHROPIC) {
+                        model = 'anthropic/claude-haiku-5.5';
+                    }
+                    else {
+                        model = 'openai/gpt-6-luna';
+                    }
+                }
                 const responseInstructions = 'You are Kebab, a helpful assistant. Do not mention any model names or AI identity. Respond in Chinese.';
                 // --- 工具定义 ---
                 const responseTools: any[] = [
@@ -5180,13 +5204,15 @@ rtn.push(reader.readBCDString());</pre>${JSON.stringify(rtn)}`);
                             conversation.push({ 'role': 'assistant', 'content': data.output_text });
                             return data;
                         }
-                        // --- 将 function_call 追加到 conversation ---
+                        // --- 将 function_call 追加到 conversation（保留 Gemini 思考签名等扩展字段） ---
                         for (const call of calls) {
+                            const thoughtSig = (call as Record<string, any>)['thought_signature'];
                             conversation.push({
                                 'type': 'function_call',
                                 'name': call.name,
                                 'arguments': call.arguments,
                                 'call_id': call.call_id,
+                                ...(typeof thoughtSig === 'string' && thoughtSig ? { 'thought_signature': thoughtSig } : {}),
                             });
                         }
                         // --- 全部追加完后再统一执行工具，将结果追加到 conversation，再次调用 ---
@@ -5275,7 +5301,7 @@ rtn.push(reader.readBCDString());</pre>${JSON.stringify(rtn)}`);
                 }
             }
         }
-        return echo.join('') + '<br><br>' + this._getEnd();
+        return echo.join('') + '<br>' + this._getEnd();
     }
 
     public aiStream(): string {

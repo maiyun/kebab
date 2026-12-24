@@ -6,7 +6,7 @@
 
 # Interface: IOptions
 
-Defined in: [lib/ai.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L56)
+Defined in: [lib/ai.ts:70](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L70)
 
 选项
 
@@ -16,7 +16,7 @@ Defined in: [lib/ai.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > `optional` **endpoint?**: `string`
 
-Defined in: [lib/ai.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L60)
+Defined in: [lib/ai.ts:76](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L76)
 
 覆盖配置的接入点。百炼只填 API Host（域名）
 
@@ -26,7 +26,7 @@ Defined in: [lib/ai.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > `optional` **fetch?**: (`input`, `init?`) => `Promise`\<`Response`\>
 
-Defined in: [lib/ai.ts:64](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L64)
+Defined in: [lib/ai.ts:80](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L80)
 
 自定义 fetch 函数
 
@@ -46,11 +46,21 @@ Defined in: [lib/ai.ts:64](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 ***
 
+### protocol?
+
+> `optional` **protocol?**: [`EPROTOCOL`](../enumerations/EPROTOCOL.md)
+
+Defined in: [lib/ai.ts:74](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L74)
+
+接口协议，不传时按服务商使用默认协议
+
+***
+
 ### secretKey?
 
 > `optional` **secretKey?**: `string`
 
-Defined in: [lib/ai.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L62)
+Defined in: [lib/ai.ts:78](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L78)
 
 密钥
 
@@ -60,7 +70,7 @@ Defined in: [lib/ai.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > **service**: [`ESERVICE`](../enumerations/ESERVICE.md)
 
-Defined in: [lib/ai.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L58)
+Defined in: [lib/ai.ts:72](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L72)
 
 服务商 -
 
@@ -70,6 +80,6 @@ Defined in: [lib/ai.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/ai
 
 > `optional` **timeout?**: `number`
 
-Defined in: [lib/ai.ts:66](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L66)
+Defined in: [lib/ai.ts:82](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L82)
 
 请求超时，毫秒
