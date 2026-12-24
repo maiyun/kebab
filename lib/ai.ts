@@ -538,8 +538,9 @@ export class Ai {
             return result.data;
         }
         try {
+            const sanitizedBody = stripThoughtSignatures(body);
             return await this.link.responses.create(
-                body as openai.default.Responses.ResponseCreateParamsNonStreaming,
+                sanitizedBody as openai.default.Responses.ResponseCreateParamsNonStreaming,
                 options
             );
         }
@@ -1078,4 +1079,40 @@ function resolveEndpoint(override: string | undefined, configured: string | unde
         return trimmed;
     }
     return fallback;
+}
+
+/**
+ * --- 发送至 OpenAI 协议前剥离跨协议持久化的 thought_signature 字段 ---
+ * 仅当 input 数组中实际存在该字段时才浅拷贝，避免热路径无谓分配。
+ * @param body OpenAI Responses 请求体
+ * @returns 清理后的请求体
+ */
+function stripThoughtSignatures(
+    body: openai.default.Responses.ResponseCreateParams
+): openai.default.Responses.ResponseCreateParams {
+    if (!Array.isArray(body.input)) {
+        return body;
+    }
+    let hasSig = false;
+    for (const item of body.input) {
+        if (item && typeof item === 'object' && 'thought_signature' in item) {
+            hasSig = true;
+            break;
+        }
+    }
+    if (!hasSig) {
+        return body;
+    }
+    const cleaned = body.input.map(item => {
+        if (!item || typeof item !== 'object' || !('thought_signature' in item)) {
+            return item;
+        }
+        const copy = { ...(item as unknown as Record<string, unknown>) };
+        delete copy['thought_signature'];
+        return copy as unknown as openai.default.Responses.ResponseInputItem;
+    });
+    return {
+        ...body,
+        'input': cleaned,
+    };
 }

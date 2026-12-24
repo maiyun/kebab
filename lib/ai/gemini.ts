@@ -24,6 +24,9 @@ const MODERATION_REASONS = new Set([
 /** --- Interactions API 支持的 thinking_level 档位 --- */
 const VALID_THINKING_LEVELS = new Set(['minimal', 'low', 'medium', 'high', 'xhigh']);
 
+/** --- Google 官方跨模型迁移/无签名工具历史回放哨兵值 --- */
+const SKIP_THOUGHT_SIGNATURE_VALIDATOR = 'skip_thought_signature_validator';
+
 /** --- Interactions API usage 结构子集（同时兼容新旧字段名） --- */
 interface IGeminiInteractionUsage {
     'prompt_tokens'?: number;
@@ -223,16 +226,25 @@ function buildInteractionRequest(
                 if (callId && name) {
                     callIdToName.set(callId, name);
                 }
-                const thoughtSig = typeof item['thought_signature'] === 'string'
+                const rawSig = typeof item['thought_signature'] === 'string'
                     ? item['thought_signature']
                     : (typeof item['signature'] === 'string' ? item['signature'] : '');
-                if (thoughtSig && thoughtSig !== lastEmittedThoughtSig) {
+                const geminiSig = isForeignThoughtSignature(rawSig) ? '' : rawSig;
+                if (geminiSig && geminiSig !== lastEmittedThoughtSig) {
                     // --- Interactions step_list 要求将思考签名作为前置 thought 步骤回传 ---
                     steps.push({
                         'type': 'thought',
-                        'signature': thoughtSig,
+                        'signature': geminiSig,
                     });
-                    lastEmittedThoughtSig = thoughtSig;
+                    lastEmittedThoughtSig = geminiSig;
+                }
+                else if (!geminiSig && !lastEmittedThoughtSig) {
+                    // --- 跨模型历史缺少 Gemini 签名时使用官方哨兵值跳过校验（同轮并行调用仅首条附带） ---
+                    steps.push({
+                        'type': 'thought',
+                        'signature': SKIP_THOUGHT_SIGNATURE_VALIDATOR,
+                    });
+                    lastEmittedThoughtSig = SKIP_THOUGHT_SIGNATURE_VALIDATOR;
                 }
                 steps.push({
                     'type': 'function_call',
@@ -262,15 +274,16 @@ function buildInteractionRequest(
             }
 
             if (itemType === 'reasoning') {
-                const thoughtSig = typeof item['thought_signature'] === 'string'
+                const rawSig = typeof item['thought_signature'] === 'string'
                     ? item['thought_signature']
                     : (typeof item['signature'] === 'string' ? item['signature'] : '');
-                if (thoughtSig && thoughtSig !== lastEmittedThoughtSig) {
+                const geminiSig = isForeignThoughtSignature(rawSig) ? '' : rawSig;
+                if (geminiSig && geminiSig !== lastEmittedThoughtSig) {
                     steps.push({
                         'type': 'thought',
-                        'signature': thoughtSig,
+                        'signature': geminiSig,
                     });
-                    lastEmittedThoughtSig = thoughtSig;
+                    lastEmittedThoughtSig = geminiSig;
                 }
                 continue;
             }
@@ -557,6 +570,22 @@ function extractThoughtText(item: Record<string, unknown>): string {
         return item['text'];
     }
     return '';
+}
+
+/**
+ * --- 判断签名是否属于其他协议（如 Anthropic 编码信封），避免跨厂商误发 ---
+ * @param sig 签名字符串
+ * @returns 属于外部协议返回 true
+ */
+function isForeignThoughtSignature(sig: string): boolean {
+    if (!sig.startsWith('{')) {
+        return false;
+    }
+    const parsed = lText.parseJson<Record<string, unknown>>(sig);
+    if (!parsed || typeof parsed !== 'object') {
+        return false;
+    }
+    return parsed['kebab_anthropic_thinking'] === 1;
 }
 
 /**

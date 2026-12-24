@@ -292,7 +292,7 @@ function buildAnthropicRequest(
                 const sigField = typeof item['thought_signature'] === 'string'
                     ? item['thought_signature']
                     : (typeof item['signature'] === 'string' ? item['signature'] : '');
-                const blocks = decodeThinkingReplay(sigField, extractReasoningSummary(item['summary']));
+                const blocks = decodeThinkingReplay(sigField);
                 if (blocks.length > 0) {
                     appendThinkingBlocks(blocks);
                 }
@@ -305,7 +305,7 @@ function buildAnthropicRequest(
                     : (typeof item['signature'] === 'string' ? item['signature'] : '');
                 if (sigField) {
                     // --- Anthropic 启用思考时要求 tool_use 前必须原样回放带签名的 thinking 块 ---
-                    appendThinkingBlocks(decodeThinkingReplay(sigField, ''));
+                    appendThinkingBlocks(decodeThinkingReplay(sigField));
                 }
                 const callId = typeof item['call_id'] === 'string'
                     ? item['call_id']
@@ -420,62 +420,39 @@ function encodeThinkingReplay(blocks: IThinkingReplayBlock[]): string {
 
 /**
  * --- 将 thought_signature 还原为 Anthropic 可回放的 thinking / redacted_thinking 块列表 ---
- * @param raw 签名字段原始字符串（支持本模块编码的 JSON 或裸签名串）
- * @param fallbackThinking 裸签名串场景下来自 reasoning.summary 的思考正文
+ * 仅还原带有本模块 Anthropic 标记的思考块，自动忽略来自 Gemini 等其他厂商的裸签名以防验签报错。
+ * @param raw 签名字段原始字符串
  * @returns 可回放的思考块数组
  */
-function decodeThinkingReplay(raw: string, fallbackThinking: string): IThinkingReplayBlock[] {
-    if (!raw) {
+function decodeThinkingReplay(raw: string): IThinkingReplayBlock[] {
+    if (!raw.startsWith('{')) {
         return [];
     }
-    if (raw.startsWith('{')) {
-        const parsed = lText.parseJson<Record<string, unknown>>(raw);
-        if (parsed && parsed['kebab_anthropic_thinking'] === 1 && Array.isArray(parsed['blocks'])) {
-            const out: IThinkingReplayBlock[] = [];
-            for (const entry of parsed['blocks']) {
-                if (!entry || typeof entry !== 'object') {
-                    continue;
-                }
-                const rec = entry as Record<string, unknown>;
-                if (rec['type'] === 'redacted_thinking' && typeof rec['data'] === 'string' && rec['data']) {
-                    out.push({ 'type': 'redacted_thinking', 'data': rec['data'] });
-                }
-                else if (rec['type'] === 'thinking' && typeof rec['signature'] === 'string' && rec['signature']) {
-                    out.push({
-                        'type': 'thinking',
-                        'thinking': typeof rec['thinking'] === 'string' ? rec['thinking'] : '',
-                        'signature': rec['signature'],
-                    });
-                }
-            }
-            if (out.length > 0) {
-                return out;
-            }
+    const parsed = lText.parseJson<Record<string, unknown>>(raw);
+    if (!parsed || typeof parsed !== 'object') {
+        return [];
+    }
+    if (parsed['kebab_anthropic_thinking'] !== 1 || !Array.isArray(parsed['blocks'])) {
+        return [];
+    }
+    const out: IThinkingReplayBlock[] = [];
+    for (const entry of parsed['blocks']) {
+        if (!entry || typeof entry !== 'object') {
+            continue;
+        }
+        const rec = entry as Record<string, unknown>;
+        if (rec['type'] === 'redacted_thinking' && typeof rec['data'] === 'string' && rec['data']) {
+            out.push({ 'type': 'redacted_thinking', 'data': rec['data'] });
+        }
+        else if (rec['type'] === 'thinking' && typeof rec['signature'] === 'string' && rec['signature']) {
+            out.push({
+                'type': 'thinking',
+                'thinking': typeof rec['thinking'] === 'string' ? rec['thinking'] : '',
+                'signature': rec['signature'],
+            });
         }
     }
-    return [{
-        'type': 'thinking',
-        'thinking': fallbackThinking,
-        'signature': raw,
-    }];
-}
-
-/**
- * --- 从 reasoning.summary 提取思考摘要正文 ---
- * @param summary Responses reasoning 项的 summary 数组
- * @returns 拼接后的文本
- */
-function extractReasoningSummary(summary: unknown): string {
-    if (!Array.isArray(summary)) {
-        return '';
-    }
-    const parts: string[] = [];
-    for (const item of summary) {
-        if (item && typeof item === 'object' && typeof (item as Record<string, unknown>)['text'] === 'string') {
-            parts.push((item as Record<string, unknown>)['text'] as string);
-        }
-    }
-    return parts.join('');
+    return out;
 }
 
 /**

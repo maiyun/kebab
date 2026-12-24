@@ -394,3 +394,80 @@ test('Anthropic native streaming SSE emits Responses stream events', async () =>
     assert.equal(completed.response.usage.output_tokens, 15);
     assert.equal(completed.response.usage.total_tokens, 35);
 });
+
+test('Cross-protocol history switching isolates and falls back thought_signature safely', async () => {
+    const anthSig = JSON.stringify({
+        'kebab_anthropic_thinking': 1,
+        'blocks': [{ 'type': 'thinking', 'thinking': 'Anthropic thought', 'signature': 'sig_a' }],
+    });
+
+    // 1. OpenAI strips thought_signature from input items
+    let openAiBody = null;
+    const openAi = lAi.get({ 'skey': 'o-key' }, {
+        'service': lAi.ESERVICE.OFOX,
+        'fetch': async (_url, init) => {
+            openAiBody = JSON.parse(String(init?.body ?? '{}'));
+            return Response.json({ 'id': 'resp_o', 'object': 'response', 'status': 'completed', 'output': [], 'output_text': 'ok' });
+        },
+    });
+    await openAi.response({
+        'model': 'openai/gpt-6-luna',
+        'input': [
+            { 'type': 'message', 'role': 'user', 'content': 'hi' },
+            { 'type': 'function_call', 'call_id': 'c1', 'name': 'f1', 'arguments': '{}', 'thought_signature': 'gem_sig' },
+            { 'type': 'function_call_output', 'call_id': 'c1', 'output': 'ok' },
+        ],
+    });
+    assert.equal('thought_signature' in openAiBody.input[1], false);
+
+    // 2. Gemini falls back to skip_thought_signature_validator when missing or foreign (Anthropic) signature
+    let geminiBody = null;
+    const geminiAi = lAi.get({ 'skey': 'g-key' }, {
+        'service': lAi.ESERVICE.GEMINI,
+        'fetch': async (_url, init) => {
+            geminiBody = JSON.parse(String(init?.body ?? '{}'));
+            return Response.json({ 'id': 'int_g', 'status': 'completed', 'steps': [] });
+        },
+    });
+    await geminiAi.response({
+        'model': 'gemini-helium',
+        'input': [
+            { 'type': 'message', 'role': 'user', 'content': 'hi' },
+            { 'type': 'function_call', 'call_id': 'c1', 'name': 'f1', 'arguments': '{}' },
+            { 'type': 'function_call', 'call_id': 'c2', 'name': 'f2', 'arguments': '{}', 'thought_signature': anthSig },
+            { 'type': 'function_call_output', 'call_id': 'c1', 'output': '1' },
+            { 'type': 'function_call_output', 'call_id': 'c2', 'output': '2' },
+        ],
+    });
+    assert.deepEqual(geminiBody.input.map(s => s.type), [
+        'user_input',
+        'thought',
+        'function_call',
+        'function_call',
+        'function_result',
+        'function_result',
+    ]);
+    assert.equal(geminiBody.input[1].signature, 'skip_thought_signature_validator');
+
+    // 3. Anthropic ignores bare Gemini thought_signature instead of sending an invalid thinking block
+    let anthBody = null;
+    const anthAi = lAi.get({ 'skey': 'a-key' }, {
+        'service': lAi.ESERVICE.ANTHROPIC,
+        'fetch': async (_url, init) => {
+            anthBody = JSON.parse(String(init?.body ?? '{}'));
+            return Response.json({ 'id': 'msg_a', 'type': 'message', 'content': [{ 'type': 'text', 'text': 'ok' }] });
+        },
+    });
+    await anthAi.response({
+        'model': 'claude-haiku-5-5',
+        'input': [
+            { 'type': 'message', 'role': 'user', 'content': 'hi' },
+            { 'type': 'function_call', 'call_id': 'c1', 'name': 'f1', 'arguments': '{}', 'thought_signature': 'raw_gemini_sig' },
+            { 'type': 'function_call_output', 'call_id': 'c1', 'output': 'ok' },
+            { 'type': 'message', 'role': 'assistant', 'content': 'done' },
+            { 'type': 'message', 'role': 'user', 'content': 'next' },
+        ],
+    });
+    assert.equal(anthBody.messages[1].content.length, 1);
+    assert.equal(anthBody.messages[1].content[0].type, 'tool_use');
+});
