@@ -146,7 +146,7 @@ Defined in: [lib/ai.ts:453](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **embedding**(`body`, `options?`): `Promise`\<`false` \| `APIPromise`\<`CreateEmbeddingResponse`\>\>
 
-Defined in: [lib/ai.ts:562](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L562)
+Defined in: [lib/ai.ts:563](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L563)
 
 创建文本向量，支持传入 AbortSignal 等请求选项
 
@@ -193,7 +193,7 @@ Defined in: [lib/ai.ts:289](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **image**(`opt`): `Promise`\<`false` \| \{ `list`: `object`[]; `request`: `string`; `seed`: `number`; \}\>
 
-Defined in: [lib/ai.ts:587](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L587)
+Defined in: [lib/ai.ts:588](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L588)
 
 生成图像，不支持 GEMINI、GROK 服务商
 
@@ -257,7 +257,7 @@ Defined in: [lib/ai.ts:587](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **poll**(`opt`): `Promise`\<`false` \| \{ `add?`: `number`; `end?`: `number`; `error?`: `string`; `start?`: `number`; `status`: `"FAILED"` \| `"PENDING"` \| `"RUNNING"` \| `"SUCCEEDED"` \| `"CANCELED"` \| `"UNKNOWN"`; `task`: `string`; `url?`: `string`; \}\>
 
-Defined in: [lib/ai.ts:979](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L979)
+Defined in: [lib/ai.ts:980](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L980)
 
 轮询任务
 
@@ -345,7 +345,7 @@ Defined in: [lib/ai.ts:495](https://github.com/maiyunnet/kebab/blob/master/lib/a
 
 > **video**(`opt`): `Promise`\<`false` \| \{ `request`: `string`; `seed`: `number`; `status`: `"FAILED"` \| `"PENDING"` \| `"RUNNING"` \| `"SUCCEEDED"` \| `"CANCELED"` \| `"UNKNOWN"`; `task`: `string`; \}\>
 
-Defined in: [lib/ai.ts:796](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L796)
+Defined in: [lib/ai.ts:797](https://github.com/maiyunnet/kebab/blob/master/lib/ai.ts#L797)
 
 异步生成视频，仅支持 ALICN、ALIAS、ALINE
 

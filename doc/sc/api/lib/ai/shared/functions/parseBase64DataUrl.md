@@ -8,7 +8,7 @@
 
 > **parseBase64DataUrl**(`url`): [`IParsedDataUrl`](../interfaces/IParsedDataUrl.md) \| `null`
 
-Defined in: lib/ai/shared.ts:174
+Defined in: [lib/ai/shared.ts:174](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L174)
 
 解析 base64 编码的 Data URL
 

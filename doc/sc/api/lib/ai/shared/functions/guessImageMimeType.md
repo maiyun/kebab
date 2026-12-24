@@ -8,7 +8,7 @@
 
 > **guessImageMimeType**(`url`): `string`
 
-Defined in: lib/ai/shared.ts:190
+Defined in: [lib/ai/shared.ts:190](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L190)
 
 按扩展名粗略推断图片 MIME 类型，无法识别时回退 image/jpeg
 

@@ -8,7 +8,7 @@
 
 > **buildResponseObject**(`opt`): `Response`
 
-Defined in: lib/ai/shared.ts:234
+Defined in: [lib/ai/shared.ts:234](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L234)
 
 构造归一化后的 OpenAI Responses 对象
 

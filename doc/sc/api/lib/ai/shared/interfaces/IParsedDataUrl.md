@@ -6,7 +6,7 @@
 
 # Interface: IParsedDataUrl
 
-Defined in: lib/ai/shared.ts:57
+Defined in: [lib/ai/shared.ts:57](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L57)
 
 解析后的 Data URL 图片内容
 
@@ -16,7 +16,7 @@ Defined in: lib/ai/shared.ts:57
 
 > **data**: `string`
 
-Defined in: lib/ai/shared.ts:61
+Defined in: [lib/ai/shared.ts:61](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L61)
 
 Base64 编码正文
 
@@ -26,6 +26,6 @@ Base64 编码正文
 
 > **mimeType**: `string`
 
-Defined in: lib/ai/shared.ts:59
+Defined in: [lib/ai/shared.ts:59](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L59)
 
 MIME 类型

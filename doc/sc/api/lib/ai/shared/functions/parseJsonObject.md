@@ -8,7 +8,7 @@
 
 > **parseJsonObject**(`raw`): `Record`\<`string`, `unknown`\>
 
-Defined in: lib/ai/shared.ts:215
+Defined in: [lib/ai/shared.ts:215](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L215)
 
 将 Responses API 的工具参数 JSON 字符串解析为普通对象
 

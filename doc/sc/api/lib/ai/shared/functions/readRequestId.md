@@ -8,7 +8,7 @@
 
 > **readRequestId**(`headers`): `string`
 
-Defined in: lib/ai/shared.ts:140
+Defined in: [lib/ai/shared.ts:140](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L140)
 
 从响应头中提取常见的上游追踪 ID
 

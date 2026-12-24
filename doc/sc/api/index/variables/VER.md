@@ -6,7 +6,7 @@
 
 # Variable: VER
 
-> `const` **VER**: `"11.12.0"` = `'11.12.0'`
+> `const` **VER**: `"11.13.0"` = `'11.13.0'`
 
 Defined in: [index.ts:10](https://github.com/maiyunnet/kebab/blob/master/index.ts#L10)
 

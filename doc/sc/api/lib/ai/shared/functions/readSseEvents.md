@@ -8,7 +8,7 @@
 
 > **readSseEvents**(`body`): `AsyncGenerator`\<[`ISseEvent`](../interfaces/ISseEvent.md)\>
 
-Defined in: lib/ai/shared.ts:279
+Defined in: [lib/ai/shared.ts:279](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L279)
 
 按 WHATWG SSE 规范逐帧解析二进制响应流
 

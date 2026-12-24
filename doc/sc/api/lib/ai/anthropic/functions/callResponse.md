@@ -8,10 +8,11 @@
 
 > **callResponse**(`ctx`, `body`): `Promise`\<[`TProtocolResult`](../../shared/type-aliases/TProtocolResult.md)\<`Response` \| `AsyncIterable`\<`ResponseStreamEvent`, `any`, `any`\>\>\>
 
-Defined in: lib/ai/anthropic.ts:79
+Defined in: [lib/ai/anthropic.ts:95](https://github.com/maiyunnet/kebab/blob/master/lib/ai/anthropic.ts#L95)
 
-通过 Anthropic Messages 原生 REST 协议执行 Responses API 请求
-同时支持非流式与 SSE 流式；流式调用在 HTTP 建连失败时直接返回失败结果。
+通过 Anthropic Messages 原生 REST 协议（/v1/messages）执行 Responses API 请求
+启用最新 Adaptive Thinking（thinking.type = 'adaptive' + output_config.effort），
+并自动捕获与原样回放多轮工具调用所需的 thinking / redacted_thinking 签名块。
 
 ## Parameters
 

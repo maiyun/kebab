@@ -8,7 +8,7 @@
 
 > **buildRequestSignal**(`defaultTimeout?`, `requestOptions?`): `AbortSignal` \| `undefined`
 
-Defined in: lib/ai/shared.ts:70
+Defined in: [lib/ai/shared.ts:70](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L70)
 
 组合超时信号与调用方传入的 AbortSignal
 

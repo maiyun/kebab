@@ -8,7 +8,7 @@
 
 > **readErrorBody**(`res`): `Promise`\<`unknown`\>
 
-Defined in: lib/ai/shared.ts:152
+Defined in: [lib/ai/shared.ts:152](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L152)
 
 读取非 2xx HTTP 响应体，优先按 JSON 解析以便保留结构化错误
 

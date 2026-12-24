@@ -8,7 +8,7 @@
 
 > **mergeRequestHeaders**(`base`, `extra?`): `Record`\<`string`, `string`\>
 
-Defined in: lib/ai/shared.ts:97
+Defined in: [lib/ai/shared.ts:97](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L97)
 
 合并协议默认请求头与单次调用传入的自定义请求头
 

@@ -6,7 +6,7 @@
 
 # Interface: IProtocolSuccess\<T\>
 
-Defined in: lib/ai/shared.ts:38
+Defined in: [lib/ai/shared.ts:38](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L38)
 
 协议适配器的统一成功返回结构
 
@@ -22,7 +22,7 @@ Defined in: lib/ai/shared.ts:38
 
 > **data**: `T`
 
-Defined in: lib/ai/shared.ts:42
+Defined in: [lib/ai/shared.ts:42](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L42)
 
 归一化后的响应对象或流
 
@@ -32,6 +32,6 @@ Defined in: lib/ai/shared.ts:42
 
 > **ok**: `true`
 
-Defined in: lib/ai/shared.ts:40
+Defined in: [lib/ai/shared.ts:40](https://github.com/maiyunnet/kebab/blob/master/lib/ai/shared.ts#L40)
 
 请求是否成功
