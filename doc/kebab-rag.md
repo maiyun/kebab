@@ -2068,7 +2068,7 @@ index/variables/VER.md
 
 # Variable: VER
 
-> `const` **VER**: `"11.13.0"` = `'11.13.0'`
+> `const` **VER**: `"11.13.1"` = `'11.13.1'`
 
 Defined in: [index.ts:10](https://github.com/maiyunnet/kebab/blob/master/index.ts#L10)
 
@@ -120619,7 +120619,7 @@ Defined in: [lib/db/pool.ts:196](https://github.com/maiyunnet/kebab/blob/master/
 
 > **getQueries**(): `number`
 
-Defined in: [lib/db/pool.ts:389](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L389)
+Defined in: [lib/db/pool.ts:443](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L443)
 
 获取 SQL 执行次数
 
