@@ -68,10 +68,11 @@ test('Pool routes conservatively: default primary, opt.read to replica(s), inher
                 'name': 'app',
                 'user': 'app_user',
                 'pwd': 'secret',
+                'tls': true,
             },
             'read': [
                 { 'host': '10.0.0.2' },
-                { 'host': '10.0.0.3', 'port': 5433, 'user': 'ro_user' },
+                { 'host': '10.0.0.3', 'port': 5433, 'user': 'ro_user', 'tls': false },
                 { 'host': '' },
             ],
         },
@@ -117,12 +118,14 @@ test('Pool routes conservatively: default primary, opt.read to replica(s), inher
             assert.equal(target.name, 'app');
             assert.equal(target.user, 'app_user');
             assert.equal(target.pwd, 'secret');
+            assert.equal(target.tls, true);
         }
         else if (target.host === '10.0.0.3') {
             assert.equal(target.port, 5433);
             assert.equal(target.name, 'app');
             assert.equal(target.user, 'ro_user');
             assert.equal(target.pwd, 'secret');
+            assert.equal(target.tls, false);
         }
         else {
             assert.fail(`unexpected read host: ${target.host}`);

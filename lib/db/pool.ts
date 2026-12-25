@@ -1,3 +1,4 @@
+import type * as tls from 'node:tls';
 import * as mysql2 from 'mysql2/promise';
 import * as pg from 'pg';
 
@@ -5,6 +6,7 @@ import * as kebab from '#kebab/index.js';
 import * as lCore from '#kebab/lib/core.js';
 import * as lTime from '#kebab/lib/time.js';
 import * as lSql from '#kebab/lib/sql.js';
+import * as lText from '#kebab/lib/text.js';
 import * as lDb from '#kebab/lib/db.js';
 import * as sCtr from '#kebab/sys/ctr.js';
 
@@ -17,8 +19,33 @@ const connections: Connection[] = [];
 /** --- 开启事务最大尝试次数：首次尝试加一次换连接重试 --- */
 const BEGIN_TRANSACTION_MAX_ATTEMPTS = 2;
 
-/** --- 创建连接最大尝试次数：首次尝试加两次瞬时故障重试 --- */
-const CREATE_CONNECTION_MAX_ATTEMPTS = 3;
+/** --- 瞬时拒绝连接的最大尝试次数：首次尝试加一次短重试 --- */
+const CREATE_CONNECTION_MAX_ATTEMPTS = 2;
+
+/** --- 默认 PREFERRED 模式下记录服务端不支持 SSL 的缓存有效期（10 分钟） --- */
+const PLAIN_FALLBACK_TTL_MS = 600_000;
+
+/** --- 建连连续失败后的指数退避冷却阶梯（毫秒） --- */
+const CONNECT_BACKOFF_MS = [2_000, 5_000, 15_000, 30_000];
+
+/** --- 建连失败记录冷却结束后的清理宽限期（5 分钟） --- */
+const CONNECT_FAILURE_EXPIRE_MS = 300_000;
+
+/** --- 默认模式下已确认不支持 SSL 的目标缓存，键为 service|host|port，值为写入时间戳（ms） --- */
+const plainFallbackTargets = new Map<string, number>();
+
+/** --- 目标维度的建连失败退避状态，防止重启或握手异常时高频撞库触发主机封禁与日志刷屏 --- */
+interface IConnectFailureState {
+    /** --- 连续建连失败次数 --- */
+    'failures': number;
+    /** --- 冷却截止时间戳（ms） --- */
+    'cooldownUntil': number;
+    /** --- 冷却到期后是否已有单次探活建连正在进行 --- */
+    'probing': boolean;
+}
+
+/** --- 按连接目标维度维护的建连退避表 --- */
+const connectFailures = new Map<string, IConnectFailureState>();
 
 /** --- 连接信息 --- */
 export interface IConnectionInfo {
@@ -113,6 +140,17 @@ async function checkConnection(): Promise<void> {
         await connection.end();
         connections.splice(i, 1);
         --i;
+    }
+    const nowMs = Date.now();
+    for (const [key, cachedAt] of plainFallbackTargets) {
+        if (nowMs - cachedAt >= PLAIN_FALLBACK_TTL_MS) {
+            plainFallbackTargets.delete(key);
+        }
+    }
+    for (const [key, state] of connectFailures) {
+        if (!state.probing && nowMs >= state.cooldownUntil + CONNECT_FAILURE_EXPIRE_MS) {
+            connectFailures.delete(key);
+        }
     }
     setTimeout(function() {
         checkConnection().catch(e => { lCore.display('[DB][checkConnection]', e); });
@@ -262,11 +300,11 @@ export class Pool {
     }
 
     /**
-     * --- 获取一个连接，自动变为 using 状态；连接失败会返回 null ---
+     * --- 获取一个连接，自动变为 using 状态；连接失败或在建连退避冷却期内返回 null ---
      * @param targetEtc 目标连接配置，默认使用主库
      */
     private async _getConnection(targetEtc: kebab.IConfigDb = this._etc): Promise<Connection | null> {
-        let conn: Connection | null = null;
+        const targetTlsKey = getTlsKey(targetEtc.tls);
         for (const connection of connections) {
             const etc = connection.getEtc();
             const service = connection.getService();
@@ -275,6 +313,7 @@ export class Pool {
                 (etc.port !== targetEtc.port) ||
                 (etc.name !== targetEtc.name) ||
                 (etc.user !== targetEtc.user) ||
+                (getTlsKey(etc.tls) !== targetTlsKey) ||
                 (service !== this._service)
             ) {
                 // --- 配置项连接项不匹配 ---
@@ -285,100 +324,117 @@ export class Pool {
                 continue;
             }
             // --- 匹配且可用 ---
-            conn = connection;
-            break;
+            return connection;
         }
-        if (!conn) {
-            // --- 没有找到合适的连接，创建一个 ---
-            loop: for (let i = 0; i < CREATE_CONNECTION_MAX_ATTEMPTS; ++i) {
-                try {
-                    switch (this._service) {
-                        case lDb.ESERVICE.MYSQL: {
-                            // --- MYSQL ---
-                            const link = await mysql2.createConnection({
-                                'host': targetEtc.host,
-                                'port': targetEtc.port,
-                                'charset': targetEtc.charset,
-                                'database': targetEtc.name,
-                                'user': targetEtc.user,
-                                'password': targetEtc.pwd,
-                                'connectTimeout': 3_000,
-                                typeCast: (field, next) => {
-                                    if (field.type !== 'GEOMETRY') {
-                                        return next();
-                                    }
-                                    const geo = field.geometry();
-                                    if (!geo) {
-                                        return null;
-                                    }
-                                    if (!Array.isArray(geo)) {
-                                        return geo;
-                                    }
-                                    if (geo[0].x && geo[0].y) {
-                                        return geo;
-                                    }
-                                    return geo[0];
-                                },
-                            });
-                            const c = new Connection(targetEtc, link);
-                            c.using();
-                            link.on('error', function(err: mysql2.QueryError): void {
-                                c.setLost();
-                                if (err.code !== 'PROTOCOL_CONNECTION_LOST' && err.code !== 'ECONNRESET') {
-                                    lCore.debug('[DB][_getConnection][MYSQL][error]', err);
-                                    lCore.log({}, '[DB][_getConnection][MYSQL][error] ' + err.message, '-error');
-                                }
-                            }).on('end', () => {
-                                // lCore.debug('[DB][_getConnection] connection end.');
-                                c.setLost();
-                            }).on('close', () => {
-                                c.setLost();
-                            });
-                            conn = c;
-                            connections.push(conn);
-                            break loop;
-                        }
-                        case lDb.ESERVICE.PGSQL: {
-                            // --- PGSQL ---
-                            const link = new pg.Client({
-                                'host': targetEtc.host,
-                                'port': targetEtc.port,
-                                'database': targetEtc.name,
-                                'user': targetEtc.user,
-                                'password': targetEtc.pwd,
-                                'connectionTimeoutMillis': 3_000,
-                            });
-                            await link.connect();
-                            const c = new Connection(targetEtc, link);
-                            c.using();
-                            link.on('error', err => {
-                                c.setLost();
-                                lCore.debug('[DB][_getConnection][PGSQL][error]', err);
-                                lCore.log({}, '[DB][_getConnection][PGSQL][error] ' + err.message, '-error');
-                            }).on('end', () => {
-                                c.setLost();
-                            });
-                            conn = c;
-                            connections.push(conn);
-                            break loop;
-                        }
-                    }
+
+        // --- 建连退避门控：冷却期内直接拒绝，冷却到期后仅放行单次探活防止并发惊群 ---
+        const now = Date.now();
+        const targetKey = `${this._service}|${targetEtc.host}|${targetEtc.port}|${targetEtc.name ?? ''}|${targetEtc.user}|${targetTlsKey}`;
+        const failState = connectFailures.get(targetKey);
+        let probing = false;
+        if (failState) {
+            if (now < failState.cooldownUntil || failState.probing) {
+                return null;
+            }
+            failState.probing = true;
+            probing = true;
+        }
+
+        // --- 默认 PREFERRED 模式检查端点是否仍在明文回退有效期内 ---
+        const endpointKey = `${this._service}|${targetEtc.host}|${targetEtc.port}`;
+        const isPreferredTls = targetEtc.tls === undefined;
+        let preferPlain = false;
+        if (isPreferredTls) {
+            const cachedAt = plainFallbackTargets.get(endpointKey);
+            if (cachedAt !== undefined) {
+                if (now - cachedAt < PLAIN_FALLBACK_TTL_MS) {
+                    preferPlain = true;
                 }
-                catch (err: unknown) {
-                    const message = err instanceof Error ? err.message : String(err);
-                    const transient = ['ETIMEOUT', 'EHOSTUNREACH', 'ECONNREFUSED'].some(code => message.includes(code));
-                    if (transient && i < CREATE_CONNECTION_MAX_ATTEMPTS - 1) {
-                        await lCore.sleep(300);
-                        continue;
-                    }
-                    const msg = `[DB][_getConnection][${lDb.ESERVICE[this._service]}] ${message}(${targetEtc.host}:${targetEtc.port})`;
-                    lCore.debug(msg);
-                    lCore.log({}, msg, '-error');
-                    break;
+                else {
+                    plainFallbackTargets.delete(endpointKey);
                 }
             }
         }
-        return conn;
+
+        let sslSwitched = false;
+        const maxAttempts = probing ? 1 : CREATE_CONNECTION_MAX_ATTEMPTS;
+
+        for (let attempt = 0; attempt < maxAttempts;) {
+            let sslOpt: tls.ConnectionOptions | false;
+            if (targetEtc.tls === false) {
+                sslOpt = false;
+            }
+            else if (targetEtc.tls === true) {
+                sslOpt = { 'rejectUnauthorized': true };
+            }
+            else if (typeof targetEtc.tls === 'object' && targetEtc.tls !== null) {
+                // --- 浅拷贝配置对象，避免 mysql2/pg 原地修改调用方配置 ---
+                sslOpt = { ...targetEtc.tls };
+            }
+            else {
+                sslOpt = preferPlain ? false : { 'rejectUnauthorized': false };
+            }
+
+            try {
+                const conn = await createDriverConnection(this._service, targetEtc, sslOpt);
+                connectFailures.delete(targetKey);
+                connections.push(conn);
+                return conn;
+            }
+            catch (err: unknown) {
+                const code = typeof err === 'object' && err !== null && 'code' in err ? String(err.code) : '';
+                const errno = typeof err === 'object' && err !== null && 'errno' in err ? Number(err.errno) : 0;
+                const message = err instanceof Error ? err.message : String(err);
+
+                // --- 默认 PREFERRED 模式：服务端明确不支持 SSL 时无感回退明文，不计入失败冷却 ---
+                const noSslSupport = this._service === lDb.ESERVICE.MYSQL
+                    ? (code === 'HANDSHAKE_NO_SSL_SUPPORT' || message.includes('Server does not support secure connection'))
+                    : message.includes('The server does not support SSL connections');
+                if (isPreferredTls && !preferPlain && !sslSwitched && noSslSupport) {
+                    plainFallbackTargets.set(endpointKey, Date.now());
+                    preferPlain = true;
+                    sslSwitched = true;
+                    continue;
+                }
+
+                // --- 默认 PREFERRED 模式：服务端后续开启强制加密时清除旧明文缓存并切回 TLS 重试 ---
+                const requireSsl = this._service === lDb.ESERVICE.MYSQL
+                    ? (errno === 3159 || code === 'ER_SECURE_TRANSPORT_REQUIRED' || message.includes('caching_sha2_password'))
+                    : (message.includes('no encryption') || message.includes('requires SSL'));
+                if (isPreferredTls && preferPlain && !sslSwitched && requireSsl) {
+                    plainFallbackTargets.delete(endpointKey);
+                    preferPlain = false;
+                    sslSwitched = true;
+                    continue;
+                }
+
+                ++attempt;
+                const transient = ['ECONNREFUSED', 'EHOSTUNREACH'].some(item => code === item || message.includes(item));
+                if (transient && attempt < maxAttempts) {
+                    await lCore.sleep(300);
+                    continue;
+                }
+
+                const msg = `[DB][_getConnection][${lDb.ESERVICE[this._service]}] ${message}(${targetEtc.host}:${targetEtc.port})`;
+                lCore.debug(msg);
+                lCore.log({}, msg, '-error');
+
+                // --- 记录建连失败并按指数阶梯推进冷却；并发首次建连同时失败时不重复抬升阶梯 ---
+                const failedAt = Date.now();
+                const prev = connectFailures.get(targetKey);
+                if (!prev || failedAt >= prev.cooldownUntil || probing) {
+                    const failures = (prev?.failures ?? 0) + 1;
+                    const backoffIndex = Math.min(failures - 1, CONNECT_BACKOFF_MS.length - 1);
+                    connectFailures.set(targetKey, {
+                        'failures': failures,
+                        'cooldownUntil': failedAt + CONNECT_BACKOFF_MS[backoffIndex],
+                        'probing': false,
+                    });
+                }
+                break;
+            }
+        }
+        return null;
     }
 
     /**
@@ -388,4 +444,109 @@ export class Pool {
         return this._queries;
     }
 
+}
+
+/**
+ * --- 生成 TLS 配置的缓存区分键，区分默认 PREFERRED、显式关闭、严格校验与自定义选项 ---
+ * @param tlsOpt TLS 配置项
+ * @returns 用于连接池复用与退避表的规范化键
+ */
+function getTlsKey(tlsOpt?: boolean | tls.ConnectionOptions): string {
+    if (tlsOpt === undefined) {
+        return 'auto';
+    }
+    if (tlsOpt === false) {
+        return '0';
+    }
+    if (tlsOpt === true) {
+        return '1';
+    }
+    const keys = Object.keys(tlsOpt).sort();
+    const normalized: Record<string, unknown> = {};
+    for (const key of keys) {
+        const val = (tlsOpt as Record<string, unknown>)[key];
+        normalized[key] = Buffer.isBuffer(val) ? val.toString('base64') : val;
+    }
+    return lText.stringifyJson(normalized);
+}
+
+/**
+ * --- 按服务商创建底层驱动连接并包装为 Connection（默认标记为 using 状态） ---
+ * @param service 数据库服务商
+ * @param targetEtc 目标连接配置
+ * @param sslOpt 已解析的 TLS 选项，false 表示明文连接
+ * @returns 已就绪的 Connection 实例
+ */
+async function createDriverConnection(
+    service: lDb.ESERVICE,
+    targetEtc: kebab.IConfigDb,
+    sslOpt: tls.ConnectionOptions | false
+): Promise<Connection> {
+    if (service === lDb.ESERVICE.MYSQL) {
+        const mysqlOpt: mysql2.ConnectionOptions = {
+            'host': targetEtc.host,
+            'port': targetEtc.port,
+            'charset': targetEtc.charset,
+            'database': targetEtc.name,
+            'user': targetEtc.user,
+            'password': targetEtc.pwd,
+            'connectTimeout': 3_000,
+            typeCast: (field, next) => {
+                if (field.type !== 'GEOMETRY') {
+                    return next();
+                }
+                const geo = field.geometry();
+                if (!geo) {
+                    return null;
+                }
+                if (!Array.isArray(geo)) {
+                    return geo;
+                }
+                if (geo[0].x && geo[0].y) {
+                    return geo;
+                }
+                return geo[0];
+            },
+        };
+        if (sslOpt !== false) {
+            mysqlOpt.ssl = sslOpt as mysql2.SslOptions;
+        }
+        const link = await mysql2.createConnection(mysqlOpt);
+        const conn = new Connection(targetEtc, link);
+        conn.using();
+        link.on('error', function(err: mysql2.QueryError): void {
+            conn.setLost();
+            if (err.code !== 'PROTOCOL_CONNECTION_LOST' && err.code !== 'ECONNRESET') {
+                lCore.debug('[DB][_getConnection][MYSQL][error]', err);
+                lCore.log({}, '[DB][_getConnection][MYSQL][error] ' + err.message, '-error');
+            }
+        }).on('end', () => {
+            conn.setLost();
+        }).on('close', () => {
+            conn.setLost();
+        });
+        return conn;
+    }
+
+    const pgOpt: pg.ClientConfig = {
+        'host': targetEtc.host,
+        'port': targetEtc.port,
+        'database': targetEtc.name,
+        'user': targetEtc.user,
+        'password': targetEtc.pwd,
+        'connectionTimeoutMillis': 3_000,
+        'ssl': sslOpt,
+    };
+    const link = new pg.Client(pgOpt);
+    await link.connect();
+    const conn = new Connection(targetEtc, link);
+    conn.using();
+    link.on('error', err => {
+        conn.setLost();
+        lCore.debug('[DB][_getConnection][PGSQL][error]', err);
+        lCore.log({}, '[DB][_getConnection][PGSQL][error] ' + err.message, '-error');
+    }).on('end', () => {
+        conn.setLost();
+    });
+    return conn;
 }

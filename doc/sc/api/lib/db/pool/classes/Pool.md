@@ -6,7 +6,7 @@
 
 # Class: Pool
 
-Defined in: [lib/db/pool.ts:127](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L127)
+Defined in: [lib/db/pool.ts:165](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L165)
 
 数据库连接池对象
 
@@ -16,7 +16,7 @@ Defined in: [lib/db/pool.ts:127](https://github.com/maiyunnet/kebab/blob/master/
 
 > **new Pool**(`etc`, `opt`): `Pool`
 
-Defined in: [lib/db/pool.ts:141](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L141)
+Defined in: [lib/db/pool.ts:179](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L179)
 
 #### Parameters
 
@@ -48,7 +48,7 @@ Defined in: [lib/db/pool.ts:141](https://github.com/maiyunnet/kebab/blob/master/
 
 > **beginTransaction**(`ctr`): `Promise`\<[`Transaction`](../../tran/classes/Transaction.md) \| `null`\>
 
-Defined in: [lib/db/pool.ts:231](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L231)
+Defined in: [lib/db/pool.ts:269](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L269)
 
 开启事务，返回事务对象并锁定连接，别人任何人不可用，有 ctr 的话必传 this，独立执行时可传 null
 
@@ -68,7 +68,7 @@ Defined in: [lib/db/pool.ts:231](https://github.com/maiyunnet/kebab/blob/master/
 
 > **execute**(`sql`, `values?`): `Promise`\<[`IPacket`](../../interfaces/IPacket.md)\>
 
-Defined in: [lib/db/pool.ts:211](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L211)
+Defined in: [lib/db/pool.ts:249](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L249)
 
 执行一条 SQL 并获得影响行数对象 packet，连接失败抛出错误
 
@@ -96,7 +96,7 @@ Defined in: [lib/db/pool.ts:211](https://github.com/maiyunnet/kebab/blob/master/
 
 > **getName**(): `string`
 
-Defined in: [lib/db/pool.ts:158](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L158)
+Defined in: [lib/db/pool.ts:196](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L196)
 
 获取当前连接的数据库名称
 
@@ -110,7 +110,7 @@ Defined in: [lib/db/pool.ts:158](https://github.com/maiyunnet/kebab/blob/master/
 
 > **getQueries**(): `number`
 
-Defined in: [lib/db/pool.ts:387](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L387)
+Defined in: [lib/db/pool.ts:389](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L389)
 
 获取 SQL 执行次数
 
@@ -124,7 +124,7 @@ Defined in: [lib/db/pool.ts:387](https://github.com/maiyunnet/kebab/blob/master/
 
 > **getService**(): [`ESERVICE`](../../enumerations/ESERVICE.md)
 
-Defined in: [lib/db/pool.ts:153](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L153)
+Defined in: [lib/db/pool.ts:191](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L191)
 
 获取当前连接的服务商
 
@@ -140,7 +140,7 @@ Defined in: [lib/db/pool.ts:153](https://github.com/maiyunnet/kebab/blob/master/
 
 > **query**(`sql`, `values?`, `opt?`): `Promise`\<[`IData`](../../interfaces/IData.md)\<`Record`\<`string`, `any`\>\>\>
 
-Defined in: [lib/db/pool.ts:169](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L169)
+Defined in: [lib/db/pool.ts:207](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L207)
 
 执行一条 SQL，无视顺序和相同连接，随用随取
 
@@ -174,7 +174,7 @@ SQL 占位符绑定的值
 
 > **query**\<`TRow`\>(`sql`, `values?`, `opt?`): `Promise`\<[`IData`](../../interfaces/IData.md)\<`TRow`\>\>
 
-Defined in: [lib/db/pool.ts:178](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L178)
+Defined in: [lib/db/pool.ts:216](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L216)
 
 执行一条 SQL，按指定类型返回数据行
 

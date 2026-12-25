@@ -6,7 +6,7 @@
 
 # Interface: IConfigDns
 
-Defined in: [index.ts:162](https://github.com/maiyunnet/kebab/blob/master/index.ts#L162)
+Defined in: [index.ts:164](https://github.com/maiyunnet/kebab/blob/master/index.ts#L164)
 
 DNS
 
@@ -16,7 +16,7 @@ DNS
 
 > **sid**: `string`
 
-Defined in: [index.ts:163](https://github.com/maiyunnet/kebab/blob/master/index.ts#L163)
+Defined in: [index.ts:165](https://github.com/maiyunnet/kebab/blob/master/index.ts#L165)
 
 ***
 
@@ -24,4 +24,4 @@ Defined in: [index.ts:163](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **skey**: `string`
 
-Defined in: [index.ts:164](https://github.com/maiyunnet/kebab/blob/master/index.ts#L164)
+Defined in: [index.ts:166](https://github.com/maiyunnet/kebab/blob/master/index.ts#L166)

@@ -156,6 +156,8 @@ export interface IConfigDb {
 
     'user': string;
     'pwd': string;
+    /** --- TLS 连接模式：省略时 MySQL 与 PGSQL 均优先尝试加密（跳过自签证书校验），服务端不支持 TLS 时自动回退明文；true 强制启用并严格校验证书；对象透传 tls.ConnectionOptions（如 ca、servername、rejectUnauthorized）；false 显式关闭 TLS --- */
+    'tls'?: boolean | tls.ConnectionOptions;
 }
 
 /** --- DNS --- */

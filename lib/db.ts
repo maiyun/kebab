@@ -91,6 +91,7 @@ function normalizeReadConfigs(
             'name': item.name ?? primary.name,
             'user': item.user ?? primary.user,
             'pwd': item.pwd ?? primary.pwd,
+            'tls': item.tls ?? primary.tls,
         });
     }
     return list;

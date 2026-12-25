@@ -8,7 +8,7 @@
 
 > **get**(`ctrEtc`, `opt?`): [`Pool`](../pool/classes/Pool.md)
 
-Defined in: [lib/db.ts:105](https://github.com/maiyunnet/kebab/blob/master/lib/db.ts#L105)
+Defined in: [lib/db.ts:106](https://github.com/maiyunnet/kebab/blob/master/lib/db.ts#L106)
 
 获取 Db Pool 对象（单 Pool 内同时管理主库和可选只读从库）
 
