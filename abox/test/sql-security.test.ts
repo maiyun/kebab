@@ -154,6 +154,21 @@ await nodeTest.test('Plain arrays in writes are never treated as SQL expressions
     rawEmpty.set('loc', SecurityTestMod.raw('   '));
     assert.strictEqual(await rawEmpty.create(), false);
     assert.strictEqual(db.calls.length, 1);
+
+    // --- 显式 raw() 只做参数绑定，原样保留 FILTER (WHERE ...)、子查询与大小写 SQL 语法，不经 field() 改写 ---
+    const filterSql = lSql.get({ 'service': lSql.ESERVICE.PGSQL }).select([
+        lSql.raw('COUNT(*) FILTER (WHERE "tier" = 1)::int AS "core_count"', []),
+        lSql.raw('count(*) filter (where tier = ?)::int as param_count', [2]),
+        lSql.raw('EXISTS (SELECT 1 FROM "ai"."memory" WHERE "tier" = ?) AS has_tier', [3]),
+    ], 'memory');
+    assert.strictEqual(filterSql.getError(), '');
+    assert.strictEqual(
+        filterSql.getSql(),
+        'SELECT COUNT(*) FILTER (WHERE "tier" = 1)::int AS "core_count", ' +
+        'count(*) filter (where tier = $1)::int as param_count, ' +
+        'EXISTS (SELECT 1 FROM "ai"."memory" WHERE "tier" = $2) AS has_tier FROM "memory"'
+    );
+    assert.deepStrictEqual(filterSql.getData(), [2, 3]);
 });
 
 await nodeTest.test('Sql.by, logical keys, operators, join, union, and hint fail closed without throw', () => {

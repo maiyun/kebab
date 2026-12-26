@@ -865,6 +865,9 @@ export class Sql {
             return 1;
         }
         if (Array.isArray(cond)) {
+            if (this._isWhereTuple(cond)) {
+                return 1;
+            }
             let count = 0;
             for (const item of cond) {
                 if (Array.isArray(item) || this._isRaw(item)) {
@@ -1032,6 +1035,17 @@ export class Sql {
     }
 
     /**
+     * --- 判断数组是否为单条条件三元组 [field, op, value]（区别于多条件数组） ---
+     * @param arr 待判断数组
+     * @returns 是单条条件三元组返回 true
+     */
+    private _isWhereTuple(arr: unknown[]): boolean {
+        return arr.length === 3
+            && (typeof arr[0] === 'string' || this._isValue(arr[0]))
+            && typeof arr[1] === 'string';
+    }
+
+    /**
      * --- 生成 WHERE / HAVING / ON 条件子句 ---
      * @param s 条件对象或条件数组
      * @param data 接收绑定参数的数组，默认使用当前实例的 _data
@@ -1040,7 +1054,9 @@ export class Sql {
     private _whereSub(s: kebab.Json, data?: kebab.DbValue[]): string {
         data ??= this._data;
         let sql = '';
-        const items: unknown[] = Array.isArray(s) ? s : [s];
+        const items: unknown[] = Array.isArray(s)
+            ? (this._isWhereTuple(s) ? [s] : s)
+            : [s];
         for (const item of items) {
             if (this._isRaw(item)) {
                 const res = this._processValue(item);
@@ -1057,6 +1073,10 @@ export class Sql {
                 for (const key in obj) {
                     sql += this._whereObjectEntry(key, obj[key], data);
                 }
+            }
+            else {
+                this._setError('Invalid SQL WHERE condition');
+                return '';
             }
         }
         if (sql === '') {
@@ -1156,7 +1176,27 @@ export class Sql {
             }
             sql = sql.slice(0, -2);
         }
-        this._sql.push(sql);
+        // --- 仅在当前查询段（最后一个 UNION 之后）合并已有的 ORDER BY，支持链式多次 .by() ---
+        let lastUnionIdx = -1;
+        for (let i = this._sql.length - 1; i >= 0; --i) {
+            if (this._sql[i].startsWith(' UNION')) {
+                lastUnionIdx = i;
+                break;
+            }
+        }
+        let existingByIdx = -1;
+        for (let i = this._sql.length - 1; i > lastUnionIdx; --i) {
+            if (this._sql[i].startsWith(' ORDER BY ')) {
+                existingByIdx = i;
+                break;
+            }
+        }
+        if (existingByIdx !== -1) {
+            this._sql[existingByIdx] += ', ' + sql.slice(10);
+        }
+        else {
+            this._sql.push(sql);
+        }
         return this;
     }
 
@@ -1316,7 +1356,27 @@ export class Sql {
             }
             sql = sql.slice(0, -2);
         }
-        this._sql.push(sql);
+        // --- 仅在当前查询段（最后一个 UNION 之后）合并已有的 ORDER BY，支持链式多次 .by() ---
+        let lastUnionIdx = -1;
+        for (let i = this._sql.length - 1; i >= 0; --i) {
+            if (this._sql[i].startsWith(' UNION')) {
+                lastUnionIdx = i;
+                break;
+            }
+        }
+        let existingByIdx = -1;
+        for (let i = this._sql.length - 1; i > lastUnionIdx; --i) {
+            if (this._sql[i].startsWith(' ORDER BY ')) {
+                existingByIdx = i;
+                break;
+            }
+        }
+        if (existingByIdx !== -1) {
+            this._sql[existingByIdx] += ', ' + sql.slice(10);
+        }
+        else {
+            this._sql.push(sql);
+        }
         return this;
     }
 
@@ -1837,8 +1897,9 @@ export class Sql {
                 this._setError('Raw SQL parameter count does not match placeholders');
                 return { 'sql': 'NULL', 'data': [] };
             }
+            // --- 显式 raw() 由受信任的调用方构造，仅做参数化占位符替换，不经 field() 改写 ---
             return {
-                'sql': this.field(replacedSql),
+                'sql': replacedSql.trim(),
                 'data': ds,
             };
         }

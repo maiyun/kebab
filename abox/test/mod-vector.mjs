@@ -79,9 +79,9 @@ await nodeTest.test('lSql.vector and parseVector serialize, parse, and fail clos
     assert.strictEqual(sql.getError(), '');
     assert.strictEqual(
         sql.getSql(),
-        'SELECT "id", "content", "embedding" <=> $1::vector AS "distance" FROM "kb_chunk"' +
-        ' WHERE "kb_id" = $2 AND "embedding" <=> $3::vector < $4' +
-        ' ORDER BY "embedding" <=> $5::vector ASC LIMIT 10'
+        'SELECT "id", "content", embedding <=> $1::vector AS distance FROM "kb_chunk"' +
+        ' WHERE "kb_id" = $2 AND embedding <=> $3::vector < $4' +
+        ' ORDER BY embedding <=> $5::vector ASC LIMIT 10'
     );
     assert.deepStrictEqual(sql.getData(), [
         '[0.1,-0.25,0.5]',
@@ -126,7 +126,7 @@ await nodeTest.test('lSql supports pgvector distance operators and raw ORDER BY 
         ['id', 'DESC'],
     ]);
     assert.strictEqual(orderSql.getError(), '');
-    assert.strictEqual(orderSql.getSql(), 'SELECT "id" FROM "kb_chunk" ORDER BY "embedding" <-> $1::vector ASC, "id" DESC');
+    assert.strictEqual(orderSql.getSql(), 'SELECT "id" FROM "kb_chunk" ORDER BY embedding <-> $1::vector ASC, "id" DESC');
     assert.deepStrictEqual(orderSql.getData(), ['[1,2]']);
 });
 
@@ -179,8 +179,8 @@ await nodeTest.test('Mod with _$vectors auto-serializes writes and auto-parses r
     assert.strictEqual(rows[0].distance, 0.12);
     assert.strictEqual(
         db.calls[3].sql,
-        'SELECT "id", "kb_id", "content", "embedding", "embedding" <=> $1::vector AS "distance" FROM "kb_chunk"' +
-        ' WHERE "kb_id" = $2 ORDER BY "embedding" <=> $3::vector ASC LIMIT 5'
+        'SELECT "id", "kb_id", "content", "embedding", embedding <=> $1::vector AS distance FROM "kb_chunk"' +
+        ' WHERE "kb_id" = $2 ORDER BY embedding <=> $3::vector ASC LIMIT 5'
     );
 
     const modelRows = await VectorTestMod.where(db, { 'kb_id': 3 }).all();

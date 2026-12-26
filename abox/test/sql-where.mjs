@@ -106,6 +106,33 @@ for (const service of [ESERVICE.PGSQL, ESERVICE.MYSQL]) {
         assert.equal(sql.getSql(), `${prefix}((${quote('score')} >= ${param(1)} AND ${quote('state')} = ${param(2)}) OR ${quote('name')} LIKE ${param(3)}) AND ${quote('id')} IN (${param(4)}, ${param(5)})`);
         assert.deepEqual(sql.getData(), [7, 'ready', 'demo%', 1, 2]);
     });
+    test(`${service}: single-bracket tuples work directly in $or and where(), while stray scalars fail closed`, () => {
+        const orSql = build({
+            '$or': [{ time_expire: 0 }, ['time_expire', '>', 100]],
+        });
+        assert.equal(orSql.getError(), '');
+        assert.equal(orSql.getSql(), `${prefix}(${quote('time_expire')} = ${param(1)} OR ${quote('time_expire')} > ${param(2)})`);
+        assert.deepEqual(orSql.getData(), [0, 100]);
+
+        const directSql = build(['time_expire', '>', 100]);
+        assert.equal(directSql.getError(), '');
+        assert.equal(directSql.getSql(), `${prefix}${quote('time_expire')} > ${param(1)}`);
+        assert.deepEqual(directSql.getData(), [100]);
+
+        const straySql = build({ '$or': [{ time_expire: 0 }, 'stray'] });
+        assert.ok(straySql.getError());
+        assert.equal(straySql.getSql(), '');
+        assert.deepEqual(straySql.getData(), []);
+    });
+    test(`${service}: chained by() calls merge into a single ORDER BY clause`, () => {
+        const sql = get({ service }).select('*', 'records')
+            .by('tier', 'ASC')
+            .by('importance', 'DESC')
+            .by([['time_edit', 'DESC']]);
+        assert.equal(sql.getError(), '');
+        assert.equal(sql.getSql(), `SELECT * FROM ${quote('records')} ORDER BY ${quote('tier')} ASC, ${quote('importance')} DESC, ${quote('time_edit')} DESC`);
+        assert.equal(sql.copy(undefined, { order: false }).getSql(), `SELECT * FROM ${quote('records')}`);
+    });
     test(`${service}: legacy raw condition still binds its parameter`, () => {
         const sql = build([[`${valueField} = ${param(1)}`, [7]]]);
         assert.equal(sql.getSql(), `${prefix}${valueField} = ${param(1)}`);
