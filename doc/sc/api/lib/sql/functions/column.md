@@ -8,7 +8,7 @@
 
 > **column**(`field`): `object`
 
-Defined in: [lib/sql.ts:2015](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2015)
+Defined in: [lib/sql.ts:2076](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2076)
 
 创建字段对象
 

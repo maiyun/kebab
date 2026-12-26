@@ -8,7 +8,7 @@
 
 > **parseVector**(`val`): `number`[] \| `null`
 
-Defined in: [lib/sql.ts:2082](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2082)
+Defined in: [lib/sql.ts:2143](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2143)
 
 将 pgvector 文本格式或数值数组解析为 number[]
 

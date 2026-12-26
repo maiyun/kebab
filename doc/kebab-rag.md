@@ -2068,7 +2068,7 @@ index/variables/VER.md
 
 # Variable: VER
 
-> `const` **VER**: `"11.13.1"` = `'11.13.1'`
+> `const` **VER**: `"11.13.2"` = `'11.13.2'`
 
 Defined in: [index.ts:10](https://github.com/maiyunnet/kebab/blob/master/index.ts#L10)
 
@@ -127374,7 +127374,7 @@ Defined in: [lib/sql.ts:263](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **append**(`sql`): `this`
 
-Defined in: [lib/sql.ts:1567](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1567)
+Defined in: [lib/sql.ts:1627](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1627)
 
 在 sql 最后追加字符串
 
@@ -127394,7 +127394,7 @@ Defined in: [lib/sql.ts:1567](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **by**(`c`, `d?`): `this`
 
-Defined in: [lib/sql.ts:1113](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1113)
+Defined in: [lib/sql.ts:1133](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1133)
 
 ORDER BY
 
@@ -127422,7 +127422,7 @@ ORDER BY
 
 > **copy**(`f?`, `opt?`): `Sql`
 
-Defined in: [lib/sql.ts:1358](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1358)
+Defined in: [lib/sql.ts:1418](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1418)
 
 创建一个本对象的一个新的 sql 对象拷贝
 
@@ -127524,7 +127524,7 @@ Defined in: [lib/sql.ts:645](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **field**(`str`, `pre?`, `suf?`): `string`
 
-Defined in: [lib/sql.ts:1578](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1578)
+Defined in: [lib/sql.ts:1638](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1638)
 
 对字段进行包裹
 
@@ -127556,7 +127556,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅请在 field 表名时
 
 > **format**(`sql?`, `data?`): `string`
 
-Defined in: [lib/sql.ts:1557](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1557)
+Defined in: [lib/sql.ts:1617](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1617)
 
 获取带 data 的 sql 语句
 
@@ -127620,7 +127620,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅在 join 非默认前�
 
 > **getData**(): [`DbValue`](../../../index/type-aliases/DbValue.md)[]
 
-Defined in: [lib/sql.ts:1538](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1538)
+Defined in: [lib/sql.ts:1598](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1598)
 
 获取全部 data；存在构建错误时返回空数组
 
@@ -127648,7 +127648,7 @@ Defined in: [lib/sql.ts:296](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **getPre**(): `string`
 
-Defined in: [lib/sql.ts:1548](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1548)
+Defined in: [lib/sql.ts:1608](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1608)
 
 获取定义的 pre
 
@@ -127662,7 +127662,7 @@ Defined in: [lib/sql.ts:1548](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **getSql**(): `string`
 
-Defined in: [lib/sql.ts:1515](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1515)
+Defined in: [lib/sql.ts:1575](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1575)
 
 获取 sql 语句；存在构建错误时返回空字符串
 
@@ -127676,7 +127676,7 @@ Defined in: [lib/sql.ts:1515](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **group**(`c`): `this`
 
-Defined in: [lib/sql.ts:1308](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1308)
+Defined in: [lib/sql.ts:1348](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1348)
 
 GROUP BY
 
@@ -127917,7 +127917,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅在 join 非默认前�
 
 > **limit**(`a`, `b?`): `this`
 
-Defined in: [lib/sql.ts:1328](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1328)
+Defined in: [lib/sql.ts:1388](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1388)
 
 LIMIT（limit、offset, limit）
 
@@ -127945,7 +127945,7 @@ LIMIT（limit、offset, limit）
 
 > **lock**(): `this`
 
-Defined in: [lib/sql.ts:1349](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1349)
+Defined in: [lib/sql.ts:1409](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1409)
 
 追加消极锁，通常不建议使用
 
@@ -127959,7 +127959,7 @@ Defined in: [lib/sql.ts:1349](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **near**(`field`, `vec`, `opt?`): `this`
 
-Defined in: [lib/sql.ts:1229](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1229)
+Defined in: [lib/sql.ts:1269](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1269)
 
 结构化 pgvector 向量相似度检索：自动追加距离列、可选距离阈值筛选及 ORDER BY 排序
 仅支持 PGSQL，且多个子句复用同一个 $N::vector 占位符，避免重复传输大向量
@@ -128036,7 +128036,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅在 join 非默认前�
 
 > **seek**(`c`, `values?`, `d?`): `this`
 
-Defined in: [lib/sql.ts:1171](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1171)
+Defined in: [lib/sql.ts:1211](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1211)
 
 按非空、同向排序字段定位游标并设置排序；字段组合须唯一且有匹配索引
 使用行比较，让 PostgreSQL 可以从复合索引边界开始扫描
@@ -128477,7 +128477,7 @@ lib/sql/functions/aoMix.md
 
 > **aoMix**(`arr`): `Record`\<`string`, `string` \| `number` \| [`Json`](../../../index/type-aliases/Json.md)\>
 
-Defined in: [lib/sql.ts:1994](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1994)
+Defined in: [lib/sql.ts:2055](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2055)
 
 将数组兑换为组合的对象（Array/Object mix）
 
@@ -128506,7 +128506,7 @@ lib/sql/functions/column.md
 
 > **column**(`field`): `object`
 
-Defined in: [lib/sql.ts:2015](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2015)
+Defined in: [lib/sql.ts:2076](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2076)
 
 创建字段对象
 
@@ -128545,7 +128545,7 @@ lib/sql/functions/format.md
 
 > **format**(`sql`, `data`, `service?`): `string`
 
-Defined in: [lib/sql.ts:1953](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1953)
+Defined in: [lib/sql.ts:2014](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2014)
 
 返回代入后的完整 SQL 字符串，这并不安全不能直接执行，只是用来调试打印 sql 语句
 
@@ -128586,7 +128586,7 @@ lib/sql/functions/get.md
 
 > **get**(`opt`): [`Sql`](../classes/Sql.md)
 
-Defined in: [lib/sql.ts:1925](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1925)
+Defined in: [lib/sql.ts:1986](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1986)
 
 创建 sql 对象
 
@@ -128639,7 +128639,7 @@ lib/sql/functions/json.md
 
 > **json**\<`T`\>(`obj`): `T`
 
-Defined in: [lib/sql.ts:2064](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2064)
+Defined in: [lib/sql.ts:2125](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2125)
 
 标记需要写入 JSON/jsonb 字段的值；实际序列化延迟到数据库边界
 
@@ -128676,7 +128676,7 @@ lib/sql/functions/op.md
 
 > **op**(`operator`, `value`): [`IWhereValue`](../interfaces/IWhereValue.md)
 
-Defined in: [lib/sql.ts:2092](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2092)
+Defined in: [lib/sql.ts:2153](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2153)
 
 创建对象筛选条件的显式操作符值，如 { 'price': op('<', 0) }
 
@@ -128713,7 +128713,7 @@ lib/sql/functions/parseVector.md
 
 > **parseVector**(`val`): `number`[] \| `null`
 
-Defined in: [lib/sql.ts:2082](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2082)
+Defined in: [lib/sql.ts:2143](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2143)
 
 将 pgvector 文本格式或数值数组解析为 number[]
 
@@ -128744,7 +128744,7 @@ lib/sql/functions/raw.md
 
 > **raw**(`sql`, `params?`): [`IRawValue`](../interfaces/IRawValue.md)
 
-Defined in: [lib/sql.ts:2107](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2107)
+Defined in: [lib/sql.ts:2168](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2168)
 
 创建显式 SQL 表达式值，用于 INSERT / UPDATE 写入原生 SQL 函数或 CASE 表达式
 使用内部私有 Symbol 标记，外部 JSON 无法伪造；普通数组不再自动识别为 SQL 表达式
@@ -128782,7 +128782,7 @@ lib/sql/functions/value.md
 
 > **value**(`val`): `object`
 
-Defined in: [lib/sql.ts:2039](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2039)
+Defined in: [lib/sql.ts:2100](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2100)
 
 创建字面量值对象，用于 where 条件中 v[0] 需要是值而非字段名的场景
 例：[value('hello'), 'IN', column('tags')]
@@ -128822,7 +128822,7 @@ lib/sql/functions/vector.md
 
 > **vector**(`vec`): `number`[]
 
-Defined in: [lib/sql.ts:2073](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2073)
+Defined in: [lib/sql.ts:2134](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2134)
 
 标记需要写入 pgvector 向量字段的值；实际序列化延迟到数据库边界
 

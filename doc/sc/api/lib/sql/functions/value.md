@@ -8,7 +8,7 @@
 
 > **value**(`val`): `object`
 
-Defined in: [lib/sql.ts:2039](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2039)
+Defined in: [lib/sql.ts:2100](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2100)
 
 创建字面量值对象，用于 where 条件中 v[0] 需要是值而非字段名的场景
 例：[value('hello'), 'IN', column('tags')]
