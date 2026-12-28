@@ -8,7 +8,7 @@
 
 > **random**(`length?`, `source?`, `block?`): `string`
 
-Defined in: [lib/core.ts:237](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L237)
+Defined in: [lib/core.ts:233](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L233)
 
 生成随机字符串
 

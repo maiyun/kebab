@@ -8,7 +8,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import * as rpc from '../../lib/core/rpc.js';
-import { IndManager, normalizeIndConfigs } from '../../sys/master/ind.js';
+import { IndManager, discoverIndConfigs, normalizeIndConfigs } from '../../sys/master/ind.js';
 
 const SOURCE_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const RUNNER_PATH = path.join(SOURCE_DIR, 'sys', 'ind.js');
@@ -66,7 +66,6 @@ function createTempHost(configOverrides = {}) {
         'debug': false,
         'max': 2,
         'hosts': [],
-        'ind': [],
         'logFormat': 'jsonl',
         'logRetention': false,
         'set': {
@@ -90,11 +89,17 @@ function createTempHost(configOverrides = {}) {
     return { dir, config };
 }
 
-/** --- 写入一个测试用 ind 模块 --- */
-function writeIndScript(hostDir, name, sourceCode) {
+/** --- 写入一个测试用 ind 模块及可选 ind.json 清单 --- */
+function writeIndScript(hostDir, name, sourceCode, manifest) {
     const indDir = path.join(hostDir, 'ind', name);
     fs.mkdirSync(indDir, { recursive: true });
     fs.writeFileSync(path.join(indDir, 'index.js'), sourceCode);
+    if (manifest !== undefined) {
+        fs.writeFileSync(
+            path.join(indDir, 'ind.json'),
+            typeof manifest === 'string' ? manifest : JSON.stringify(manifest, null, 2)
+        );
+    }
 }
 
 /** --- 读取 JSONL 事件日志文件 --- */
@@ -204,16 +209,16 @@ function sendRpc(rpcPort, secret, payload) {
     });
 }
 
-test('normalizeIndConfigs normalizes strings, objects, defaults, and rejects invalid names', () => {
+test('normalizeIndConfigs normalizes objects, defaults, and rejects invalid names', () => {
     const warnings = [];
     const list = normalizeIndConfigs([
-        'basic-job',
+        { 'name': 'basic-job' },
         { 'name': 'basic-job', 'mode': 'cluster' },
         { 'name': 'multi-worker', 'mode': 'node', 'instances': 3, 'restartWithWeb': true },
         { 'name': 'global-cron', 'mode': 'cluster', 'instances': 4, 'ttl': 2, 'autoRestart': false },
-        '../escape',
-        'sub/path',
-        '',
+        { 'name': '../escape' },
+        { 'name': 'sub/path' },
+        { 'name': '' },
         { 'name': 'bad name' },
     ], (...args) => warnings.push(args));
 
@@ -246,6 +251,67 @@ test('normalizeIndConfigs normalizes strings, objects, defaults, and rejects inv
         'stopTimeoutMs': 10_000,
     });
     assert.ok(warnings.length >= 5);
+});
+
+test('discoverIndConfigs scans ind/*/ind.json, skips non-autoStart and invalid entries, and sorts by directory name', async (t) => {
+    const { dir } = createTempHost();
+    const indDir = path.join(dir, 'ind');
+    t.after(() => {
+        fs.rmSync(dir, { 'recursive': true, 'force': true });
+    });
+
+    // --- 缺失目录返回空数组 ---
+    assert.deepEqual(await discoverIndConfigs(path.join(dir, 'missing-ind')), []);
+
+    // --- 普通文件、隐藏目录、无 ind.json、autoStart 未开启均应静默跳过 ---
+    fs.writeFileSync(path.join(indDir, 'lock.txt'), '123');
+    writeIndScript(dir, '.hidden-job', '', { 'autoStart': true });
+    writeIndScript(dir, 'standalone-only', '');
+    writeIndScript(dir, 'disabled-job', '', { 'autoStart': false, 'mode': 'node' });
+    writeIndScript(dir, 'implicit-off', '', { 'mode': 'cluster' });
+
+    // --- 非法目录名与损坏 ind.json 应记录告警并跳过 ---
+    writeIndScript(dir, 'bad dir', '', { 'autoStart': true });
+    writeIndScript(dir, 'broken-json', '', '{not-valid-json');
+    writeIndScript(dir, 'array-json', '', '[]');
+
+    // --- 合法启用项按目录名升序返回并补全默认值 ---
+    writeIndScript(dir, 'zeta-node', '', {
+        'autoStart': true,
+        'mode': 'node',
+        'instances': 2,
+        'restartWithWeb': true,
+    });
+    writeIndScript(dir, 'alpha-cluster', '', {
+        'autoStart': true,
+        'mode': 'cluster',
+        'ttl': 15,
+        'autoRestart': false,
+    });
+
+    const warnings = [];
+    const list = await discoverIndConfigs(indDir, (...args) => warnings.push(args));
+    assert.deepEqual(list, [
+        {
+            'name': 'alpha-cluster',
+            'mode': 'cluster',
+            'instances': 1,
+            'ttl': 15,
+            'restartWithWeb': false,
+            'autoRestart': false,
+            'stopTimeoutMs': 10_000,
+        },
+        {
+            'name': 'zeta-node',
+            'mode': 'node',
+            'instances': 2,
+            'ttl': 30,
+            'restartWithWeb': true,
+            'autoRestart': true,
+            'stopTimeoutMs': 10_000,
+        },
+    ]);
+    assert.equal(warnings.length, 3);
 });
 
 test('node mode runs single or multi-instance child processes, restarts stop-before-start, and supports legacy scripts', async (t) => {
@@ -304,9 +370,9 @@ test('node mode runs single or multi-instance child processes, restarts stop-bef
     `);
 
     const manager = new IndManager([
-        'port-holder',
+        { 'name': 'port-holder' },
         { 'name': 'worker-pool', 'mode': 'node', 'instances': 2 },
-        'legacy-script',
+        { 'name': 'legacy-script' },
     ], {
         'runnerPath': RUNNER_PATH,
         'cwd': dir,
@@ -390,7 +456,7 @@ test('node mode auto-restarts crashed child with backoff and reload reconciles c
         setInterval(() => {}, 10_000);
     `);
 
-    const manager = new IndManager(['flaky-job'], {
+    const manager = new IndManager([{ 'name': 'flaky-job' }], {
         'runnerPath': RUNNER_PATH,
         'cwd': dir,
         'log': () => {},
@@ -415,13 +481,13 @@ test('node mode auto-restarts crashed child with backoff and reload reconciles c
     // --- reload：仅修改 restartWithWeb 不中断 flaky-job，同时新增 added-job ---
     await manager.reload([
         { 'name': 'flaky-job', 'mode': 'node', 'restartWithWeb': true },
-        'added-job',
+        { 'name': 'added-job' },
     ]);
     await waitFor(() => fs.existsSync(path.join(dir, 'added.txt')), 8_000, 'added-job startup');
     assert.equal(manager.getStatus().find((s) => s.name === 'flaky-job').pids[0], stablePid);
 
     // --- reload：移除 flaky-job，确认被优雅停止并从托管表删除 ---
-    await manager.reload(['added-job']);
+    await manager.reload([{ 'name': 'added-job' }]);
     assert.equal(manager.has('flaky-job'), false);
     assert.equal(manager.getStatus().length, 1);
 });
@@ -594,17 +660,12 @@ test('real Kebab master with multi-worker (max=2) starts each ind only once and 
     const rpcPort = await getFreePort();
     const secret = 'kebab_ind_integration_secret_32ch';
 
-    const { dir, config } = createTempHost({
+    const { dir } = createTempHost({
         'httpPort': httpPort,
         'httpsPort': httpsPort,
         'rpcPort': rpcPort,
         'rpcSecret': secret,
         'max': 2,
-        'ind': [
-            { 'name': 'steady-demo', 'mode': 'node', 'restartWithWeb': false },
-            { 'name': 'linked-demo', 'mode': 'node', 'restartWithWeb': true },
-            { 'name': 'removed-demo', 'mode': 'node', 'restartWithWeb': false },
-        ],
     });
     const eventsFile = path.join(dir, 'e2e-events.jsonl');
 
@@ -624,10 +685,11 @@ test('real Kebab master with multi-worker (max=2) starts each ind only once and 
             }) + '\\n');
         }
     `;
-    writeIndScript(dir, 'steady-demo', makeDemoScript());
-    writeIndScript(dir, 'linked-demo', makeDemoScript());
-    writeIndScript(dir, 'removed-demo', makeDemoScript());
-    writeIndScript(dir, 'added-demo', makeDemoScript());
+    writeIndScript(dir, 'steady-demo', makeDemoScript(), { 'autoStart': true, 'mode': 'node', 'restartWithWeb': false });
+    writeIndScript(dir, 'linked-demo', makeDemoScript(), { 'autoStart': true, 'mode': 'node', 'restartWithWeb': true });
+    writeIndScript(dir, 'removed-demo', makeDemoScript(), { 'autoStart': true, 'mode': 'node', 'restartWithWeb': false });
+    writeIndScript(dir, 'added-demo', makeDemoScript(), { 'autoStart': false, 'mode': 'node', 'restartWithWeb': false });
+    writeIndScript(dir, 'standalone-demo', makeDemoScript());
 
     const master = spawn(process.execPath, [MAIN_PATH], {
         'cwd': dir,
@@ -686,16 +748,13 @@ test('real Kebab master with multi-worker (max=2) starts each ind only once and 
     const linkedPid1 = initialStatus.find((s) => s.name === 'linked-demo').pids[0];
     const removedPid1 = initialStatus.find((s) => s.name === 'removed-demo').pids[0];
 
-    // --- 修改 conf/config.json：移除 removed-demo，新增 added-demo，再触发 Web restart ---
-    const nextConfig = {
-        ...config,
-        'ind': [
-            { 'name': 'steady-demo', 'mode': 'node', 'restartWithWeb': false },
-            { 'name': 'linked-demo', 'mode': 'node', 'restartWithWeb': true },
-            { 'name': 'added-demo', 'mode': 'node', 'restartWithWeb': false },
-        ],
-    };
-    fs.writeFileSync(path.join(dir, 'conf/config.json'), JSON.stringify(nextConfig, null, 2));
+    // --- 修改 ind/*/ind.json：移除 removed-demo 的 ind.json，开启 added-demo 的 autoStart，再触发 Web restart ---
+    fs.unlinkSync(path.join(dir, 'ind', 'removed-demo', 'ind.json'));
+    fs.writeFileSync(path.join(dir, 'ind', 'added-demo', 'ind.json'), JSON.stringify({
+        'autoStart': true,
+        'mode': 'node',
+        'restartWithWeb': false,
+    }, null, 2));
 
     // --- Web restart：移除项停止并清理、新增项自动拉起、steady 不动、linked 恰好重启一次 ---
     const webRestart = await sendRpc(rpcPort, secret, { 'action': 'restart' });

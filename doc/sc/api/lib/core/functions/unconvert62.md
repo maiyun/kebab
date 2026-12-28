@@ -8,7 +8,7 @@
 
 > **unconvert62**(`n`): `bigint`
 
-Defined in: [lib/core.ts:279](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L279)
+Defined in: [lib/core.ts:275](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L275)
 
 将 62 进制转换为 10 进制
 

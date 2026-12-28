@@ -343,25 +343,24 @@ const login = await logins.create({
 
 ## 托管后台进程（ind）
 
-`ind/<name>/index.js` 支持两种运行方式：使用 `npx kebab --ind <name>` 独立启动，或在全局 `conf/config.json` 的 `ind` 数组中配置为随 Kebab Master 托管启动。托管模式由 Master 独立拉起子进程，与 HTTP worker 核数隔离，不会因多核重复启动。
+`ind/<name>/index.js` 支持两种运行方式：
+
+- **独立启动**：目录内无 `ind.json`（或未将 `autoStart` 设为 `true`）时，Kebab Master 不拉起该目录，由用户按需执行 `npx kebab --ind <name>` 独立启动。
+- **随主进程托管启动**：在 `ind/<name>/ind.json` 中声明 `"autoStart": true`，Kebab Master 启动、执行 `reload` 或 `restart` 时会自动扫描发现并由 Master 独立拉起子进程，与 HTTP worker 核数隔离，不会因多核重复启动。
 
 ```json
-"ind": [
-    "local-sync",
-    {
-        "name": "mail-worker",
-        "mode": "node",
-        "instances": 2
-    },
-    {
-        "name": "billing-cron",
-        "mode": "cluster",
-        "ttl": 30,
-        "restartWithWeb": false
-    }
-]
+{
+    "autoStart": true,
+    "mode": "cluster",
+    "instances": 1,
+    "ttl": 30,
+    "restartWithWeb": false,
+    "autoRestart": true,
+    "stopTimeoutMs": 10000
+}
 ```
 
+- `autoStart`: 是否随 Kebab 主进程自动托管启动，默认 `false`；仅显式设为 `true` 时纳管。
 - `mode`: 运行模式，支持 `node`（默认）和 `cluster`：
   - `node`: 单机托管，每台服务器按 `instances`（默认 `1`，上限 `64`）启动对应数量的独立子进程，不依赖 KV。
   - `cluster`: 共享同一 KV 实例与前缀的集群内只允许 1 个节点运行，其余节点处于热备（`standby`）状态。主节点定时续租；正常停机时先停止子进程再释放锁由备节点接管；异常宕机或续租失锁时，最多在 `ttl`（默认 `30` 秒，最小 `5` 秒）内完成故障转移并自停原主子进程。未配置 KV 或 KV 不可用时拒绝启动，不降级为本地多活。
@@ -394,5 +393,5 @@ export async function stop(): Promise<void> {
 
 命令行与 RPC 管理命令：
 
-- 命令行：`npx kebab ind-status`、`npx kebab ind-start <name>`、`npx kebab ind-stop <name>`、`npx kebab ind-restart <name>`；修改 `conf/config.json` 后执行 `npx kebab reload` 或 `npx kebab restart` 均会增量对齐托管列表（新增自动拉起、删除优雅停止）。
+- 命令行：`npx kebab ind-status`、`npx kebab ind-start <name>`、`npx kebab ind-stop <name>`、`npx kebab ind-restart <name>`；增删或修改 `ind/<name>/ind.json` 后执行 `npx kebab reload` 或 `npx kebab restart` 均会重新扫描并增量对齐托管列表（新增自动拉起、删除或关闭 `autoStart` 优雅停止）。
 - RPC 方法：`lCore.getIndStatus(hosts?)`、`lCore.sendInd(name, action?, hosts?)`。

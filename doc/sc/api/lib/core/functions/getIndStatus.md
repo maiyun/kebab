@@ -8,7 +8,7 @@
 
 > **getIndStatus**(`hosts?`): `Promise`\<`Record`\<`string`, \{ `error?`: `string`; `list`: [`IIndStatus`](../interfaces/IIndStatus.md)[]; `result`: `boolean`; \}\>\>
 
-Defined in: [lib/core.ts:1051](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1051)
+Defined in: [lib/core.ts:1047](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1047)
 
 向本机或局域网主进程 RPC 查询托管 ind 的实时运行状态
 

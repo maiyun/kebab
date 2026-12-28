@@ -8,7 +8,7 @@
 
 > **sendInd**(`name`, `action?`, `hosts?`): `Promise`\<`Record`\<`string`, \{ `result`: `boolean`; `return`: `string`; \}\>\>
 
-Defined in: [lib/core.ts:1009](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1009)
+Defined in: [lib/core.ts:1005](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1005)
 
 向本机或局域网主进程 RPC 发送托管 ind 控制命令（start / stop / restart）
 

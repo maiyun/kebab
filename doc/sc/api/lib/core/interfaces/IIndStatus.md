@@ -6,7 +6,7 @@
 
 # Interface: IIndStatus
 
-Defined in: [lib/core.ts:80](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L80)
+Defined in: [lib/core.ts:77](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L77)
 
 单个托管 ind 的运行状态快照
 
@@ -16,7 +16,7 @@ Defined in: [lib/core.ts:80](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **instances**: `number`
 
-Defined in: [lib/core.ts:88](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L88)
+Defined in: [lib/core.ts:85](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L85)
 
 目标实例数
 
@@ -26,7 +26,7 @@ Defined in: [lib/core.ts:88](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **lastError**: `string`
 
-Defined in: [lib/core.ts:98](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L98)
+Defined in: [lib/core.ts:95](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L95)
 
 最近一次错误信息，无错误时为空字符串
 
@@ -36,7 +36,7 @@ Defined in: [lib/core.ts:98](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **leader**: `boolean`
 
-Defined in: [lib/core.ts:90](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L90)
+Defined in: [lib/core.ts:87](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L87)
 
 cluster 模式下当前节点是否持有主锁，node 模式恒为 false
 
@@ -46,7 +46,7 @@ cluster 模式下当前节点是否持有主锁，node 模式恒为 false
 
 > **mode**: [`TIndMode`](../type-aliases/TIndMode.md)
 
-Defined in: [lib/core.ts:84](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L84)
+Defined in: [lib/core.ts:81](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L81)
 
 运行模式
 
@@ -56,7 +56,7 @@ Defined in: [lib/core.ts:84](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **name**: `string`
 
-Defined in: [lib/core.ts:82](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L82)
+Defined in: [lib/core.ts:79](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L79)
 
 ind 目录名
 
@@ -66,7 +66,7 @@ ind 目录名
 
 > **pids**: `number`[]
 
-Defined in: [lib/core.ts:92](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L92)
+Defined in: [lib/core.ts:89](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L89)
 
 当前存活的子进程 PID 列表
 
@@ -76,7 +76,7 @@ Defined in: [lib/core.ts:92](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **restarts**: `number`
 
-Defined in: [lib/core.ts:94](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L94)
+Defined in: [lib/core.ts:91](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L91)
 
 累计自动拉起次数
 
@@ -86,7 +86,7 @@ Defined in: [lib/core.ts:94](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **startedAt**: `number`
 
-Defined in: [lib/core.ts:96](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L96)
+Defined in: [lib/core.ts:93](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L93)
 
 最近一次启动时间戳（毫秒），未启动时为 0
 
@@ -96,6 +96,6 @@ Defined in: [lib/core.ts:96](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **state**: [`TIndState`](../type-aliases/TIndState.md)
 
-Defined in: [lib/core.ts:86](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L86)
+Defined in: [lib/core.ts:83](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L83)
 
 当前状态

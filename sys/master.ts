@@ -425,8 +425,9 @@ async function run(): Promise<void> {
     for (let i = 0; i < cpuLengthMax; ++i) {
         await createChildProcess(i);
     }
-    // --- 由 Master 独立托管随启 ind（不挂在 HTTP worker 内，避免多核重复启动） ---
-    indManager = new masterInd.IndManager(lCore.globalConfig.ind);
+    // --- 由 Master 扫描 ind/<name>/ind.json 独立托管随启 ind（不挂在 HTTP worker 内，避免多核重复启动） ---
+    const indConfigs = await masterInd.discoverIndConfigs(kebab.IND_CWD);
+    indManager = new masterInd.IndManager(indConfigs);
     await indManager.startAll();
     cluster.on('listening', function(worker: cluster.Worker, address: { 'address': string; 'port': number; 'addressType': number | string; }) {
         // --- 子进程开始监听 ---
@@ -507,7 +508,7 @@ function createRpcListener(): void {
                             'action': 'reload'
                         });
                     }
-                    // --- 同步重新读取 config.json 并增量对齐托管的 ind 列表 ---
+                    // --- 同步刷新 KV 配置并重新扫描 ind/<name>/ind.json 增量对齐托管列表 ---
                     if (indManager) {
                         await reloadIndConfig();
                     }
@@ -1357,14 +1358,14 @@ async function restartWorkerList(): Promise<void> {
             lCore.display('[master] [restartWorkerList] [stopWorker]', e);
         });
     }
-    // --- 重读 config.json 增量对齐托管 ind，并联动重启 restartWithWeb: true 的项 ---
+    // --- 刷新 KV 配置并重扫 ind/<name>/ind.json 增量对齐托管 ind，同时联动重启 restartWithWeb: true 的项 ---
     if (!stopping && indManager) {
         await reloadIndConfig(true);
     }
 }
 
 /**
- * --- 重新读取 conf/config.json 并同步刷新 Master 的 KV 与托管 ind 配置 ---
+ * --- 同步刷新 Master 的 KV 配置，并重新扫描 ind/<name>/ind.json 增量对齐托管列表 ---
  * @param restartWithWeb 是否同时重启保留且启用了 restartWithWeb 的 ind（仅 Web restart 时为 true）
  */
 async function reloadIndConfig(restartWithWeb = false): Promise<void> {
@@ -1372,31 +1373,17 @@ async function reloadIndConfig(restartWithWeb = false): Promise<void> {
         return;
     }
     const content = await lFs.getContent(kebab.CONF_CWD + 'config.json', 'utf8');
-    if (!content) {
-        if (restartWithWeb) {
-            await indManager.restartWithWeb();
+    if (content) {
+        const config = lText.parseJson<Record<string, kebab.Json>>(content);
+        if (config) {
+            lCore.resolveEnvVars(config);
+            if (config.kv && typeof config.kv === 'object') {
+                lCore.globalConfig.kv = config.kv;
+            }
         }
-        return;
     }
-    const config = lText.parseJson<Record<string, kebab.Json>>(content);
-    if (!config) {
-        if (restartWithWeb) {
-            await indManager.restartWithWeb();
-        }
-        return;
-    }
-    lCore.resolveEnvVars(config);
-    if (config.kv && typeof config.kv === 'object') {
-        lCore.globalConfig.kv = config.kv;
-    }
-    if (Array.isArray(config.ind)) {
-        lCore.globalConfig.ind = config.ind;
-        await indManager.reload(lCore.globalConfig.ind, { 'restartWithWeb': restartWithWeb });
-        return;
-    }
-    if (restartWithWeb) {
-        await indManager.restartWithWeb();
-    }
+    const nextConfigs = await masterInd.discoverIndConfigs(kebab.IND_CWD);
+    await indManager.reload(nextConfigs, { 'restartWithWeb': restartWithWeb });
 }
 
 /**
@@ -1543,6 +1530,7 @@ function startFileWatcher(): void {
     /** --- 本轮防抖窗口内待重启的目标集合 --- */
     let pendingWorkers = false;
     let pendingAllInds = false;
+    let pendingIndConfigReload = false;
     const pendingIndNames = new Set<string>();
     /**
      * --- 跳过依赖、日志、临时及非运行目录，避免监听太多文件而用完系统额度（ENOSPC）---
@@ -1550,12 +1538,15 @@ function startFileWatcher(): void {
     const SKIP_DIRS = new Set(['node_modules', 'log', 'ftmp', 'abox']);
 
     /** --- 触发 worker 或定向 ind 重载 --- */
-    const triggerReload = (formatName: string, scope: 'www' | 'ind' | 'shared', indName?: string): void => {
+    const triggerReload = (formatName: string, scope: 'www' | 'ind' | 'shared', indName?: string, indConfigChanged = false): void => {
         if (scope === 'www') {
             pendingWorkers = true;
         }
         else if (scope === 'ind') {
-            if (indName) {
+            if (indConfigChanged) {
+                pendingIndConfigReload = true;
+            }
+            else if (indName) {
                 pendingIndNames.add(indName);
             }
         }
@@ -1574,12 +1565,14 @@ function startFileWatcher(): void {
             }
             const reloadWorkers = pendingWorkers;
             const reloadAllInds = pendingAllInds;
+            const syncIndConfigs = pendingIndConfigReload;
             const reloadIndNames = Array.from(pendingIndNames);
             pendingWorkers = false;
             pendingAllInds = false;
+            pendingIndConfigReload = false;
             pendingIndNames.clear();
 
-            if (!reloadWorkers && !reloadAllInds && !reloadIndNames.length) {
+            if (!reloadWorkers && !reloadAllInds && !syncIndConfigs && !reloadIndNames.length) {
                 return;
             }
             restarting = true;
@@ -1589,16 +1582,22 @@ function startFileWatcher(): void {
                 tasks.push(restartWorkers());
             }
             if (indManager) {
-                if (reloadAllInds) {
-                    tasks.push(indManager.restartAllRunning());
-                }
-                else {
-                    for (const name of reloadIndNames) {
-                        if (indManager.has(name)) {
-                            tasks.push(indManager.restart(name));
+                const manager = indManager;
+                tasks.push((async (): Promise<void> => {
+                    if (syncIndConfigs) {
+                        await reloadIndConfig(false);
+                    }
+                    if (reloadAllInds) {
+                        await manager.restartAllRunning();
+                    }
+                    else {
+                        for (const name of reloadIndNames) {
+                            if (manager.has(name)) {
+                                await manager.restart(name);
+                            }
                         }
                     }
-                }
+                })());
             }
             Promise.all(tasks).then(() => {
                 restarting = false;
@@ -1664,11 +1663,14 @@ function startFileWatcher(): void {
                         return;
                     }
                     let indName: string | undefined;
+                    let indConfigChanged = false;
                     if (scope === 'ind') {
                         const rel = path.relative(dir, `${d}/${formatName}`).replace(/\\/g, '/');
-                        indName = rel.split('/')[0];
+                        const parts = rel.split('/');
+                        indName = parts[0];
+                        indConfigChanged = parts.length === 2 && parts[1] === 'ind.json';
                     }
-                    triggerReload(formatName, scope, indName);
+                    triggerReload(formatName, scope, indName, indConfigChanged);
                 });
                 watcher.on('error', (err) => {
                     lCore.display(`[HMR] Watcher error on ${d}:`, err);

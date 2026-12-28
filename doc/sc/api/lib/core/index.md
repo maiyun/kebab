@@ -26,7 +26,6 @@
 ## Type Aliases
 
 - [TIndAction](type-aliases/TIndAction.md)
-- [TIndEntry](type-aliases/TIndEntry.md)
 - [TIndMode](type-aliases/TIndMode.md)
 - [TIndState](type-aliases/TIndState.md)
 - [TPm2Action](type-aliases/TPm2Action.md)

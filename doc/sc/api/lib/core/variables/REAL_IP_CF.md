@@ -8,6 +8,6 @@
 
 > `const` **REAL\_IP\_CF**: `"cf-connecting-ip"` = `'cf-connecting-ip'`
 
-Defined in: [lib/core.ts:509](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L509)
+Defined in: [lib/core.ts:505](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L505)
 
 使用的是 Cloudflare

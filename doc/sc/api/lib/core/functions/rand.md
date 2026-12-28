@@ -8,7 +8,7 @@
 
 > **rand**(`min`, `max`, `prec?`): `number`
 
-Defined in: [lib/core.ts:199](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L199)
+Defined in: [lib/core.ts:195](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L195)
 
 生成基础的范围随机数
 

@@ -55,10 +55,10 @@ export type TIndAction = 'start' | 'stop' | 'restart';
 /** --- 托管 ind 的运行状态 --- */
 export type TIndState = 'running' | 'standby' | 'stopped' | 'backoff' | 'error';
 
-/** --- 单条 ind 托管配置 --- */
+/** --- ind/<name>/ind.json 托管配置文件结构 --- */
 export interface IIndConfig {
-    /** --- ind 目录名（对应 ind/<name>/index.js），仅允许字母、数字、下划线和短横线 --- */
-    'name': string;
+    /** --- 是否随 Kebab 主进程自动托管启动，默认 false；未设为 true 时仅可通过 --ind 独立运行 --- */
+    'autoStart'?: boolean;
     /** --- 运行模式，默认 node --- */
     'mode'?: TIndMode;
     /** --- node 模式下的单机实例数，默认 1；cluster 模式固定为 1 --- */
@@ -72,9 +72,6 @@ export interface IIndConfig {
     /** --- 优雅退出等待上限（毫秒），超时强杀，默认 10000 --- */
     'stopTimeoutMs'?: number;
 }
-
-/** --- conf/config.json 的 ind 配置项；字符串简写等价于 { name, mode: 'node' } --- */
-export type TIndEntry = string | IIndConfig;
 
 /** --- 单个托管 ind 的运行状态快照 --- */
 export interface IIndStatus {
@@ -119,7 +116,6 @@ export const globalConfig: kebab.IConfig & {
     'debug': boolean;
     'max': number;
     'hosts': string[];
-    'ind': TIndEntry[];
     /** --- 日志格式，csv 或 jsonl，默认 jsonl --- */
     'logFormat': 'csv' | 'jsonl';
     /** --- 日志自动清理策略，设为 false 关闭自动清理 --- */

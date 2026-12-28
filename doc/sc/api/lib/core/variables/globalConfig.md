@@ -8,7 +8,7 @@
 
 > `const` **globalConfig**: [`IConfig`](../../../index/interfaces/IConfig.md) & `object`
 
-Defined in: [lib/core.ts:114](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L114)
+Defined in: [lib/core.ts:111](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L111)
 
 全局参数
 
@@ -29,10 +29,6 @@ Defined in: [lib/core.ts:114](https://github.com/maiyunnet/kebab/blob/master/lib
 ### httpsPort
 
 > **httpsPort**: `number`
-
-### ind
-
-> **ind**: [`TIndEntry`](../type-aliases/TIndEntry.md)[]
 
 ### logFormat
 

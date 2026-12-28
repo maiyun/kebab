@@ -8,7 +8,7 @@
 
 > **flushLog**(): `Promise`\<`void`\>
 
-Defined in: [lib/core.ts:1423](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1423)
+Defined in: [lib/core.ts:1419](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1419)
 
 立即将缓冲中的文件日志全部刷盘
 

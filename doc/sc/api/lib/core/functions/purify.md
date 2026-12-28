@@ -8,7 +8,7 @@
 
 > **purify**(`text`): `string`
 
-Defined in: [lib/core.ts:292](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L292)
+Defined in: [lib/core.ts:288](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L288)
 
 去除 html 的空白符、换行以及注释
 

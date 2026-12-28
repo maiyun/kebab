@@ -8,6 +8,6 @@
 
 > `const` **REAL\_IP\_EO**: `"eo-connecting-ip"` = `'eo-connecting-ip'`
 
-Defined in: [lib/core.ts:511](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L511)
+Defined in: [lib/core.ts:507](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L507)
 
 使用的是 EO

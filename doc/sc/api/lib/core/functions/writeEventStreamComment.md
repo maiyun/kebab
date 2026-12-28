@@ -8,7 +8,7 @@
 
 > **writeEventStreamComment**(`res`, `comment?`): `void`
 
-Defined in: [lib/core.ts:1991](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1991)
+Defined in: [lib/core.ts:1987](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1987)
 
 向 SSE 响应写入注释保活心跳帧（`: <comment>\n\n`）
 

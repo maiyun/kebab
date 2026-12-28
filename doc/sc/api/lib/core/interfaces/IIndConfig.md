@@ -8,7 +8,7 @@
 
 Defined in: [lib/core.ts:59](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L59)
 
-单条 ind 托管配置
+ind/<name>/ind.json 托管配置文件结构
 
 ## Properties
 
@@ -19,6 +19,16 @@ Defined in: [lib/core.ts:59](https://github.com/maiyunnet/kebab/blob/master/lib/
 Defined in: [lib/core.ts:71](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L71)
 
 异常退出后是否自动拉起，默认 true
+
+***
+
+### autoStart?
+
+> `optional` **autoStart?**: `boolean`
+
+Defined in: [lib/core.ts:61](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L61)
+
+是否随 Kebab 主进程自动托管启动，默认 false；未设为 true 时仅可通过 --ind 独立运行
 
 ***
 
@@ -39,16 +49,6 @@ node 模式下的单机实例数，默认 1；cluster 模式固定为 1
 Defined in: [lib/core.ts:63](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L63)
 
 运行模式，默认 node
-
-***
-
-### name
-
-> **name**: `string`
-
-Defined in: [lib/core.ts:61](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L61)
-
-ind 目录名（对应 ind/<name>/index.js），仅允许字母、数字、下划线和短横线
 
 ***
 

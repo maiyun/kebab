@@ -6,7 +6,7 @@
 
 # Interface: IMonitorFile
 
-Defined in: [lib/core.ts:1644](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1644)
+Defined in: [lib/core.ts:1640](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1640)
 
 监控文件元数据；复杂格式或超过 1 MiB 的文件不提供预览
 
@@ -16,7 +16,7 @@ Defined in: [lib/core.ts:1644](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **mtime**: `number`
 
-Defined in: [lib/core.ts:1652](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1652)
+Defined in: [lib/core.ts:1648](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1648)
 
 最后修改时间，单位 ms
 
@@ -26,7 +26,7 @@ Defined in: [lib/core.ts:1652](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **name**: `string`
 
-Defined in: [lib/core.ts:1648](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1648)
+Defined in: [lib/core.ts:1644](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1644)
 
 文件名
 
@@ -36,7 +36,7 @@ Defined in: [lib/core.ts:1648](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **path**: `string`
 
-Defined in: [lib/core.ts:1646](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1646)
+Defined in: [lib/core.ts:1642](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1642)
 
 文件相对路径
 
@@ -46,7 +46,7 @@ Defined in: [lib/core.ts:1646](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **preview**: `"text"` \| `"json"` \| `null`
 
-Defined in: [lib/core.ts:1654](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1654)
+Defined in: [lib/core.ts:1650](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1650)
 
 支持的在线预览格式，不可预览时为 null
 
@@ -56,6 +56,6 @@ Defined in: [lib/core.ts:1654](https://github.com/maiyunnet/kebab/blob/master/li
 
 > **size**: `number`
 
-Defined in: [lib/core.ts:1650](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1650)
+Defined in: [lib/core.ts:1646](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L1646)
 
 文件字节数

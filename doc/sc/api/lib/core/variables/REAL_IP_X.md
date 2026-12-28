@@ -8,6 +8,6 @@
 
 > `const` **REAL\_IP\_X**: `"x-forwarded-for"` = `'x-forwarded-for'`
 
-Defined in: [lib/core.ts:507](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L507)
+Defined in: [lib/core.ts:503](https://github.com/maiyunnet/kebab/blob/master/lib/core.ts#L503)
 
 使用 X-Forwarded-For 的 CDN 厂商

@@ -6,15 +6,23 @@
 
 // --- 系统 ---
 import * as cp from 'child_process';
+import * as fs from 'fs';
 import * as path from 'path';
 // --- 库和定义 ---
 import * as kebab from '#kebab/index.js';
 import * as lCore from '#kebab/lib/core.js';
 import * as lKv from '#kebab/lib/kv.js';
+import * as lText from '#kebab/lib/text.js';
 
 // ================
 // --- 公开类型 ---
 // ================
+
+/** --- 附带目录名的 ind 托管配置输入 --- */
+export interface INamedIndConfig extends lCore.IIndConfig {
+    /** --- ind 目录名（对应 ind/<name>/index.js） --- */
+    'name': string;
+}
 
 /** --- 归一化后的单条 ind 托管配置 --- */
 export interface INormalizedIndConfig {
@@ -162,13 +170,13 @@ export function isValidIndName(name: unknown): name is string {
 }
 
 /**
- * --- 将 conf/config.json 中的 ind 列表归一化并去重，跳过非法条目 ---
+ * --- 将附带目录名的 ind 托管配置列表归一化并去重，跳过非法条目 ---
  * @param entries 原始配置列表
  * @param log 可选告警输出回调
  * @returns 归一化后的配置列表
  */
 export function normalizeIndConfigs(
-    entries?: lCore.TIndEntry[],
+    entries?: INamedIndConfig[],
     log?: (...args: unknown[]) => void
 ): INormalizedIndConfig[] {
     if (!Array.isArray(entries)) {
@@ -177,12 +185,9 @@ export function normalizeIndConfigs(
     const result: INormalizedIndConfig[] = [];
     const seen = new Set<string>();
 
-    for (const entry of entries) {
-        const raw: lCore.IIndConfig | null = typeof entry === 'string'
-            ? { 'name': entry }
-            : (entry && typeof entry === 'object' ? entry : null);
-        if (!raw || !isValidIndName(raw.name)) {
-            log?.('[master][ind] Ignored invalid ind config entry:', entry);
+    for (const raw of entries) {
+        if (!raw || typeof raw !== 'object' || !isValidIndName(raw.name)) {
+            log?.('[master][ind] Ignored invalid ind config entry:', raw);
             continue;
         }
         if (seen.has(raw.name)) {
@@ -221,6 +226,71 @@ export function normalizeIndConfigs(
 }
 
 /**
+ * --- 扫描 ind 根目录下一级子目录中的 ind.json，发现所有启用 autoStart: true 的托管配置 ---
+ * 目录不存在时返回空数组；缺少 ind.json 或 autoStart 不为 true 的目录静默跳过（供 --ind 独立启动）；
+ * 非法目录名或格式损坏的 ind.json 记录告警并跳过，不影响其他合法 ind。
+ * @param indDir ind 根目录绝对路径
+ * @param log 可选告警输出回调
+ * @returns 按目录名排序并归一化后的托管配置列表
+ */
+export async function discoverIndConfigs(
+    indDir: string,
+    log?: (...args: unknown[]) => void
+): Promise<INormalizedIndConfig[]> {
+    let dirEntries: fs.Dirent[];
+    try {
+        dirEntries = await fs.promises.readdir(indDir, { 'withFileTypes': true });
+    }
+    catch (error: unknown) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+            return [];
+        }
+        log?.(`[master][ind] Failed to scan ind directory "${indDir}":`, error);
+        return [];
+    }
+
+    const dirNames = dirEntries
+        .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+        .map((entry) => entry.name)
+        .sort((a, b) => (a < b ? -1 : (a > b ? 1 : 0)));
+
+    const discovered: INamedIndConfig[] = [];
+    for (const name of dirNames) {
+        if (!IND_NAME_PATTERN.test(name)) {
+            log?.(`[master][ind] Ignored invalid ind directory name: "${name}".`);
+            continue;
+        }
+        const configPath = path.join(indDir, name, 'ind.json');
+        let content: string;
+        try {
+            content = await fs.promises.readFile(configPath, 'utf8');
+        }
+        catch (error: unknown) {
+            const code = (error as NodeJS.ErrnoException).code;
+            if (code === 'ENOENT' || code === 'EISDIR' || code === 'ENOTDIR') {
+                continue;
+            }
+            log?.(`[master][ind] Failed to read "${configPath}":`, error);
+            continue;
+        }
+        const parsed = lText.parseJson<unknown>(content);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+            log?.(`[master][ind] Ignored invalid ind.json in "${name}".`);
+            continue;
+        }
+        const raw = parsed as lCore.IIndConfig;
+        if (raw.autoStart !== true) {
+            continue;
+        }
+        discovered.push({
+            ...raw,
+            'name': name,
+        });
+    }
+    return normalizeIndConfigs(discovered, log);
+}
+
+/**
  * --- Master 托管 ind 进程管理器 ---
  * 负责将随 Kebab 启动的 ind 作为独立子进程托管，与 HTTP cluster worker 解耦：
  * - node 模式：单机按 instances 数量拉起，完全不依赖 KV；
@@ -254,7 +324,7 @@ export class IndManager {
     /** --- 管理器是否处于全局停止状态 --- */
     private _stopping = false;
 
-    public constructor(entries?: lCore.TIndEntry[], options: IIndManagerOptions = {}) {
+    public constructor(entries?: INamedIndConfig[], options: IIndManagerOptions = {}) {
         this._runnerPath = options.runnerPath ?? path.join(kebab.SYS_PATH, 'ind.js');
         this._cwd = options.cwd ?? kebab.ROOT_CWD;
         this._log = options.log ?? ((...args: unknown[]) => {
@@ -390,7 +460,7 @@ export class IndManager {
     }
 
     /**
-     * --- 根据最新 config.json 的 ind 配置增量对齐托管列表 ---
+     * --- 根据最新扫描到的 ind.json 配置增量对齐托管列表 ---
      * 已移除的先停后删，新增的自动启动，核心运行参数变更的重启生效，其余保持不动。
      * 传入 restartWithWeb: true 时，未发生参数变更但启用了 restartWithWeb 且处于运行期望的项也会顺带重启一次。
      * @param entries 最新配置列表
@@ -398,7 +468,7 @@ export class IndManager {
      * @returns 对齐完成后返回
      */
     public async reload(
-        entries?: lCore.TIndEntry[],
+        entries?: INamedIndConfig[],
         options: { 'restartWithWeb'?: boolean; } = {}
     ): Promise<void> {
         if (this._stopping) {
