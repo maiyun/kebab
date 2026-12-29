@@ -201,7 +201,9 @@ function buildInteractionRequest(
     else if (Array.isArray(rawInput)) {
         const steps: Array<Record<string, unknown>> = [];
         const callIdToName = new Map<string, string>();
-        let lastEmittedThoughtSig = '';
+        // --- 同一助手回复段内按签名去重，遇到 user / function_result 才开启新段 ---
+        const emittedThoughtSignatures = new Set<string>();
+        let hasThoughtInSegment = false;
         for (const rawItem of rawInput) {
             if (!rawItem || typeof rawItem !== 'object') {
                 continue;
@@ -230,21 +232,22 @@ function buildInteractionRequest(
                     ? item['thought_signature']
                     : (typeof item['signature'] === 'string' ? item['signature'] : '');
                 const geminiSig = isForeignThoughtSignature(rawSig) ? '' : rawSig;
-                if (geminiSig && geminiSig !== lastEmittedThoughtSig) {
+                if (geminiSig && !emittedThoughtSignatures.has(geminiSig)) {
                     // --- Interactions step_list 要求将思考签名作为前置 thought 步骤回传 ---
                     steps.push({
                         'type': 'thought',
                         'signature': geminiSig,
                     });
-                    lastEmittedThoughtSig = geminiSig;
+                    emittedThoughtSignatures.add(geminiSig);
+                    hasThoughtInSegment = true;
                 }
-                else if (!geminiSig && !lastEmittedThoughtSig) {
-                    // --- 跨模型历史缺少 Gemini 签名时使用官方哨兵值跳过校验（同轮并行调用仅首条附带） ---
+                else if (!geminiSig && !hasThoughtInSegment) {
+                    // --- 跨模型历史缺少 Gemini 签名时使用官方哨兵值跳过校验（同段仅首条附带） ---
                     steps.push({
                         'type': 'thought',
                         'signature': SKIP_THOUGHT_SIGNATURE_VALIDATOR,
                     });
-                    lastEmittedThoughtSig = SKIP_THOUGHT_SIGNATURE_VALIDATOR;
+                    hasThoughtInSegment = true;
                 }
                 steps.push({
                     'type': 'function_call',
@@ -256,7 +259,8 @@ function buildInteractionRequest(
             }
 
             if (itemType === 'function_call_output') {
-                lastEmittedThoughtSig = '';
+                emittedThoughtSignatures.clear();
+                hasThoughtInSegment = false;
                 const callId = typeof item['call_id'] === 'string' ? item['call_id'] : '';
                 const name = (callId ? callIdToName.get(callId) : undefined) ??
                     (typeof item['name'] === 'string' ? item['name'] : '') ??
@@ -278,18 +282,18 @@ function buildInteractionRequest(
                     ? item['thought_signature']
                     : (typeof item['signature'] === 'string' ? item['signature'] : '');
                 const geminiSig = isForeignThoughtSignature(rawSig) ? '' : rawSig;
-                if (geminiSig && geminiSig !== lastEmittedThoughtSig) {
+                if (geminiSig && !emittedThoughtSignatures.has(geminiSig)) {
                     steps.push({
                         'type': 'thought',
                         'signature': geminiSig,
                     });
-                    lastEmittedThoughtSig = geminiSig;
+                    emittedThoughtSignatures.add(geminiSig);
+                    hasThoughtInSegment = true;
                 }
                 continue;
             }
 
             if (role === 'assistant') {
-                lastEmittedThoughtSig = '';
                 const blocks = convertContentToInteractionBlocks(item['content']);
                 if (blocks.length > 0) {
                     steps.push({
@@ -301,7 +305,8 @@ function buildInteractionRequest(
             }
 
             if (role === 'user' || itemType === 'message') {
-                lastEmittedThoughtSig = '';
+                emittedThoughtSignatures.clear();
+                hasThoughtInSegment = false;
                 const blocks = convertContentToInteractionBlocks(item['content']);
                 if (blocks.length > 0) {
                     steps.push({

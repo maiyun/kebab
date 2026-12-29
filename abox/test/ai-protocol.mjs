@@ -471,3 +471,87 @@ test('Cross-protocol history switching isolates and falls back thought_signature
     assert.equal(anthBody.messages[1].content.length, 1);
     assert.equal(anthBody.messages[1].content[0].type, 'tool_use');
 });
+
+test('Leading reasoning item with interim assistant text preserves order without duplicate thought blocks', async () => {
+    const anthSig = JSON.stringify({
+        'kebab_anthropic_thinking': 1,
+        'blocks': [{ 'type': 'thinking', 'thinking': 'Step plan', 'signature': 'sig_anth_1' }],
+    });
+
+    // 1. Gemini: [reasoning, assistant, function_call] -> [thought, model_output, function_call] without duplicate thought
+    let geminiBody = null;
+    const geminiAi = lAi.get({ 'skey': 'g-key' }, {
+        'service': lAi.ESERVICE.GEMINI,
+        'fetch': async (_url, init) => {
+            geminiBody = JSON.parse(String(init?.body ?? '{}'));
+            return Response.json({ 'id': 'int_g2', 'status': 'completed', 'steps': [] });
+        },
+    });
+    await geminiAi.response({
+        'model': 'gemini-helium',
+        'input': [
+            { 'role': 'user', 'content': 'check ui' },
+            { 'type': 'reasoning', 'summary': [{ 'type': 'summary_text', 'text': 'Need snapshot' }], 'thought_signature': 'gem_sig_1' },
+            { 'role': 'assistant', 'content': 'I will inspect the UI first.' },
+            { 'type': 'function_call', 'call_id': 'c1', 'name': 'ui_snapshot', 'arguments': '{}', 'thought_signature': 'gem_sig_1' },
+            { 'type': 'function_call_output', 'call_id': 'c1', 'output': '{"ok":true}' },
+        ],
+    });
+    assert.deepEqual(geminiBody.input.map(s => s.type), [
+        'user_input',
+        'thought',
+        'model_output',
+        'function_call',
+        'function_result',
+    ]);
+    assert.equal(geminiBody.input[1].signature, 'gem_sig_1');
+
+    // 2. Anthropic: [reasoning, assistant, function_call] merges into single assistant [thinking, text, tool_use]
+    let anthBody = null;
+    const anthAi = lAi.get({ 'skey': 'a-key' }, {
+        'service': lAi.ESERVICE.ANTHROPIC,
+        'fetch': async (_url, init) => {
+            anthBody = JSON.parse(String(init?.body ?? '{}'));
+            return Response.json({ 'id': 'msg_a2', 'type': 'message', 'content': [{ 'type': 'text', 'text': 'ok' }] });
+        },
+    });
+    await anthAi.response({
+        'model': 'claude-haiku-5-5',
+        'input': [
+            { 'role': 'user', 'content': 'check ui' },
+            { 'type': 'reasoning', 'summary': [{ 'type': 'summary_text', 'text': 'Step plan' }], 'thought_signature': anthSig },
+            { 'role': 'assistant', 'content': 'Checking now.' },
+            { 'type': 'function_call', 'call_id': 'c1', 'name': 'ui_snapshot', 'arguments': '{}', 'thought_signature': anthSig },
+            { 'type': 'function_call_output', 'call_id': 'c1', 'output': '{"ok":true}' },
+        ],
+    });
+    assert.deepEqual(anthBody.messages[1].content.map(b => b.type), ['thinking', 'text', 'tool_use']);
+    assert.equal(anthBody.messages[1].content[0].signature, 'sig_anth_1');
+
+    // 3. OpenAI: preserves valid reasoning items and strips empty signature-only reasoning shells
+    let openAiBody = null;
+    const openAi = lAi.get({ 'skey': 'o-key' }, {
+        'service': lAi.ESERVICE.OFOX,
+        'fetch': async (_url, init) => {
+            openAiBody = JSON.parse(String(init?.body ?? '{}'));
+            return Response.json({ 'id': 'resp_o2', 'object': 'response', 'status': 'completed', 'output': [], 'output_text': 'ok' });
+        },
+    });
+    await openAi.response({
+        'model': 'qwen3.8-flash',
+        'input': [
+            { 'role': 'user', 'content': 'hi' },
+            { 'type': 'reasoning', 'thought_signature': 'gem_only_sig' },
+            { 'type': 'reasoning', 'id': 'rs_1', 'summary': [{ 'type': 'summary_text', 'text': 'Valid thought' }] },
+            { 'type': 'function_call', 'call_id': 'c1', 'name': 'f1', 'arguments': '{}' },
+            { 'type': 'function_call_output', 'call_id': 'c1', 'output': 'ok' },
+        ],
+    });
+    assert.deepEqual(openAiBody.input.map(i => i.type ?? i.role), [
+        'user',
+        'reasoning',
+        'function_call',
+        'function_call_output',
+    ]);
+    assert.equal(openAiBody.input[1].id, 'rs_1');
+});

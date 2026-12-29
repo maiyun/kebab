@@ -1082,8 +1082,34 @@ function resolveEndpoint(override: string | undefined, configured: string | unde
 }
 
 /**
- * --- 发送至 OpenAI 协议前剥离跨协议持久化的 thought_signature 字段 ---
- * 仅当 input 数组中实际存在该字段时才浅拷贝，避免热路径无谓分配。
+ * --- 判断 OpenAI Responses reasoning 节点是否包含有效载荷（摘要、内容或加密思考串） ---
+ * @param rec reasoning 节点记录
+ * @returns 存在至少一项有效载荷时返回 true
+ */
+function hasOpenAiReasoningPayload(rec: Record<string, unknown>): boolean {
+    if (typeof rec['encrypted_content'] === 'string' && rec['encrypted_content'].length > 0) {
+        return true;
+    }
+    const summary = rec['summary'];
+    if (typeof summary === 'string' && summary.trim().length > 0) {
+        return true;
+    }
+    if (Array.isArray(summary) && summary.length > 0) {
+        return true;
+    }
+    const content = rec['content'];
+    if (typeof content === 'string' && content.trim().length > 0) {
+        return true;
+    }
+    if (Array.isArray(content) && content.length > 0) {
+        return true;
+    }
+    return false;
+}
+
+/**
+ * --- 发送至 OpenAI 协议前剥离跨协议持久化的 thought_signature 字段并过滤空壳 reasoning 节点 ---
+ * 仅当 input 数组中实际存在需清理的字段或空壳节点时才拷贝，避免热路径无谓分配。
  * @param body OpenAI Responses 请求体
  * @returns 清理后的请求体
  */
@@ -1093,24 +1119,45 @@ function stripThoughtSignatures(
     if (!Array.isArray(body.input)) {
         return body;
     }
-    let hasSig = false;
+    let needsClean = false;
     for (const item of body.input) {
-        if (item && typeof item === 'object' && 'thought_signature' in item) {
-            hasSig = true;
+        if (!item || typeof item !== 'object') {
+            continue;
+        }
+        const rec = item as unknown as Record<string, unknown>;
+        if ('thought_signature' in rec) {
+            needsClean = true;
+            break;
+        }
+        if (rec['type'] === 'reasoning' && !hasOpenAiReasoningPayload(rec)) {
+            needsClean = true;
             break;
         }
     }
-    if (!hasSig) {
+    if (!needsClean) {
         return body;
     }
-    const cleaned = body.input.map(item => {
-        if (!item || typeof item !== 'object' || !('thought_signature' in item)) {
-            return item;
+    const cleaned: openai.default.Responses.ResponseInputItem[] = [];
+    for (const item of body.input) {
+        if (!item || typeof item !== 'object') {
+            cleaned.push(item);
+            continue;
         }
-        const copy = { ...(item as unknown as Record<string, unknown>) };
-        delete copy['thought_signature'];
-        return copy as unknown as openai.default.Responses.ResponseInputItem;
-    });
+        const rec = item as unknown as Record<string, unknown>;
+        if ('thought_signature' in rec) {
+            const copy = { ...rec };
+            delete copy['thought_signature'];
+            if (copy['type'] === 'reasoning' && !hasOpenAiReasoningPayload(copy)) {
+                continue;
+            }
+            cleaned.push(copy as unknown as openai.default.Responses.ResponseInputItem);
+            continue;
+        }
+        if (rec['type'] === 'reasoning' && !hasOpenAiReasoningPayload(rec)) {
+            continue;
+        }
+        cleaned.push(item);
+    }
     return {
         ...body,
         'input': cleaned,
