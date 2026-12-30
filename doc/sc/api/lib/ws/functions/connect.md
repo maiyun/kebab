@@ -8,7 +8,7 @@
 
 > **connect**(`u`, `opt?`): `Promise`\<[`Socket`](../classes/Socket.md) \| `null`\>
 
-Defined in: [lib/ws.ts:738](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L738)
+Defined in: [lib/ws.ts:761](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L761)
 
 创建一个 ws 客户端发起 ws 请求
 

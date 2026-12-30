@@ -8,7 +8,7 @@
 
 > **createServer**(`request`, `socket`, `head?`, `options?`): [`Socket`](../classes/Socket.md)
 
-Defined in: [lib/ws.ts:748](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L748)
+Defined in: [lib/ws.ts:771](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L771)
 
 创建一个 ws 服务器接收处理器
 

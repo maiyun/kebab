@@ -22,6 +22,9 @@ const BEGIN_TRANSACTION_MAX_ATTEMPTS = 2;
 /** --- 瞬时拒绝连接的最大尝试次数：首次尝试加一次短重试 --- */
 const CREATE_CONNECTION_MAX_ATTEMPTS = 2;
 
+/** --- 默认数据库建连超时时间（毫秒） --- */
+const DEFAULT_CONNECT_TIMEOUT_MS = 3_000;
+
 /** --- 默认 PREFERRED 模式下记录服务端不支持 SSL 的缓存有效期（10 分钟） --- */
 const PLAIN_FALLBACK_TTL_MS = 600_000;
 
@@ -482,6 +485,12 @@ async function createDriverConnection(
     targetEtc: kebab.IConfigDb,
     sslOpt: tls.ConnectionOptions | false
 ): Promise<Connection> {
+    const connectTimeout = (
+        typeof targetEtc.connectTimeout === 'number' &&
+        Number.isFinite(targetEtc.connectTimeout) &&
+        targetEtc.connectTimeout > 0
+    ) ? Math.floor(targetEtc.connectTimeout) : DEFAULT_CONNECT_TIMEOUT_MS;
+
     if (service === lDb.ESERVICE.MYSQL) {
         const mysqlOpt: mysql2.ConnectionOptions = {
             'host': targetEtc.host,
@@ -490,7 +499,7 @@ async function createDriverConnection(
             'database': targetEtc.name,
             'user': targetEtc.user,
             'password': targetEtc.pwd,
-            'connectTimeout': 3_000,
+            'connectTimeout': connectTimeout,
             typeCast: (field, next) => {
                 if (field.type !== 'GEOMETRY') {
                     return next();
@@ -534,7 +543,7 @@ async function createDriverConnection(
         'database': targetEtc.name,
         'user': targetEtc.user,
         'password': targetEtc.pwd,
-        'connectionTimeoutMillis': 3_000,
+        'connectionTimeoutMillis': connectTimeout,
         'ssl': sslOpt,
     };
     const link = new pg.Client(pgOpt);

@@ -6,7 +6,7 @@
 
 # Interface: IPostFile
 
-Defined in: [index.ts:254](https://github.com/maiyunnet/kebab/blob/master/index.ts#L254)
+Defined in: [index.ts:256](https://github.com/maiyunnet/kebab/blob/master/index.ts#L256)
 
 上传的文件信息对象
 
@@ -16,7 +16,7 @@ Defined in: [index.ts:254](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` **name**: `string`
 
-Defined in: [index.ts:255](https://github.com/maiyunnet/kebab/blob/master/index.ts#L255)
+Defined in: [index.ts:257](https://github.com/maiyunnet/kebab/blob/master/index.ts#L257)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [index.ts:255](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` **origin**: `string`
 
-Defined in: [index.ts:256](https://github.com/maiyunnet/kebab/blob/master/index.ts#L256)
+Defined in: [index.ts:258](https://github.com/maiyunnet/kebab/blob/master/index.ts#L258)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [index.ts:256](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` **path**: `string`
 
-Defined in: [index.ts:258](https://github.com/maiyunnet/kebab/blob/master/index.ts#L258)
+Defined in: [index.ts:260](https://github.com/maiyunnet/kebab/blob/master/index.ts#L260)
 
 ***
 
@@ -40,4 +40,4 @@ Defined in: [index.ts:258](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` **size**: `number`
 
-Defined in: [index.ts:257](https://github.com/maiyunnet/kebab/blob/master/index.ts#L257)
+Defined in: [index.ts:259](https://github.com/maiyunnet/kebab/blob/master/index.ts#L259)

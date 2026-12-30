@@ -1,9 +1,10 @@
 import * as assert from 'node:assert/strict';
 import * as http from 'node:http';
-import type * as net from 'node:net';
+import * as net from 'node:net';
 import * as nodeTest from 'node:test';
 import WebSocket from 'ws';
 
+import * as lSocket from '#kebab/lib/socket.js';
 import * as lWs from '#kebab/lib/ws.js';
 import type * as sCtr from '#kebab/sys/ctr.js';
 
@@ -298,5 +299,172 @@ await nodeTest.test('WebSocket rproxy preserves invalid UTF-8 text frame bytes',
         await Promise.all(proxyTasks);
         await new Promise<void>(resolve => proxyServer.close(() => { resolve(); }));
         await new Promise<void>(resolve => targetServer.close(() => { resolve(); }));
+    }
+});
+
+await nodeTest.test('WebSocket connect signal and rwebsocket abort pending handshake immediately', async () => {
+    const stalledSockets = new Set<net.Socket>();
+    let remoteClosed = false;
+    let resolveRemoteClosed: (() => void) | null = null;
+    const remoteClosedPromise = new Promise<void>(resolve => {
+        resolveRemoteClosed = resolve;
+    });
+
+    // --- 模拟只接受 TCP 但永不完成 WS 握手的慢远端（resume 确保对端关闭时立即触发 close） ---
+    const stalledServer = net.createServer(sock => {
+        stalledSockets.add(sock);
+        sock.resume();
+        sock.on('close', () => {
+            stalledSockets.delete(sock);
+            remoteClosed = true;
+            resolveRemoteClosed?.();
+        });
+    });
+    await new Promise<void>((resolve, reject) => {
+        stalledServer.once('error', reject);
+        stalledServer.listen(0, '127.0.0.1', resolve);
+    });
+    const stalledAddr = stalledServer.address();
+    assert.ok(stalledAddr && typeof stalledAddr === 'object');
+
+    let proxyServer: net.Server | null = null;
+    try {
+        // 1. 直接调用 lWs.connect，传入已中止或握手中途触发的 signal 应立刻返回 null
+        const preAborted = new AbortController();
+        preAborted.abort();
+        const preResult = await lWs.connect(`ws://127.0.0.1:${stalledAddr.port}/`, {
+            'timeout': 10,
+            'signal': preAborted.signal,
+        });
+        assert.strictEqual(preResult, null);
+
+        const midAbort = new AbortController();
+        setTimeout(() => { midAbort.abort(); }, 80);
+        const startMs = Date.now();
+        const midResult = await lWs.connect(`ws://127.0.0.1:${stalledAddr.port}/`, {
+            'timeout': 10,
+            'signal': midAbort.signal,
+        });
+        const elapsedMs = Date.now() - startMs;
+        assert.strictEqual(midResult, null);
+        assert.ok(elapsedMs < 2_000, `Expected immediate abort, got ${elapsedMs}ms`);
+
+        // 2. rwebsocket 本地 TCP 提前断开时，必须同步中止远端正在进行的 WS 握手
+        remoteClosed = false;
+        const rwsClosedPromise = new Promise<void>(resolve => {
+            resolveRemoteClosed = resolve;
+        });
+        proxyServer = lSocket.rwebsocket(0, `ws://127.0.0.1:${stalledAddr.port}/`, { 'timeout': 10 });
+        await new Promise<void>(resolve => {
+            if (proxyServer?.listening) {
+                resolve();
+            }
+            else {
+                proxyServer?.once('listening', resolve);
+            }
+        });
+        const proxyAddr = proxyServer.address();
+        assert.ok(proxyAddr && typeof proxyAddr === 'object');
+
+        const localClient = net.connect(proxyAddr.port, '127.0.0.1');
+        await new Promise<void>((resolve, reject) => {
+            localClient.once('connect', resolve);
+            localClient.once('error', reject);
+        });
+        // --- 模拟 PG 客户端先发 SSLRequest 首包再超时断开的场景 ---
+        localClient.write(Buffer.from([0x00, 0x00, 0x00, 0x08, 0x04, 0xd2, 0x16, 0x2f]));
+        await new Promise<void>(resolve => setTimeout(resolve, 60));
+        localClient.end();
+
+        await Promise.race([
+            rwsClosedPromise,
+            new Promise<void>((_resolve, reject) => setTimeout(() => reject(new Error('Upstream handshake was not aborted.')), 2_000)),
+        ]);
+        assert.strictEqual(remoteClosed, true);
+        void remoteClosedPromise;
+    }
+    finally {
+        for (const sock of stalledSockets) {
+            sock.destroy();
+        }
+        if (proxyServer) {
+            await new Promise<void>(resolve => proxyServer?.close(() => { resolve(); }));
+        }
+        await new Promise<void>(resolve => stalledServer.close(() => { resolve(); }));
+    }
+});
+
+await nodeTest.test('WebSocket rsocket forwards binary payloads and cleans up target on close', async () => {
+    let targetClosed = false;
+    let resolveTargetClosed: (() => void) | null = null;
+    const targetClosedPromise = new Promise<void>(resolve => {
+        resolveTargetClosed = resolve;
+    });
+
+    const echoServer = net.createServer(sock => {
+        sock.on('data', chunk => {
+            sock.write(chunk);
+        });
+        sock.on('close', () => {
+            targetClosed = true;
+            resolveTargetClosed?.();
+        });
+    });
+    await new Promise<void>((resolve, reject) => {
+        echoServer.once('error', reject);
+        echoServer.listen(0, '127.0.0.1', resolve);
+    });
+    const echoAddr = echoServer.address();
+    assert.ok(echoAddr && typeof echoAddr === 'object');
+
+    const wsHttpServer = http.createServer();
+    const rsocketTasks: Array<Promise<boolean>> = [];
+    wsHttpServer.on('upgrade', (request, socket, head) => {
+        const ws = lWs.createServer(request, socket as net.Socket, head);
+        const values = { '_socket': ws };
+        const ctr = {
+            getPrototype(name: keyof typeof values): typeof values[keyof typeof values] {
+                return values[name];
+            },
+        } as unknown as sCtr.Ctr;
+        rsocketTasks.push(lWs.rsocket(ctr, '127.0.0.1', echoAddr.port));
+    });
+    await new Promise<void>((resolve, reject) => {
+        wsHttpServer.once('error', reject);
+        wsHttpServer.listen(0, '127.0.0.1', resolve);
+    });
+    const wsAddr = wsHttpServer.address();
+    assert.ok(wsAddr && typeof wsAddr === 'object');
+
+    let client: lWs.Socket | null = null;
+    try {
+        client = await lWs.connect(`ws://127.0.0.1:${wsAddr.port}/`);
+        assert.ok(client);
+        const payload = Buffer.from('kebab-rsocket-ping');
+        const echoed = new Promise<Buffer>((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error('Timed out waiting for rsocket echo.')), 5_000);
+            client?.on('message', msg => {
+                if (msg.opcode === lWs.EOpcode.BINARY) {
+                    clearTimeout(timer);
+                    resolve(msg.data);
+                }
+            });
+        });
+        client.writeBinary(payload);
+        assert.deepStrictEqual(await echoed, payload);
+
+        client.end(1000, 'done');
+        await Promise.race([
+            targetClosedPromise,
+            new Promise<void>((_resolve, reject) => setTimeout(() => reject(new Error('Target TCP socket did not close.')), 2_000)),
+        ]);
+        assert.strictEqual(targetClosed, true);
+        const results = await Promise.all(rsocketTasks);
+        assert.deepStrictEqual(results, [true]);
+    }
+    finally {
+        client?.destroy();
+        await new Promise<void>(resolve => wsHttpServer.close(() => { resolve(); }));
+        await new Promise<void>(resolve => echoServer.close(() => { resolve(); }));
     }
 });

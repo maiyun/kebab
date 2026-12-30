@@ -8,6 +8,6 @@
 
 > **TPipeCloseEvent** = `"close"` \| `"end"` \| `"timeout"` \| `"error"`
 
-Defined in: [lib/ws.ts:65](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L65)
+Defined in: [lib/ws.ts:67](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L67)
 
 WebSocket 管道结束前最后收到的底层事件

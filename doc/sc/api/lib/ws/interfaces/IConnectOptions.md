@@ -90,7 +90,7 @@ Defined in: [lib/ws.ts:53](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > `optional` **onConnectError?**: (`error`) => `void`
 
-Defined in: [lib/ws.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L58)
+Defined in: [lib/ws.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L60)
 
 WebSocket 握手失败回调
 
@@ -103,6 +103,16 @@ WebSocket 握手失败回调
 #### Returns
 
 `void`
+
+***
+
+### signal?
+
+> `optional` **signal?**: `AbortSignal`
+
+Defined in: [lib/ws.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L58)
+
+握手取消信号；触发后立即中止正在进行的连接握手
 
 ***
 

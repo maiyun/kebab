@@ -34,6 +34,9 @@ export interface IRwebsocketOptions {
     };
 }
 
+/** --- 远端 WebSocket 握手完成前允许暂存的本地首包字节上限，超出后触发背压暂停读取 --- */
+const MAX_HANDSHAKE_BUFFER_BYTES = 64 * 1024;
+
 /**
  * --- 创建一个 Socket 服务器并反代到 WebSocket ---
  * @param port 监听端口
@@ -54,12 +57,20 @@ export function rwebsocket(
         let timer: NodeJS.Timeout | null = null;
         /** --- 是否已开始清理 --- */
         let closed: boolean = false;
-        /** --- 同时清理 TCP、WebSocket 与心跳 --- */
+        /** --- 握手阶段暂存的本地上行数据 --- */
+        const pendingChunks: Buffer[] = [];
+        let pendingBytes = 0;
+        /** --- 本地断开时立即中止正在进行的远端 WebSocket 握手 --- */
+        const connectAbort = new AbortController();
+        /** --- 同时清理 TCP、WebSocket、握手信号与心跳 --- */
         const close = (): void => {
             if (closed) {
                 return;
             }
             closed = true;
+            pendingChunks.length = 0;
+            pendingBytes = 0;
+            connectAbort.abort();
             if (timer) {
                 clearInterval(timer);
                 timer = null;
@@ -67,23 +78,48 @@ export function rwebsocket(
             socket.destroy();
             rws?.destroy();
         };
-        // --- 必须在异步连接前监听，避免本地先断开后留下远端连接 ---
-        socket.on('close', close).on('error', err => {
+        // --- 必须在异步连接前监听数据与关闭事件，避免本地写入首包后断开时因流暂停无法感知 EOF ---
+        socket.on('data', data => {
+            if (closed) {
+                return;
+            }
+            const chunk = typeof data === 'string' ? Buffer.from(data) : data;
+            if (!rws) {
+                pendingChunks.push(chunk);
+                pendingBytes += chunk.length;
+                if (pendingBytes >= MAX_HANDSHAKE_BUFFER_BYTES) {
+                    socket.pause();
+                }
+                return;
+            }
+            if (!rws.writeBinary(chunk)) {
+                socket.pause();
+            }
+        }).on('drain', () => {
+            rws?.resume();
+        }).on('end', () => {
+            lCore.display('[' + lTime.format(null, 'Y-m-d H:i:s') + '] Client disconnected: ' + socket.remoteAddress + ':' + socket.remotePort);
+            close();
+        }).on('close', close).on('error', err => {
             lCore.display('[' + lTime.format(null, 'Y-m-d H:i:s') + '] Client error: ' + socket.remoteAddress + ':' + socket.remotePort + ', ' + err.message);
             close();
         });
         (async () => {
             // --- 每次进一个新连接都反代到一个新 WebSocket ---
             lCore.display('[' + lTime.format(null, 'Y-m-d H:i:s') + '] New client: ' + socket.remoteAddress + ':' + socket.remotePort);
-            rws = await lWs.connect(url, opt);
-            if (!rws) {
+            const connected = await lWs.connect(url, {
+                ...opt,
+                'signal': connectAbort.signal,
+            });
+            if (!connected) {
                 close();
                 return false;
             }
             if (closed) {
-                rws.destroy();
+                connected.destroy();
                 return false;
             }
+            rws = connected;
             timer = setInterval(() => {
                 rws?.ping();
             }, 10_000);
@@ -114,16 +150,23 @@ export function rwebsocket(
             }).on('drain', () => {
                 socket.resume();
             }).on('close', close);
-            socket.on('data', data => {
-                if (rws && !rws.writeBinary(data)) {
-                    socket.pause();
+            let backpressured = false;
+            while (pendingChunks.length) {
+                const chunk = pendingChunks.shift();
+                if (!chunk) {
+                    continue;
                 }
-            }).on('drain', () => {
-                rws?.resume();
-            }).on('end', () => {
-                lCore.display('[' + lTime.format(null, 'Y-m-d H:i:s') + '] Client disconnected: ' + socket.remoteAddress + ':' + socket.remotePort);
-                close();
-            });
+                pendingBytes -= chunk.length;
+                if (!rws.writeBinary(chunk)) {
+                    backpressured = true;
+                }
+            }
+            if (backpressured) {
+                socket.pause();
+            }
+            else {
+                socket.resume();
+            }
         })().catch(() => {});
     }).listen(port, () => {
         lCore.display('[' + lTime.format(null, 'Y-m-d H:i:s') + '] Listening: ' + port);

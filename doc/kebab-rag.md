@@ -773,7 +773,7 @@ index/interfaces/IConfigConst.md
 
 # Interface: IConfigConst
 
-Defined in: [index.ts:196](https://github.com/maiyunnet/kebab/blob/master/index.ts#L196)
+Defined in: [index.ts:198](https://github.com/maiyunnet/kebab/blob/master/index.ts#L198)
 
 常量
 
@@ -783,7 +783,7 @@ Defined in: [index.ts:196](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **ctrPath**: `string`
 
-Defined in: [index.ts:232](https://github.com/maiyunnet/kebab/blob/master/index.ts#L232)
+Defined in: [index.ts:234](https://github.com/maiyunnet/kebab/blob/master/index.ts#L234)
 
 ***
 
@@ -791,7 +791,7 @@ Defined in: [index.ts:232](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **dataPath**: `string`
 
-Defined in: [index.ts:234](https://github.com/maiyunnet/kebab/blob/master/index.ts#L234)
+Defined in: [index.ts:236](https://github.com/maiyunnet/kebab/blob/master/index.ts#L236)
 
 ***
 
@@ -799,7 +799,7 @@ Defined in: [index.ts:234](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **host**: `string`
 
-Defined in: [index.ts:214](https://github.com/maiyunnet/kebab/blob/master/index.ts#L214)
+Defined in: [index.ts:216](https://github.com/maiyunnet/kebab/blob/master/index.ts#L216)
 
 请求头中的主机地址，如 example.com、example.com:8443 或 [::1]:8080；不额外补端口
 
@@ -809,7 +809,7 @@ Defined in: [index.ts:214](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **hostCanonical**: `string`
 
-Defined in: [index.ts:220](https://github.com/maiyunnet/kebab/blob/master/index.ts#L220)
+Defined in: [index.ts:222](https://github.com/maiyunnet/kebab/blob/master/index.ts#L222)
 
 用于生成网址的主机地址，仅省略 HTTPS 的 443 和 HTTP 的 80 端口，如 example.com:443 → example.com；保留其他端口和 IPv6 方括号
 
@@ -819,7 +819,7 @@ Defined in: [index.ts:220](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **hostname**: `string`
 
-Defined in: [index.ts:216](https://github.com/maiyunnet/kebab/blob/master/index.ts#L216)
+Defined in: [index.ts:218](https://github.com/maiyunnet/kebab/blob/master/index.ts#L218)
 
 主机名，如 example.com 或 ::1，不含端口或 IPv6 方括号
 
@@ -829,7 +829,7 @@ Defined in: [index.ts:216](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **hostport**: `number`
 
-Defined in: [index.ts:218](https://github.com/maiyunnet/kebab/blob/master/index.ts#L218)
+Defined in: [index.ts:220](https://github.com/maiyunnet/kebab/blob/master/index.ts#L220)
 
 请求地址中的端口，如 8443；未指定时 HTTPS 为 443、HTTP 为 80，不取本机监听端口
 
@@ -839,7 +839,7 @@ Defined in: [index.ts:218](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **https**: `boolean`
 
-Defined in: [index.ts:212](https://github.com/maiyunnet/kebab/blob/master/index.ts#L212)
+Defined in: [index.ts:214](https://github.com/maiyunnet/kebab/blob/master/index.ts#L214)
 
 请求到达 Kebab 时是否使用 HTTPS；通过 HTTP 回源时为 false
 
@@ -849,7 +849,7 @@ Defined in: [index.ts:212](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **miniprogram**: `""` \| `"wechat"`
 
-Defined in: [index.ts:210](https://github.com/maiyunnet/kebab/blob/master/index.ts#L210)
+Defined in: [index.ts:212](https://github.com/maiyunnet/kebab/blob/master/index.ts#L212)
 
 ***
 
@@ -857,7 +857,7 @@ Defined in: [index.ts:210](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **mobile**: `boolean`
 
-Defined in: [index.ts:208](https://github.com/maiyunnet/kebab/blob/master/index.ts#L208)
+Defined in: [index.ts:210](https://github.com/maiyunnet/kebab/blob/master/index.ts#L210)
 
 ***
 
@@ -865,7 +865,7 @@ Defined in: [index.ts:208](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **modPath**: `string`
 
-Defined in: [index.ts:231](https://github.com/maiyunnet/kebab/blob/master/index.ts#L231)
+Defined in: [index.ts:233](https://github.com/maiyunnet/kebab/blob/master/index.ts#L233)
 
 ***
 
@@ -873,7 +873,7 @@ Defined in: [index.ts:231](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **path**: `string`
 
-Defined in: [index.ts:198](https://github.com/maiyunnet/kebab/blob/master/index.ts#L198)
+Defined in: [index.ts:200](https://github.com/maiyunnet/kebab/blob/master/index.ts#L200)
 
 不以 / 开头，不含 qs
 
@@ -883,7 +883,7 @@ Defined in: [index.ts:198](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **qs**: `string`
 
-Defined in: [index.ts:200](https://github.com/maiyunnet/kebab/blob/master/index.ts#L200)
+Defined in: [index.ts:202](https://github.com/maiyunnet/kebab/blob/master/index.ts#L202)
 
 不含 ? 开头
 
@@ -893,7 +893,7 @@ Defined in: [index.ts:200](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **qss**: `string`
 
-Defined in: [index.ts:202](https://github.com/maiyunnet/kebab/blob/master/index.ts#L202)
+Defined in: [index.ts:204](https://github.com/maiyunnet/kebab/blob/master/index.ts#L204)
 
 含 ? 开头
 
@@ -903,7 +903,7 @@ Defined in: [index.ts:202](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **rootPath**: `string`
 
-Defined in: [index.ts:230](https://github.com/maiyunnet/kebab/blob/master/index.ts#L230)
+Defined in: [index.ts:232](https://github.com/maiyunnet/kebab/blob/master/index.ts#L232)
 
 ***
 
@@ -911,7 +911,7 @@ Defined in: [index.ts:230](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **startMemory**: `number`
 
-Defined in: [index.ts:204](https://github.com/maiyunnet/kebab/blob/master/index.ts#L204)
+Defined in: [index.ts:206](https://github.com/maiyunnet/kebab/blob/master/index.ts#L206)
 
 ***
 
@@ -919,7 +919,7 @@ Defined in: [index.ts:204](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **startTime**: `bigint`
 
-Defined in: [index.ts:203](https://github.com/maiyunnet/kebab/blob/master/index.ts#L203)
+Defined in: [index.ts:205](https://github.com/maiyunnet/kebab/blob/master/index.ts#L205)
 
 ***
 
@@ -927,7 +927,7 @@ Defined in: [index.ts:203](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **uri**: [`IUrlParse`](IUrlParse.md)
 
-Defined in: [index.ts:226](https://github.com/maiyunnet/kebab/blob/master/index.ts#L226)
+Defined in: [index.ts:228](https://github.com/maiyunnet/kebab/blob/master/index.ts#L228)
 
 ***
 
@@ -935,7 +935,7 @@ Defined in: [index.ts:226](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **urlBase**: `string`
 
-Defined in: [index.ts:239](https://github.com/maiyunnet/kebab/blob/master/index.ts#L239)
+Defined in: [index.ts:241](https://github.com/maiyunnet/kebab/blob/master/index.ts#L241)
 
 ***
 
@@ -943,7 +943,7 @@ Defined in: [index.ts:239](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **urlFull**: `string`
 
-Defined in: [index.ts:241](https://github.com/maiyunnet/kebab/blob/master/index.ts#L241)
+Defined in: [index.ts:243](https://github.com/maiyunnet/kebab/blob/master/index.ts#L243)
 
 ***
 
@@ -951,7 +951,7 @@ Defined in: [index.ts:241](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **urlOrigin**: `string`
 
-Defined in: [index.ts:225](https://github.com/maiyunnet/kebab/blob/master/index.ts#L225)
+Defined in: [index.ts:227](https://github.com/maiyunnet/kebab/blob/master/index.ts#L227)
 
 网址的协议与 hostCanonical，如 https://example.com:8443
 协议可取自 X-Forwarded-Proto，无有效值时使用实际连接协议；不能用它判断实际 TLS 状态。
@@ -962,7 +962,7 @@ Defined in: [index.ts:225](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **urlStc**: `string`
 
-Defined in: [index.ts:240](https://github.com/maiyunnet/kebab/blob/master/index.ts#L240)
+Defined in: [index.ts:242](https://github.com/maiyunnet/kebab/blob/master/index.ts#L242)
 
 ***
 
@@ -970,7 +970,7 @@ Defined in: [index.ts:240](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **urlStcFull**: `string`
 
-Defined in: [index.ts:242](https://github.com/maiyunnet/kebab/blob/master/index.ts#L242)
+Defined in: [index.ts:244](https://github.com/maiyunnet/kebab/blob/master/index.ts#L244)
 
 ***
 
@@ -978,7 +978,7 @@ Defined in: [index.ts:242](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **viewPath**: `string`
 
-Defined in: [index.ts:233](https://github.com/maiyunnet/kebab/blob/master/index.ts#L233)
+Defined in: [index.ts:235](https://github.com/maiyunnet/kebab/blob/master/index.ts#L235)
 
 ***
 
@@ -986,7 +986,7 @@ Defined in: [index.ts:233](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **wechat**: `boolean`
 
-Defined in: [index.ts:209](https://github.com/maiyunnet/kebab/blob/master/index.ts#L209)
+Defined in: [index.ts:211](https://github.com/maiyunnet/kebab/blob/master/index.ts#L211)
 
 ***
 
@@ -994,7 +994,7 @@ Defined in: [index.ts:209](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **wsPath**: `string`
 
-Defined in: [index.ts:235](https://github.com/maiyunnet/kebab/blob/master/index.ts#L235)
+Defined in: [index.ts:237](https://github.com/maiyunnet/kebab/blob/master/index.ts#L237)
 
 index/interfaces/IConfigDb.md
 ---
@@ -1018,6 +1018,16 @@ Defined in: [index.ts:151](https://github.com/maiyunnet/kebab/blob/master/index.
 > `optional` **charset?**: `string`
 
 Defined in: [index.ts:154](https://github.com/maiyunnet/kebab/blob/master/index.ts#L154)
+
+***
+
+### connectTimeout?
+
+> `optional` **connectTimeout?**: `number`
+
+Defined in: [index.ts:162](https://github.com/maiyunnet/kebab/blob/master/index.ts#L162)
+
+建连超时毫秒数，默认 3000
 
 ***
 
@@ -1080,7 +1090,7 @@ index/interfaces/IConfigDns.md
 
 # Interface: IConfigDns
 
-Defined in: [index.ts:164](https://github.com/maiyunnet/kebab/blob/master/index.ts#L164)
+Defined in: [index.ts:166](https://github.com/maiyunnet/kebab/blob/master/index.ts#L166)
 
 DNS
 
@@ -1090,7 +1100,7 @@ DNS
 
 > **sid**: `string`
 
-Defined in: [index.ts:165](https://github.com/maiyunnet/kebab/blob/master/index.ts#L165)
+Defined in: [index.ts:167](https://github.com/maiyunnet/kebab/blob/master/index.ts#L167)
 
 ***
 
@@ -1098,7 +1108,7 @@ Defined in: [index.ts:165](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **skey**: `string`
 
-Defined in: [index.ts:166](https://github.com/maiyunnet/kebab/blob/master/index.ts#L166)
+Defined in: [index.ts:168](https://github.com/maiyunnet/kebab/blob/master/index.ts#L168)
 
 index/interfaces/IConfigKv.md
 ---
@@ -1111,7 +1121,7 @@ index/interfaces/IConfigKv.md
 
 # Interface: IConfigKv
 
-Defined in: [index.ts:170](https://github.com/maiyunnet/kebab/blob/master/index.ts#L170)
+Defined in: [index.ts:172](https://github.com/maiyunnet/kebab/blob/master/index.ts#L172)
 
 kv
 
@@ -1121,7 +1131,7 @@ kv
 
 > `optional` **dbPre?**: `boolean`
 
-Defined in: [index.ts:185](https://github.com/maiyunnet/kebab/blob/master/index.ts#L185)
+Defined in: [index.ts:187](https://github.com/maiyunnet/kebab/blob/master/index.ts#L187)
 
 为 true 时将非 0 的 index 折算为键名前缀（如 db1:），不再向服务端发 SELECT
 
@@ -1131,7 +1141,7 @@ Defined in: [index.ts:185](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **host**: `string`
 
-Defined in: [index.ts:172](https://github.com/maiyunnet/kebab/blob/master/index.ts#L172)
+Defined in: [index.ts:174](https://github.com/maiyunnet/kebab/blob/master/index.ts#L174)
 
 服务端地址（IP 或域名）
 
@@ -1141,7 +1151,7 @@ Defined in: [index.ts:172](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **index**: `number`
 
-Defined in: [index.ts:176](https://github.com/maiyunnet/kebab/blob/master/index.ts#L176)
+Defined in: [index.ts:178](https://github.com/maiyunnet/kebab/blob/master/index.ts#L178)
 
 数据库编号（0 起）
 
@@ -1151,7 +1161,7 @@ Defined in: [index.ts:176](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **port**: `number`
 
-Defined in: [index.ts:174](https://github.com/maiyunnet/kebab/blob/master/index.ts#L174)
+Defined in: [index.ts:176](https://github.com/maiyunnet/kebab/blob/master/index.ts#L176)
 
 服务端端口
 
@@ -1161,7 +1171,7 @@ Defined in: [index.ts:174](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **pre**: `string`
 
-Defined in: [index.ts:178](https://github.com/maiyunnet/kebab/blob/master/index.ts#L178)
+Defined in: [index.ts:180](https://github.com/maiyunnet/kebab/blob/master/index.ts#L180)
 
 业务键名前缀
 
@@ -1171,7 +1181,7 @@ Defined in: [index.ts:178](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **pwd**: `string`
 
-Defined in: [index.ts:183](https://github.com/maiyunnet/kebab/blob/master/index.ts#L183)
+Defined in: [index.ts:185](https://github.com/maiyunnet/kebab/blob/master/index.ts#L185)
 
 认证密码或 Kvrocks namespace token
 
@@ -1181,7 +1191,7 @@ Defined in: [index.ts:183](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `optional` **tls?**: `boolean` \| `ConnectionOptions`
 
-Defined in: [index.ts:187](https://github.com/maiyunnet/kebab/blob/master/index.ts#L187)
+Defined in: [index.ts:189](https://github.com/maiyunnet/kebab/blob/master/index.ts#L189)
 
 是否启用 TLS 连接；传入对象时自动启用 TLS 并透传证书/SNI 等参数（如 servername、ca）
 
@@ -1191,7 +1201,7 @@ Defined in: [index.ts:187](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > **user**: `string`
 
-Defined in: [index.ts:181](https://github.com/maiyunnet/kebab/blob/master/index.ts#L181)
+Defined in: [index.ts:183](https://github.com/maiyunnet/kebab/blob/master/index.ts#L183)
 
 ACL 用户名（留空则走传统单密码认证）
 
@@ -1463,7 +1473,7 @@ index/interfaces/IConfigSql.md
 
 # Interface: IConfigSql
 
-Defined in: [index.ts:191](https://github.com/maiyunnet/kebab/blob/master/index.ts#L191)
+Defined in: [index.ts:193](https://github.com/maiyunnet/kebab/blob/master/index.ts#L193)
 
 sql
 
@@ -1473,7 +1483,7 @@ sql
 
 > **pre**: `string`
 
-Defined in: [index.ts:192](https://github.com/maiyunnet/kebab/blob/master/index.ts#L192)
+Defined in: [index.ts:194](https://github.com/maiyunnet/kebab/blob/master/index.ts#L194)
 
 index/interfaces/IConfigTurnstile.md
 ---
@@ -1596,7 +1606,7 @@ index/interfaces/IPostFile.md
 
 # Interface: IPostFile
 
-Defined in: [index.ts:254](https://github.com/maiyunnet/kebab/blob/master/index.ts#L254)
+Defined in: [index.ts:256](https://github.com/maiyunnet/kebab/blob/master/index.ts#L256)
 
 上传的文件信息对象
 
@@ -1606,7 +1616,7 @@ Defined in: [index.ts:254](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` **name**: `string`
 
-Defined in: [index.ts:255](https://github.com/maiyunnet/kebab/blob/master/index.ts#L255)
+Defined in: [index.ts:257](https://github.com/maiyunnet/kebab/blob/master/index.ts#L257)
 
 ***
 
@@ -1614,7 +1624,7 @@ Defined in: [index.ts:255](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` **origin**: `string`
 
-Defined in: [index.ts:256](https://github.com/maiyunnet/kebab/blob/master/index.ts#L256)
+Defined in: [index.ts:258](https://github.com/maiyunnet/kebab/blob/master/index.ts#L258)
 
 ***
 
@@ -1622,7 +1632,7 @@ Defined in: [index.ts:256](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` **path**: `string`
 
-Defined in: [index.ts:258](https://github.com/maiyunnet/kebab/blob/master/index.ts#L258)
+Defined in: [index.ts:260](https://github.com/maiyunnet/kebab/blob/master/index.ts#L260)
 
 ***
 
@@ -1630,7 +1640,7 @@ Defined in: [index.ts:258](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` **size**: `number`
 
-Defined in: [index.ts:257](https://github.com/maiyunnet/kebab/blob/master/index.ts#L257)
+Defined in: [index.ts:259](https://github.com/maiyunnet/kebab/blob/master/index.ts#L259)
 
 index/interfaces/IUrlParse.md
 ---
@@ -1744,7 +1754,7 @@ index/interfaces/IVhost.md
 
 # Interface: IVhost
 
-Defined in: [index.ts:246](https://github.com/maiyunnet/kebab/blob/master/index.ts#L246)
+Defined in: [index.ts:248](https://github.com/maiyunnet/kebab/blob/master/index.ts#L248)
 
 虚拟机配置对象
 
@@ -1754,7 +1764,7 @@ Defined in: [index.ts:246](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` **domains**: `string`[]
 
-Defined in: [index.ts:248](https://github.com/maiyunnet/kebab/blob/master/index.ts#L248)
+Defined in: [index.ts:250](https://github.com/maiyunnet/kebab/blob/master/index.ts#L250)
 
 ***
 
@@ -1762,7 +1772,7 @@ Defined in: [index.ts:248](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` `optional` **name?**: `string`
 
-Defined in: [index.ts:247](https://github.com/maiyunnet/kebab/blob/master/index.ts#L247)
+Defined in: [index.ts:249](https://github.com/maiyunnet/kebab/blob/master/index.ts#L249)
 
 ***
 
@@ -1770,7 +1780,7 @@ Defined in: [index.ts:247](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` `optional` **remark?**: `string`
 
-Defined in: [index.ts:250](https://github.com/maiyunnet/kebab/blob/master/index.ts#L250)
+Defined in: [index.ts:252](https://github.com/maiyunnet/kebab/blob/master/index.ts#L252)
 
 ***
 
@@ -1778,7 +1788,7 @@ Defined in: [index.ts:250](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` **root**: `string`
 
-Defined in: [index.ts:249](https://github.com/maiyunnet/kebab/blob/master/index.ts#L249)
+Defined in: [index.ts:251](https://github.com/maiyunnet/kebab/blob/master/index.ts#L251)
 
 index.md
 ---
@@ -120492,7 +120502,7 @@ lib/db/pool/classes/Pool.md
 
 # Class: Pool
 
-Defined in: [lib/db/pool.ts:165](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L165)
+Defined in: [lib/db/pool.ts:168](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L168)
 
 数据库连接池对象
 
@@ -120502,7 +120512,7 @@ Defined in: [lib/db/pool.ts:165](https://github.com/maiyunnet/kebab/blob/master/
 
 > **new Pool**(`etc`, `opt`): `Pool`
 
-Defined in: [lib/db/pool.ts:179](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L179)
+Defined in: [lib/db/pool.ts:182](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L182)
 
 #### Parameters
 
@@ -120534,7 +120544,7 @@ Defined in: [lib/db/pool.ts:179](https://github.com/maiyunnet/kebab/blob/master/
 
 > **beginTransaction**(`ctr`): `Promise`\<[`Transaction`](../../tran/classes/Transaction.md) \| `null`\>
 
-Defined in: [lib/db/pool.ts:269](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L269)
+Defined in: [lib/db/pool.ts:272](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L272)
 
 开启事务，返回事务对象并锁定连接，别人任何人不可用，有 ctr 的话必传 this，独立执行时可传 null
 
@@ -120554,7 +120564,7 @@ Defined in: [lib/db/pool.ts:269](https://github.com/maiyunnet/kebab/blob/master/
 
 > **execute**(`sql`, `values?`): `Promise`\<[`IPacket`](../../interfaces/IPacket.md)\>
 
-Defined in: [lib/db/pool.ts:249](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L249)
+Defined in: [lib/db/pool.ts:252](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L252)
 
 执行一条 SQL 并获得影响行数对象 packet，连接失败抛出错误
 
@@ -120582,7 +120592,7 @@ Defined in: [lib/db/pool.ts:249](https://github.com/maiyunnet/kebab/blob/master/
 
 > **getName**(): `string`
 
-Defined in: [lib/db/pool.ts:196](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L196)
+Defined in: [lib/db/pool.ts:199](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L199)
 
 获取当前连接的数据库名称
 
@@ -120596,7 +120606,7 @@ Defined in: [lib/db/pool.ts:196](https://github.com/maiyunnet/kebab/blob/master/
 
 > **getQueries**(): `number`
 
-Defined in: [lib/db/pool.ts:443](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L443)
+Defined in: [lib/db/pool.ts:446](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L446)
 
 获取 SQL 执行次数
 
@@ -120610,7 +120620,7 @@ Defined in: [lib/db/pool.ts:443](https://github.com/maiyunnet/kebab/blob/master/
 
 > **getService**(): [`ESERVICE`](../../enumerations/ESERVICE.md)
 
-Defined in: [lib/db/pool.ts:191](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L191)
+Defined in: [lib/db/pool.ts:194](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L194)
 
 获取当前连接的服务商
 
@@ -120626,7 +120636,7 @@ Defined in: [lib/db/pool.ts:191](https://github.com/maiyunnet/kebab/blob/master/
 
 > **query**(`sql`, `values?`, `opt?`): `Promise`\<[`IData`](../../interfaces/IData.md)\<`Record`\<`string`, `any`\>\>\>
 
-Defined in: [lib/db/pool.ts:207](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L207)
+Defined in: [lib/db/pool.ts:210](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L210)
 
 执行一条 SQL，无视顺序和相同连接，随用随取
 
@@ -120660,7 +120670,7 @@ SQL 占位符绑定的值
 
 > **query**\<`TRow`\>(`sql`, `values?`, `opt?`): `Promise`\<[`IData`](../../interfaces/IData.md)\<`TRow`\>\>
 
-Defined in: [lib/db/pool.ts:216](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L216)
+Defined in: [lib/db/pool.ts:219](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L219)
 
 执行一条 SQL，按指定类型返回数据行
 
@@ -120711,7 +120721,7 @@ lib/db/pool/functions/getConnectionList.md
 
 > **getConnectionList**(): [`IConnectionInfo`](../interfaces/IConnectionInfo.md)[]
 
-Defined in: [lib/db/pool.ts:68](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L68)
+Defined in: [lib/db/pool.ts:71](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L71)
 
 获取当前连接池中所有连接的信息
 
@@ -120753,7 +120763,7 @@ lib/db/pool/interfaces/IConnectionInfo.md
 
 # Interface: IConnectionInfo
 
-Defined in: [lib/db/pool.ts:51](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L51)
+Defined in: [lib/db/pool.ts:54](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L54)
 
 连接信息
 
@@ -120763,7 +120773,7 @@ Defined in: [lib/db/pool.ts:51](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **host**: `string`
 
-Defined in: [lib/db/pool.ts:55](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L55)
+Defined in: [lib/db/pool.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L58)
 
 ***
 
@@ -120771,7 +120781,7 @@ Defined in: [lib/db/pool.ts:55](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **id**: `number`
 
-Defined in: [lib/db/pool.ts:52](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L52)
+Defined in: [lib/db/pool.ts:55](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L55)
 
 ***
 
@@ -120779,7 +120789,7 @@ Defined in: [lib/db/pool.ts:52](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **last**: `number`
 
-Defined in: [lib/db/pool.ts:54](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L54)
+Defined in: [lib/db/pool.ts:57](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L57)
 
 ***
 
@@ -120787,7 +120797,7 @@ Defined in: [lib/db/pool.ts:54](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **lost**: `boolean`
 
-Defined in: [lib/db/pool.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L60)
+Defined in: [lib/db/pool.ts:63](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L63)
 
 ***
 
@@ -120795,7 +120805,7 @@ Defined in: [lib/db/pool.ts:60](https://github.com/maiyunnet/kebab/blob/master/l
 
 > `optional` **name?**: `string`
 
-Defined in: [lib/db/pool.ts:57](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L57)
+Defined in: [lib/db/pool.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L60)
 
 ***
 
@@ -120803,7 +120813,7 @@ Defined in: [lib/db/pool.ts:57](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **port**: `number`
 
-Defined in: [lib/db/pool.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L56)
+Defined in: [lib/db/pool.ts:59](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L59)
 
 ***
 
@@ -120811,7 +120821,7 @@ Defined in: [lib/db/pool.ts:56](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **service**: [`ESERVICE`](../../enumerations/ESERVICE.md)
 
-Defined in: [lib/db/pool.ts:53](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L53)
+Defined in: [lib/db/pool.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L56)
 
 ***
 
@@ -120819,7 +120829,7 @@ Defined in: [lib/db/pool.ts:53](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **transaction**: `boolean`
 
-Defined in: [lib/db/pool.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L62)
+Defined in: [lib/db/pool.ts:65](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L65)
 
 ***
 
@@ -120827,7 +120837,7 @@ Defined in: [lib/db/pool.ts:62](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **user**: `string`
 
-Defined in: [lib/db/pool.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L58)
+Defined in: [lib/db/pool.ts:61](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L61)
 
 ***
 
@@ -120835,7 +120845,7 @@ Defined in: [lib/db/pool.ts:58](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **using**: `boolean`
 
-Defined in: [lib/db/pool.ts:61](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L61)
+Defined in: [lib/db/pool.ts:64](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L64)
 
 lib/db/tran/classes/Transaction.md
 ---
@@ -127142,7 +127152,7 @@ lib/socket/functions/rwebsocket.md
 
 > **rwebsocket**(`port`, `url`, `opt?`): `Server`
 
-Defined in: [lib/socket.ts:43](https://github.com/maiyunnet/kebab/blob/master/lib/socket.ts#L43)
+Defined in: [lib/socket.ts:46](https://github.com/maiyunnet/kebab/blob/master/lib/socket.ts#L46)
 
 创建一个 Socket 服务器并反代到 WebSocket
 
@@ -135735,7 +135745,7 @@ lib/ws/classes/Socket.md
 
 # Class: Socket
 
-Defined in: [lib/ws.ts:169](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L169)
+Defined in: [lib/ws.ts:171](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L171)
 
 ## Constructors
 
@@ -135743,7 +135753,7 @@ Defined in: [lib/ws.ts:169](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **new Socket**(`request?`, `socket?`, `head?`, `options?`): `Socket`
 
-Defined in: [lib/ws.ts:198](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L198)
+Defined in: [lib/ws.ts:200](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L200)
 
 #### Parameters
 
@@ -135781,7 +135791,7 @@ Defined in: [lib/ws.ts:198](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **get** **ended**(): `boolean`
 
-Defined in: [lib/ws.ts:673](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L673)
+Defined in: [lib/ws.ts:696](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L696)
 
 当前是否已经结束读取，并且无法继续读取
 
@@ -135797,7 +135807,7 @@ Defined in: [lib/ws.ts:673](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **get** **finished**(): `boolean`
 
-Defined in: [lib/ws.ts:678](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L678)
+Defined in: [lib/ws.ts:701](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L701)
 
 当前是否已经结束写入，并且无法继续写入
 
@@ -135813,7 +135823,7 @@ Defined in: [lib/ws.ts:678](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **get** **isServer**(): `boolean`
 
-Defined in: [lib/ws.ts:685](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L685)
+Defined in: [lib/ws.ts:708](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L708)
 
 当前连接是不是服务器连接
 
@@ -135829,7 +135839,7 @@ Defined in: [lib/ws.ts:685](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **get** **writable**(): `boolean`
 
-Defined in: [lib/ws.ts:668](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L668)
+Defined in: [lib/ws.ts:691](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L691)
 
 当前是否是可写状态
 
@@ -135843,7 +135853,7 @@ Defined in: [lib/ws.ts:668](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **connect**(`u`, `opt?`): `Promise`\<`Socket` \| `null`\>
 
-Defined in: [lib/ws.ts:231](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L231)
+Defined in: [lib/ws.ts:233](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L233)
 
 以客户端形式发起链接
 
@@ -135871,7 +135881,7 @@ Defined in: [lib/ws.ts:231](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **destroy**(): `void`
 
-Defined in: [lib/ws.ts:585](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L585)
+Defined in: [lib/ws.ts:608](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L608)
 
 #### Returns
 
@@ -135883,7 +135893,7 @@ Defined in: [lib/ws.ts:585](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **end**(`code?`, `reason?`): `void`
 
-Defined in: [lib/ws.ts:577](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L577)
+Defined in: [lib/ws.ts:600](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L600)
 
 正常结束 WebSocket 连接
 
@@ -135911,7 +135921,7 @@ WebSocket 关闭码
 
 > **off**(`event`): `this`
 
-Defined in: [lib/ws.ts:567](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L567)
+Defined in: [lib/ws.ts:590](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L590)
 
 取消监听
 
@@ -135933,7 +135943,7 @@ Defined in: [lib/ws.ts:567](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **on**(`event`, `cb`): `this`
 
-Defined in: [lib/ws.ts:521](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L521)
+Defined in: [lib/ws.ts:544](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L544)
 
 绑定监听
 
@@ -135955,7 +135965,7 @@ Defined in: [lib/ws.ts:521](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **on**(`event`, `cb`): `this`
 
-Defined in: [lib/ws.ts:525](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L525)
+Defined in: [lib/ws.ts:548](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L548)
 
 绑定监听
 
@@ -135977,7 +135987,7 @@ Defined in: [lib/ws.ts:525](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **on**(`event`, `cb`): `this`
 
-Defined in: [lib/ws.ts:526](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L526)
+Defined in: [lib/ws.ts:549](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L549)
 
 绑定监听
 
@@ -135999,7 +136009,7 @@ Defined in: [lib/ws.ts:526](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **on**(`event`, `cb`): `this`
 
-Defined in: [lib/ws.ts:527](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L527)
+Defined in: [lib/ws.ts:550](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L550)
 
 绑定监听
 
@@ -136023,7 +136033,7 @@ Defined in: [lib/ws.ts:527](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **pause**(): `void`
 
-Defined in: [lib/ws.ts:591](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L591)
+Defined in: [lib/ws.ts:614](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L614)
 
 暂停向消息监听器派发数据，并暂停底层 TCP 读取
 
@@ -136037,7 +136047,7 @@ Defined in: [lib/ws.ts:591](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **ping**(`data?`): `boolean`
 
-Defined in: [lib/ws.ts:690](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L690)
+Defined in: [lib/ws.ts:713](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L713)
 
 发送 ping
 
@@ -136057,7 +136067,7 @@ Defined in: [lib/ws.ts:690](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **pong**(`data?`): `boolean`
 
-Defined in: [lib/ws.ts:695](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L695)
+Defined in: [lib/ws.ts:718](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L718)
 
 发送 pong
 
@@ -136077,7 +136087,7 @@ Defined in: [lib/ws.ts:695](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **resume**(): `void`
 
-Defined in: [lib/ws.ts:597](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L597)
+Defined in: [lib/ws.ts:620](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L620)
 
 恢复派发缓存消息，并恢复底层 TCP 读取
 
@@ -136091,7 +136101,7 @@ Defined in: [lib/ws.ts:597](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **writeBinary**(`data`): `boolean`
 
-Defined in: [lib/ws.ts:616](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L616)
+Defined in: [lib/ws.ts:639](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L639)
 
 发送二进制
 
@@ -136111,7 +136121,7 @@ Defined in: [lib/ws.ts:616](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **writeResult**(`data`): `boolean`
 
-Defined in: [lib/ws.ts:611](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L611)
+Defined in: [lib/ws.ts:634](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L634)
 
 发送结果对象字符串
 
@@ -136131,7 +136141,7 @@ Defined in: [lib/ws.ts:611](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **writeText**(`data`): `boolean`
 
-Defined in: [lib/ws.ts:606](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L606)
+Defined in: [lib/ws.ts:629](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L629)
 
 发送文本
 
@@ -136260,7 +136270,7 @@ lib/ws/functions/connect.md
 
 > **connect**(`u`, `opt?`): `Promise`\<[`Socket`](../classes/Socket.md) \| `null`\>
 
-Defined in: [lib/ws.ts:738](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L738)
+Defined in: [lib/ws.ts:761](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L761)
 
 创建一个 ws 客户端发起 ws 请求
 
@@ -136295,7 +136305,7 @@ lib/ws/functions/createServer.md
 
 > **createServer**(`request`, `socket`, `head?`, `options?`): [`Socket`](../classes/Socket.md)
 
-Defined in: [lib/ws.ts:748](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L748)
+Defined in: [lib/ws.ts:771](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L771)
 
 创建一个 ws 服务器接收处理器
 
@@ -136344,7 +136354,7 @@ lib/ws/functions/mproxy.md
 
 > **mproxy**(`ctr`, `auth`, `opt?`): `Promise`\<`number`\>
 
-Defined in: [lib/ws.ts:921](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L921)
+Defined in: [lib/ws.ts:944](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L944)
 
 正向 mproxy 代理，读取 get 的 url 为实际请求地址
 get: url, auth
@@ -136386,7 +136396,7 @@ lib/ws/functions/rproxy.md
 
 > **rproxy**(`ctr`, `url`, `opt?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/ws.ts:973](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L973)
+Defined in: [lib/ws.ts:996](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L996)
 
 反向代理，将本 socket 连接反代到其他网址，在 ws 的 onLoad 事件中使用
 
@@ -136427,7 +136437,7 @@ lib/ws/functions/rsocket.md
 
 > **rsocket**(`ctr`, `host`, `port`): `Promise`\<`boolean`\>
 
-Defined in: [lib/ws.ts:1018](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L1018)
+Defined in: [lib/ws.ts:1041](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L1041)
 
 反向代理，将本 websocket 连接反代到其他真正的 socket，在 ws 的 onLoad 事件中使用
 
@@ -136591,7 +136601,7 @@ Defined in: [lib/ws.ts:53](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > `optional` **onConnectError?**: (`error`) => `void`
 
-Defined in: [lib/ws.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L58)
+Defined in: [lib/ws.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L60)
 
 WebSocket 握手失败回调
 
@@ -136604,6 +136614,16 @@ WebSocket 握手失败回调
 #### Returns
 
 `void`
+
+***
+
+### signal?
+
+> `optional` **signal?**: `AbortSignal`
+
+Defined in: [lib/ws.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L58)
+
+握手取消信号；触发后立即中止正在进行的连接握手
 
 ***
 
@@ -136626,7 +136646,7 @@ lib/ws/interfaces/IMproxyOptions.md
 
 # Interface: IMproxyOptions
 
-Defined in: [lib/ws.ts:83](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L83)
+Defined in: [lib/ws.ts:85](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L85)
 
 正向代理请求的传入参数选项
 
@@ -136636,7 +136656,7 @@ Defined in: [lib/ws.ts:83](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > `optional` **filter?**: (`h`) => `boolean`
 
-Defined in: [lib/ws.ts:93](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L93)
+Defined in: [lib/ws.ts:95](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L95)
 
 过滤 header，返回 true 则留下
 
@@ -136656,7 +136676,7 @@ Defined in: [lib/ws.ts:93](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > `optional` **headers?**: [`THttpHeaders`](../../undici/type-aliases/THttpHeaders.md)
 
-Defined in: [lib/ws.ts:91](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L91)
+Defined in: [lib/ws.ts:93](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L93)
 
 ***
 
@@ -136664,7 +136684,7 @@ Defined in: [lib/ws.ts:91](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
 
-Defined in: [lib/ws.ts:89](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L89)
+Defined in: [lib/ws.ts:91](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L91)
 
 自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
 
@@ -136674,7 +136694,7 @@ Defined in: [lib/ws.ts:89](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > `optional` **local?**: `string`
 
-Defined in: [lib/ws.ts:90](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L90)
+Defined in: [lib/ws.ts:92](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L92)
 
 ***
 
@@ -136682,7 +136702,7 @@ Defined in: [lib/ws.ts:90](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > `optional` **masking?**: `boolean`
 
-Defined in: [lib/ws.ts:97](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L97)
+Defined in: [lib/ws.ts:99](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L99)
 
 加密模式，默认 true
 
@@ -136692,7 +136712,7 @@ Defined in: [lib/ws.ts:97](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > `optional` **mode?**: [`EFrameReceiveMode`](../enumerations/EFrameReceiveMode.md)
 
-Defined in: [lib/ws.ts:95](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L95)
+Defined in: [lib/ws.ts:97](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L97)
 
 小帧模式，默认 false
 
@@ -136702,7 +136722,7 @@ Defined in: [lib/ws.ts:95](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > `optional` **proxyMode?**: `"request"` \| `"passthrough"`
 
-Defined in: [lib/ws.ts:85](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L85)
+Defined in: [lib/ws.ts:87](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L87)
 
 默认 passthrough 保留已有来源头；request 清理来源头；两者均使用目标 Host
 
@@ -136712,7 +136732,7 @@ Defined in: [lib/ws.ts:85](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > `optional` **timeout?**: `number`
 
-Defined in: [lib/ws.ts:87](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L87)
+Defined in: [lib/ws.ts:89](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L89)
 
 秒数
 
@@ -136727,7 +136747,7 @@ lib/ws/interfaces/IPipeCloseInfo.md
 
 # Interface: IPipeCloseInfo
 
-Defined in: [lib/ws.ts:68](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L68)
+Defined in: [lib/ws.ts:70](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L70)
 
 WebSocket 管道关闭信息
 
@@ -136737,7 +136757,7 @@ WebSocket 管道关闭信息
 
 > `optional` **code?**: `number`
 
-Defined in: [lib/ws.ts:72](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L72)
+Defined in: [lib/ws.ts:74](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L74)
 
 ***
 
@@ -136745,7 +136765,7 @@ Defined in: [lib/ws.ts:72](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > `optional` **error?**: `unknown`
 
-Defined in: [lib/ws.ts:71](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L71)
+Defined in: [lib/ws.ts:73](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L73)
 
 ***
 
@@ -136753,7 +136773,7 @@ Defined in: [lib/ws.ts:71](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > **event**: [`TPipeCloseEvent`](../type-aliases/TPipeCloseEvent.md)
 
-Defined in: [lib/ws.ts:70](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L70)
+Defined in: [lib/ws.ts:72](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L72)
 
 ***
 
@@ -136761,7 +136781,7 @@ Defined in: [lib/ws.ts:70](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > `optional` **reason?**: `string`
 
-Defined in: [lib/ws.ts:73](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L73)
+Defined in: [lib/ws.ts:75](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L75)
 
 ***
 
@@ -136769,7 +136789,7 @@ Defined in: [lib/ws.ts:73](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > **side**: [`TPipeSide`](../type-aliases/TPipeSide.md)
 
-Defined in: [lib/ws.ts:69](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L69)
+Defined in: [lib/ws.ts:71](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L71)
 
 lib/ws/interfaces/IRproxyOptions.md
 ---
@@ -136782,7 +136802,7 @@ lib/ws/interfaces/IRproxyOptions.md
 
 # Interface: IRproxyOptions
 
-Defined in: [lib/ws.ts:101](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L101)
+Defined in: [lib/ws.ts:103](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L103)
 
 反向代理请求的传入参数选项
 
@@ -136796,7 +136816,7 @@ Defined in: [lib/ws.ts:101](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > `optional` **closeReason?**: (`info`) => `string`
 
-Defined in: [lib/ws.ts:124](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L124)
+Defined in: [lib/ws.ts:126](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L126)
 
 生成回传给另一侧的 WebSocket 关闭原因，仅在管道断开时调用
 
@@ -136816,7 +136836,7 @@ Defined in: [lib/ws.ts:124](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > `optional` **filter?**: (`h`) => `boolean`
 
-Defined in: [lib/ws.ts:109](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L109)
+Defined in: [lib/ws.ts:111](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L111)
 
 过滤 header，返回 true 则留下
 
@@ -136836,7 +136856,7 @@ Defined in: [lib/ws.ts:109](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > `optional` **headers?**: [`THttpHeaders`](../../undici/type-aliases/THttpHeaders.md)
 
-Defined in: [lib/ws.ts:107](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L107)
+Defined in: [lib/ws.ts:109](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L109)
 
 ***
 
@@ -136844,7 +136864,7 @@ Defined in: [lib/ws.ts:107](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > `optional` **hosts?**: `string` \| `Record`\<`string`, `string`\>
 
-Defined in: [lib/ws.ts:105](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L105)
+Defined in: [lib/ws.ts:107](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L107)
 
 自定义 host 映射，如 {'www.maiyun.net': '127.0.0.1'}，或全部映射到一个 host
 
@@ -136854,7 +136874,7 @@ Defined in: [lib/ws.ts:105](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > `optional` **local?**: `string`
 
-Defined in: [lib/ws.ts:106](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L106)
+Defined in: [lib/ws.ts:108](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L108)
 
 ***
 
@@ -136862,7 +136882,7 @@ Defined in: [lib/ws.ts:106](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > `optional` **masking?**: `boolean`
 
-Defined in: [lib/ws.ts:113](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L113)
+Defined in: [lib/ws.ts:115](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L115)
 
 加密模式，默认 true
 
@@ -136872,7 +136892,7 @@ Defined in: [lib/ws.ts:113](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > `optional` **mode?**: [`EFrameReceiveMode`](../enumerations/EFrameReceiveMode.md)
 
-Defined in: [lib/ws.ts:111](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L111)
+Defined in: [lib/ws.ts:113](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L113)
 
 小帧模式，默认 false
 
@@ -136882,7 +136902,7 @@ Defined in: [lib/ws.ts:111](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > `optional` **mproxy?**: `object`
 
-Defined in: [lib/ws.ts:115](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L115)
+Defined in: [lib/ws.ts:117](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L117)
 
 正向 mproxy 代理，url 如 wss://xxx/abc
 
@@ -136900,7 +136920,7 @@ Defined in: [lib/ws.ts:115](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > `optional` **onClose?**: (`info`) => `void`
 
-Defined in: [lib/ws.ts:122](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L122)
+Defined in: [lib/ws.ts:124](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L124)
 
 管道关闭回调，返回首先关闭的一侧及其底层事件
 
@@ -136920,7 +136940,7 @@ Defined in: [lib/ws.ts:122](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > `optional` **onConnectError?**: (`error`) => `void`
 
-Defined in: [lib/ws.ts:120](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L120)
+Defined in: [lib/ws.ts:122](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L122)
 
 连接目标 WebSocket 失败回调
 
@@ -136957,7 +136977,7 @@ reverse 的协议和 IP 仅取实际连接，不信任来路代理头；可信�
 
 > `optional` **timeout?**: `number`
 
-Defined in: [lib/ws.ts:103](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L103)
+Defined in: [lib/ws.ts:105](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L105)
 
 秒数
 
@@ -136972,7 +136992,7 @@ lib/ws/interfaces/ISocketCloseInfo.md
 
 # Interface: ISocketCloseInfo
 
-Defined in: [lib/ws.ts:77](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L77)
+Defined in: [lib/ws.ts:79](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L79)
 
 WebSocket 关闭信息
 
@@ -136982,7 +137002,7 @@ WebSocket 关闭信息
 
 > **code**: `number`
 
-Defined in: [lib/ws.ts:78](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L78)
+Defined in: [lib/ws.ts:80](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L80)
 
 ***
 
@@ -136990,7 +137010,7 @@ Defined in: [lib/ws.ts:78](https://github.com/maiyunnet/kebab/blob/master/lib/ws
 
 > **reason**: `string`
 
-Defined in: [lib/ws.ts:79](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L79)
+Defined in: [lib/ws.ts:81](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L81)
 
 lib/ws/type-aliases/TPipeCloseEvent.md
 ---
@@ -137005,7 +137025,7 @@ lib/ws/type-aliases/TPipeCloseEvent.md
 
 > **TPipeCloseEvent** = `"close"` \| `"end"` \| `"timeout"` \| `"error"`
 
-Defined in: [lib/ws.ts:65](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L65)
+Defined in: [lib/ws.ts:67](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L67)
 
 WebSocket 管道结束前最后收到的底层事件
 
@@ -137022,7 +137042,7 @@ lib/ws/type-aliases/TPipeSide.md
 
 > **TPipeSide** = `"source"` \| `"target"`
 
-Defined in: [lib/ws.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L62)
+Defined in: [lib/ws.ts:64](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L64)
 
 WebSocket 管道首先结束的一侧
 

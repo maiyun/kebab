@@ -630,3 +630,57 @@ test('Connect backoff stops storming MySQL and PGSQL during failures and recover
         await pgSrv.close();
     }
 });
+
+test('IConfigDb.connectTimeout 控制 PGSQL/MySQL 建连超时毫秒数', async () => {
+    const silentSockets = new Set();
+    const silentServer = net.createServer((sock) => {
+        silentSockets.add(sock);
+        sock.on('close', () => silentSockets.delete(sock));
+    });
+    await new Promise((resolve, reject) => {
+        silentServer.once('error', reject);
+        silentServer.listen(0, '127.0.0.1', resolve);
+    });
+    const addr = silentServer.address();
+    assert.ok(addr && typeof addr === 'object');
+
+    try {
+        const pgPool = lDb.get({
+            'host': '127.0.0.1',
+            'port': addr.port,
+            'name': 'pg_timeout',
+            'user': 'ut',
+            'pwd': 'pt',
+            'tls': false,
+            'connectTimeout': 250,
+        }, { 'service': lDb.ESERVICE.PGSQL });
+
+        const startPg = Date.now();
+        const pgRes = await pgPool.query('SELECT 1');
+        const elapsedPg = Date.now() - startPg;
+        assert.equal(pgRes.result, -500);
+        assert.ok(elapsedPg < 1_500, `Expected custom PG connectTimeout (~250ms), got ${elapsedPg}ms`);
+
+        const mysqlPool = lDb.get({
+            'host': '127.0.0.1',
+            'port': addr.port,
+            'name': 'mysql_timeout',
+            'user': 'ut',
+            'pwd': 'pt',
+            'tls': false,
+            'connectTimeout': 250,
+        }, { 'service': lDb.ESERVICE.MYSQL });
+
+        const startMysql = Date.now();
+        const mysqlRes = await mysqlPool.query('SELECT 1');
+        const elapsedMysql = Date.now() - startMysql;
+        assert.equal(mysqlRes.result, -500);
+        assert.ok(elapsedMysql < 1_500, `Expected custom MySQL connectTimeout (~250ms), got ${elapsedMysql}ms`);
+    }
+    finally {
+        for (const sock of silentSockets) {
+            sock.destroy();
+        }
+        await new Promise((resolve) => silentServer.close(() => resolve()));
+    }
+});

@@ -54,6 +54,8 @@ export interface IConnectOptions {
         'url': string;
         'auth': string;
     };
+    /** --- 握手取消信号；触发后立即中止正在进行的连接握手 --- */
+    'signal'?: AbortSignal;
     /** --- WebSocket 握手失败回调 --- */
     onConnectError?: (error: unknown) => void;
 }
@@ -229,6 +231,13 @@ export class Socket {
      * @param opt 参数
      */
     public async connect(u: string, opt: IConnectOptions = {}): Promise<this | null> {
+        if (opt.signal?.aborted) {
+            const abortErr = opt.signal.reason instanceof Error
+                ? opt.signal.reason
+                : new Error('WebSocket connect aborted.');
+            opt.onConnectError?.(abortErr);
+            return null;
+        }
         const uri = lText.parseUrl(u);
         if (!uri.hostname) {
             return null;
@@ -291,10 +300,12 @@ export class Socket {
                     request: http.ClientRequest,
                     response: http.IncomingMessage
                 ) => void;
+                let onAbort: () => void;
                 const clean = (): void => {
                     cli.off('open', onOpen);
                     cli.off('error', onError);
                     cli.off('unexpected-response', onUnexpectedResponse);
+                    opt.signal?.removeEventListener('abort', onAbort);
                 };
                 onOpen = (): void => {
                     clean();
@@ -315,9 +326,21 @@ export class Socket {
                         `WebSocket handshake failed: ${response.statusCode ?? 0} ${response.statusMessage ?? ''}`.trim()
                     ));
                 };
+                onAbort = (): void => {
+                    clean();
+                    cli.terminate();
+                    reject(opt.signal?.reason instanceof Error
+                        ? opt.signal.reason
+                        : new Error('WebSocket connect aborted.'));
+                };
+                if (opt.signal?.aborted) {
+                    onAbort();
+                    return;
+                }
                 cli.once('open', onOpen);
                 cli.once('error', onError);
                 cli.once('unexpected-response', onUnexpectedResponse);
+                opt.signal?.addEventListener('abort', onAbort, { 'once': true });
             });
             return this;
         }
@@ -1025,29 +1048,64 @@ export async function rsocket(
         const ws = ctr.getPrototype('_socket');
         /** --- 对端真实 tcp socket --- */
         const socket = new net.Socket();
+        let connected = false;
+        let closed = false;
+        const finish = (ok: boolean, destroyTarget = false): void => {
+            if (closed) {
+                return;
+            }
+            closed = true;
+            if (destroyTarget || !connected) {
+                socket.destroy();
+            }
+            else {
+                socket.destroySoon();
+            }
+            if (!ws.finished) {
+                ws.end();
+            }
+            resolve(ok);
+        };
+
+        // --- 建连前先监听来源关闭与错误，避免内网目标建连慢时残留孤儿连接 ---
         ws.on('error', (error: unknown) => {
             lCore.log(ctr, `[WS][RSOCKET][SOURCE ERROR] ${host}:${port}: ${lText.stringifyError(error)}`, '-error');
+            finish(connected, true);
         }).on('timeout', () => {
             lCore.log(ctr, `[WS][RSOCKET][SOURCE TIMEOUT] ${host}:${port}`, '-error');
+            finish(connected, true);
+        }).on('close', () => {
+            finish(connected);
         });
+
+        if (ws.finished || ws.ended) {
+            finish(false, true);
+            return;
+        }
+
         socket.connect(port, host, () => {
+            if (closed) {
+                socket.destroy();
+                return;
+            }
+            connected = true;
             socket.setKeepAlive(true);
-            // --- 连接成功 ---
-            // --- 监听发送端的 ---
+            // --- 监听发送端并启用双向背压 ---
             ws.on('message', msg => {
                 switch (msg.opcode) {
                     case EOpcode.TEXT:
                     case EOpcode.BINARY: {
-                        socket.write(msg.data);
+                        if (!socket.write(msg.data)) {
+                            ws.pause();
+                        }
                         break;
                     }
                     case EOpcode.CLOSE: {
-                        socket.end();
-                        resolve(true);
+                        finish(true);
                         break;
                     }
                     case EOpcode.PING: {
-                        ws.pong();
+                        ws.pong(msg.data);
                         break;
                     }
                     case EOpcode.PONG: {
@@ -1057,20 +1115,24 @@ export async function rsocket(
                         // --- EOpcode.CONTINUATION ---
                     }
                 }
-            }).on('close', () => {
-                socket.end();
-                resolve(true);
+            }).on('drain', () => {
+                socket.resume();
             });
-            // --- 监听远程端的 ---
+            // --- 监听远程端并启用双向背压 ---
             socket.on('data', data => {
-                ws.writeBinary(data);
+                if (!ws.writeBinary(data)) {
+                    socket.pause();
+                }
+            }).on('drain', () => {
+                ws.resume();
             }).on('close', () => {
-                ws.end();
-                resolve(true);
+                finish(true);
             });
         }).on('error', (error: unknown) => {
-            lCore.log(ctr, `[WS][RSOCKET][TARGET ERROR] ${host}:${port}: ${lText.stringifyError(error)}`, '-error');
-            resolve(false);
+            if (!closed) {
+                lCore.log(ctr, `[WS][RSOCKET][TARGET ERROR] ${host}:${port}: ${lText.stringifyError(error)}`, '-error');
+            }
+            finish(false, true);
         });
     });
 }

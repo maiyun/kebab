@@ -6,7 +6,7 @@
 
 # Interface: IConfigSql
 
-Defined in: [index.ts:191](https://github.com/maiyunnet/kebab/blob/master/index.ts#L191)
+Defined in: [index.ts:193](https://github.com/maiyunnet/kebab/blob/master/index.ts#L193)
 
 sql
 
@@ -16,4 +16,4 @@ sql
 
 > **pre**: `string`
 
-Defined in: [index.ts:192](https://github.com/maiyunnet/kebab/blob/master/index.ts#L192)
+Defined in: [index.ts:194](https://github.com/maiyunnet/kebab/blob/master/index.ts#L194)

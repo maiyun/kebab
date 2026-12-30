@@ -6,7 +6,7 @@
 
 # Interface: IConnectionInfo
 
-Defined in: [lib/db/pool.ts:51](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L51)
+Defined in: [lib/db/pool.ts:54](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L54)
 
 连接信息
 
@@ -16,7 +16,7 @@ Defined in: [lib/db/pool.ts:51](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **host**: `string`
 
-Defined in: [lib/db/pool.ts:55](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L55)
+Defined in: [lib/db/pool.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L58)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [lib/db/pool.ts:55](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **id**: `number`
 
-Defined in: [lib/db/pool.ts:52](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L52)
+Defined in: [lib/db/pool.ts:55](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L55)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [lib/db/pool.ts:52](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **last**: `number`
 
-Defined in: [lib/db/pool.ts:54](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L54)
+Defined in: [lib/db/pool.ts:57](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L57)
 
 ***
 
@@ -40,7 +40,7 @@ Defined in: [lib/db/pool.ts:54](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **lost**: `boolean`
 
-Defined in: [lib/db/pool.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L60)
+Defined in: [lib/db/pool.ts:63](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L63)
 
 ***
 
@@ -48,7 +48,7 @@ Defined in: [lib/db/pool.ts:60](https://github.com/maiyunnet/kebab/blob/master/l
 
 > `optional` **name?**: `string`
 
-Defined in: [lib/db/pool.ts:57](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L57)
+Defined in: [lib/db/pool.ts:60](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L60)
 
 ***
 
@@ -56,7 +56,7 @@ Defined in: [lib/db/pool.ts:57](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **port**: `number`
 
-Defined in: [lib/db/pool.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L56)
+Defined in: [lib/db/pool.ts:59](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L59)
 
 ***
 
@@ -64,7 +64,7 @@ Defined in: [lib/db/pool.ts:56](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **service**: [`ESERVICE`](../../enumerations/ESERVICE.md)
 
-Defined in: [lib/db/pool.ts:53](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L53)
+Defined in: [lib/db/pool.ts:56](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L56)
 
 ***
 
@@ -72,7 +72,7 @@ Defined in: [lib/db/pool.ts:53](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **transaction**: `boolean`
 
-Defined in: [lib/db/pool.ts:62](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L62)
+Defined in: [lib/db/pool.ts:65](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L65)
 
 ***
 
@@ -80,7 +80,7 @@ Defined in: [lib/db/pool.ts:62](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **user**: `string`
 
-Defined in: [lib/db/pool.ts:58](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L58)
+Defined in: [lib/db/pool.ts:61](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L61)
 
 ***
 
@@ -88,4 +88,4 @@ Defined in: [lib/db/pool.ts:58](https://github.com/maiyunnet/kebab/blob/master/l
 
 > **using**: `boolean`
 
-Defined in: [lib/db/pool.ts:61](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L61)
+Defined in: [lib/db/pool.ts:64](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L64)

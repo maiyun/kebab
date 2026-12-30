@@ -20,6 +20,16 @@ Defined in: [index.ts:154](https://github.com/maiyunnet/kebab/blob/master/index.
 
 ***
 
+### connectTimeout?
+
+> `optional` **connectTimeout?**: `number`
+
+Defined in: [index.ts:162](https://github.com/maiyunnet/kebab/blob/master/index.ts#L162)
+
+建连超时毫秒数，默认 3000
+
+***
+
 ### host
 
 > **host**: `string`

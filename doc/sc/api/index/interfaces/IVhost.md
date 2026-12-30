@@ -6,7 +6,7 @@
 
 # Interface: IVhost
 
-Defined in: [index.ts:246](https://github.com/maiyunnet/kebab/blob/master/index.ts#L246)
+Defined in: [index.ts:248](https://github.com/maiyunnet/kebab/blob/master/index.ts#L248)
 
 虚拟机配置对象
 
@@ -16,7 +16,7 @@ Defined in: [index.ts:246](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` **domains**: `string`[]
 
-Defined in: [index.ts:248](https://github.com/maiyunnet/kebab/blob/master/index.ts#L248)
+Defined in: [index.ts:250](https://github.com/maiyunnet/kebab/blob/master/index.ts#L250)
 
 ***
 
@@ -24,7 +24,7 @@ Defined in: [index.ts:248](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` `optional` **name?**: `string`
 
-Defined in: [index.ts:247](https://github.com/maiyunnet/kebab/blob/master/index.ts#L247)
+Defined in: [index.ts:249](https://github.com/maiyunnet/kebab/blob/master/index.ts#L249)
 
 ***
 
@@ -32,7 +32,7 @@ Defined in: [index.ts:247](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` `optional` **remark?**: `string`
 
-Defined in: [index.ts:250](https://github.com/maiyunnet/kebab/blob/master/index.ts#L250)
+Defined in: [index.ts:252](https://github.com/maiyunnet/kebab/blob/master/index.ts#L252)
 
 ***
 
@@ -40,4 +40,4 @@ Defined in: [index.ts:250](https://github.com/maiyunnet/kebab/blob/master/index.
 
 > `readonly` **root**: `string`
 
-Defined in: [index.ts:249](https://github.com/maiyunnet/kebab/blob/master/index.ts#L249)
+Defined in: [index.ts:251](https://github.com/maiyunnet/kebab/blob/master/index.ts#L251)

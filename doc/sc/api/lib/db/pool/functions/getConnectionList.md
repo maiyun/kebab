@@ -8,7 +8,7 @@
 
 > **getConnectionList**(): [`IConnectionInfo`](../interfaces/IConnectionInfo.md)[]
 
-Defined in: [lib/db/pool.ts:68](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L68)
+Defined in: [lib/db/pool.ts:71](https://github.com/maiyunnet/kebab/blob/master/lib/db/pool.ts#L71)
 
 获取当前连接池中所有连接的信息
 

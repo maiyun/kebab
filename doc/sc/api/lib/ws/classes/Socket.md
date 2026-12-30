@@ -6,7 +6,7 @@
 
 # Class: Socket
 
-Defined in: [lib/ws.ts:169](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L169)
+Defined in: [lib/ws.ts:171](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L171)
 
 ## Constructors
 
@@ -14,7 +14,7 @@ Defined in: [lib/ws.ts:169](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **new Socket**(`request?`, `socket?`, `head?`, `options?`): `Socket`
 
-Defined in: [lib/ws.ts:198](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L198)
+Defined in: [lib/ws.ts:200](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L200)
 
 #### Parameters
 
@@ -52,7 +52,7 @@ Defined in: [lib/ws.ts:198](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **get** **ended**(): `boolean`
 
-Defined in: [lib/ws.ts:673](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L673)
+Defined in: [lib/ws.ts:696](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L696)
 
 当前是否已经结束读取，并且无法继续读取
 
@@ -68,7 +68,7 @@ Defined in: [lib/ws.ts:673](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **get** **finished**(): `boolean`
 
-Defined in: [lib/ws.ts:678](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L678)
+Defined in: [lib/ws.ts:701](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L701)
 
 当前是否已经结束写入，并且无法继续写入
 
@@ -84,7 +84,7 @@ Defined in: [lib/ws.ts:678](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **get** **isServer**(): `boolean`
 
-Defined in: [lib/ws.ts:685](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L685)
+Defined in: [lib/ws.ts:708](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L708)
 
 当前连接是不是服务器连接
 
@@ -100,7 +100,7 @@ Defined in: [lib/ws.ts:685](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **get** **writable**(): `boolean`
 
-Defined in: [lib/ws.ts:668](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L668)
+Defined in: [lib/ws.ts:691](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L691)
 
 当前是否是可写状态
 
@@ -114,7 +114,7 @@ Defined in: [lib/ws.ts:668](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **connect**(`u`, `opt?`): `Promise`\<`Socket` \| `null`\>
 
-Defined in: [lib/ws.ts:231](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L231)
+Defined in: [lib/ws.ts:233](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L233)
 
 以客户端形式发起链接
 
@@ -142,7 +142,7 @@ Defined in: [lib/ws.ts:231](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **destroy**(): `void`
 
-Defined in: [lib/ws.ts:585](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L585)
+Defined in: [lib/ws.ts:608](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L608)
 
 #### Returns
 
@@ -154,7 +154,7 @@ Defined in: [lib/ws.ts:585](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **end**(`code?`, `reason?`): `void`
 
-Defined in: [lib/ws.ts:577](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L577)
+Defined in: [lib/ws.ts:600](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L600)
 
 正常结束 WebSocket 连接
 
@@ -182,7 +182,7 @@ WebSocket 关闭码
 
 > **off**(`event`): `this`
 
-Defined in: [lib/ws.ts:567](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L567)
+Defined in: [lib/ws.ts:590](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L590)
 
 取消监听
 
@@ -204,7 +204,7 @@ Defined in: [lib/ws.ts:567](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **on**(`event`, `cb`): `this`
 
-Defined in: [lib/ws.ts:521](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L521)
+Defined in: [lib/ws.ts:544](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L544)
 
 绑定监听
 
@@ -226,7 +226,7 @@ Defined in: [lib/ws.ts:521](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **on**(`event`, `cb`): `this`
 
-Defined in: [lib/ws.ts:525](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L525)
+Defined in: [lib/ws.ts:548](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L548)
 
 绑定监听
 
@@ -248,7 +248,7 @@ Defined in: [lib/ws.ts:525](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **on**(`event`, `cb`): `this`
 
-Defined in: [lib/ws.ts:526](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L526)
+Defined in: [lib/ws.ts:549](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L549)
 
 绑定监听
 
@@ -270,7 +270,7 @@ Defined in: [lib/ws.ts:526](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **on**(`event`, `cb`): `this`
 
-Defined in: [lib/ws.ts:527](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L527)
+Defined in: [lib/ws.ts:550](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L550)
 
 绑定监听
 
@@ -294,7 +294,7 @@ Defined in: [lib/ws.ts:527](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **pause**(): `void`
 
-Defined in: [lib/ws.ts:591](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L591)
+Defined in: [lib/ws.ts:614](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L614)
 
 暂停向消息监听器派发数据，并暂停底层 TCP 读取
 
@@ -308,7 +308,7 @@ Defined in: [lib/ws.ts:591](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **ping**(`data?`): `boolean`
 
-Defined in: [lib/ws.ts:690](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L690)
+Defined in: [lib/ws.ts:713](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L713)
 
 发送 ping
 
@@ -328,7 +328,7 @@ Defined in: [lib/ws.ts:690](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **pong**(`data?`): `boolean`
 
-Defined in: [lib/ws.ts:695](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L695)
+Defined in: [lib/ws.ts:718](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L718)
 
 发送 pong
 
@@ -348,7 +348,7 @@ Defined in: [lib/ws.ts:695](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **resume**(): `void`
 
-Defined in: [lib/ws.ts:597](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L597)
+Defined in: [lib/ws.ts:620](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L620)
 
 恢复派发缓存消息，并恢复底层 TCP 读取
 
@@ -362,7 +362,7 @@ Defined in: [lib/ws.ts:597](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **writeBinary**(`data`): `boolean`
 
-Defined in: [lib/ws.ts:616](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L616)
+Defined in: [lib/ws.ts:639](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L639)
 
 发送二进制
 
@@ -382,7 +382,7 @@ Defined in: [lib/ws.ts:616](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **writeResult**(`data`): `boolean`
 
-Defined in: [lib/ws.ts:611](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L611)
+Defined in: [lib/ws.ts:634](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L634)
 
 发送结果对象字符串
 
@@ -402,7 +402,7 @@ Defined in: [lib/ws.ts:611](https://github.com/maiyunnet/kebab/blob/master/lib/w
 
 > **writeText**(`data`): `boolean`
 
-Defined in: [lib/ws.ts:606](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L606)
+Defined in: [lib/ws.ts:629](https://github.com/maiyunnet/kebab/blob/master/lib/ws.ts#L629)
 
 发送文本
 
