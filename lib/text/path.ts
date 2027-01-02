@@ -60,8 +60,12 @@ export function urlWithinHttpBase(base: string, target: string): boolean {
     try {
         const baseUrl = new URL(base);
         const targetUrl = new URL(target);
+        if (baseUrl.protocol !== 'http:' && baseUrl.protocol !== 'https:') {
+            return false;
+        }
+        const basePath = baseUrl.pathname.endsWith('/') ? baseUrl.pathname : `${baseUrl.pathname}/`;
         return baseUrl.origin === targetUrl.origin &&
-            (targetUrl.pathname === baseUrl.pathname.slice(0, -1) || targetUrl.pathname.startsWith(baseUrl.pathname));
+            (targetUrl.pathname === basePath.slice(0, -1) || targetUrl.pathname.startsWith(basePath));
     }
     catch {
         return false;

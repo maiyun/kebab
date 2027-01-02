@@ -87,6 +87,9 @@ export class Session {
     /** --- ctr 对象 --- */
     private _ctr!: sCtr.Ctr;
 
+    /** --- 关联到当前会话的控制器集合（如 middle 与业务 ctr），轮换时同步刷新 _session 引用 --- */
+    private readonly _boundCtrs: Set<sCtr.Ctr> = new Set();
+
     /** --- Session 是否已完成初始化，失败时禁止 update 写回存储 --- */
     private _ready: boolean = false;
 
@@ -111,6 +114,8 @@ export class Session {
         this._ttl = opt.ttl ?? config.session.ttl ?? 172800;
         const tim: number = lTime.stamp();
         this._ctr = ctr;
+        this._boundCtrs.clear();
+        this._boundCtrs.add(ctr);
         this._token = '';
         this._ready = false;
         this._writeCookie = false;
@@ -261,11 +266,22 @@ export class Session {
         }
 
         this._token = newToken;
-        this._ctr.setPrototype('_session', nextData);
+        for (const boundCtr of this._boundCtrs) {
+            boundCtr.setPrototype('_session', nextData);
+        }
         if (this._writeCookie) {
             this._setSessionCookie();
         }
         return true;
+    }
+
+    /**
+     * --- 绑定后续接管请求的控制器，确保轮换会话与结束写回与当前控制器保持同步 ---
+     * @param ctr 业务控制器实例
+     */
+    public bindCtr(ctr: sCtr.Ctr): void {
+        this._ctr = ctr;
+        this._boundCtrs.add(ctr);
     }
 
     /**

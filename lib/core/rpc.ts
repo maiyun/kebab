@@ -115,7 +115,7 @@ export function authenticate(req: http.IncomingMessage, secret: unknown): IMessa
         }
     }
     const rate = rates.get(ip);
-    if ((rate && rate.count >= 120) || (!rate && rates.size >= 4096) || !validSecret(secret)) {
+    if ((rate && rate.count >= 120) || !validSecret(secret)) {
         return false;
     }
     const token = req.url?.slice(1) ?? '';

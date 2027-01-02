@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EJSON, get, column, json, op } from '../../lib/sql.js';
+import { EJSON, get, column, json, op, raw } from '../../lib/sql.js';
 import { ESERVICE } from '../../lib/db.js';
 import Mod from '../../sys/mod.js';
 
@@ -133,10 +133,15 @@ for (const service of [ESERVICE.PGSQL, ESERVICE.MYSQL]) {
         assert.equal(sql.getSql(), `SELECT * FROM ${quote('records')} ORDER BY ${quote('tier')} ASC, ${quote('importance')} DESC, ${quote('time_edit')} DESC`);
         assert.equal(sql.copy(undefined, { order: false }).getSql(), `SELECT * FROM ${quote('records')}`);
     });
-    test(`${service}: legacy raw condition still binds its parameter`, () => {
-        const sql = build([[`${valueField} = ${param(1)}`, [7]]]);
+    test(`${service}: raw() condition binds parameters while plain array raw SQL is rejected`, () => {
+        const sql = build([raw(`${valueField} = ?`, [7])]);
+        assert.equal(sql.getError(), '');
         assert.equal(sql.getSql(), `${prefix}${valueField} = ${param(1)}`);
         assert.deepEqual(sql.getData(), [7]);
+
+        const legacy = build([[`${valueField} = ${param(1)}`, [7]]]);
+        assert.ok(legacy.getError());
+        assert.equal(legacy.getSql(), '');
     });
     test(`${service}: invalid operator conditions fail closed`, () => {
         for (const where of [

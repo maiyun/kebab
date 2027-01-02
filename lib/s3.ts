@@ -215,7 +215,7 @@ export class S3 {
         if (typeof length !== 'number') {
             type = length?.type;
             disposition = length?.disposition;
-            bucket = length?.bucket;
+            bucket = length?.bucket ?? bucket;
             signal = length?.signal;
             length = length?.length;
         }
@@ -327,8 +327,8 @@ export class S3 {
                         'length': item.length,
                         'type': item.type,
                         'disposition': item.disposition,
-                    },
-                    bucket
+                        'bucket': bucket,
+                    }
                 );
                 if (res) {
                     results[i] = {

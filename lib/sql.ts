@@ -298,6 +298,14 @@ export class Sql {
     }
 
     /**
+     * --- 由模型层记录构建错误（保持首个错误不被覆盖） ---
+     * @param msg 错误描述
+     */
+    public setError(msg: string): void {
+        this._setError(msg);
+    }
+
+    /**
      * --- 设置 MySQL 优化器 Hint ---
      * --- 会以 Optimizer Hint 注释语法注入到 SELECT 关键字后 ---
      * --- 传入 hint 内容即可，无需包裹注释符号 ---
@@ -368,7 +376,7 @@ export class Sql {
             // --- ['id', 'name'], [['1', 'wow'], ['2', 'oh']] ---
             // --- ['id', 'name'], ['1', 'wow'] ---
             for (const i of cs) {
-                sql += this.field(i) + ', ';
+                sql += this._identField(i) + ', ';
             }
             sql = sql.slice(0, -2) + ') VALUES ';
             if (!Array.isArray(vs[0])) {
@@ -398,7 +406,7 @@ export class Sql {
             let values = '';
             for (const k in cs) {
                 const v = cs[k];
-                sql += this.field(k) + ', ';
+                sql += this._identField(k) + ', ';
                 const result = this._processValue(v, k);
                 values += result.sql + ', ';
                 if (result.data !== undefined) {
@@ -432,12 +440,12 @@ export class Sql {
             if (conflict) {
                 // --- 指定冲突字段 ---
                 if (typeof conflict === 'string') {
-                    clause += '(' + this.field(conflict) + ') ';
+                    clause += '(' + this._identField(conflict) + ') ';
                 }
                 else {
                     clause += '(';
                     for (const f of conflict) {
-                        clause += this.field(f) + ', ';
+                        clause += this._identField(f) + ', ';
                     }
                     clause = clause.slice(0, -2) + ') ';
                 }
@@ -517,7 +525,7 @@ export class Sql {
      * @param c 字段字符串或字段数组
      * @param f 表，允许多张表
      */
-    public select(c: string | Array<string | IRawValue | any[]>, f: string | string[]): this {
+    public select(c: string | Array<string | IRawValue>, f: string | string[]): this {
         this._error = this._hintError;
         this._data = [];
         this._placeholderCounter = 1;
@@ -526,12 +534,11 @@ export class Sql {
             sql += this.field(c);
         }
         else {
-            // --- c: ['id', 'name'] 或含 raw() 表达式 ---
+            // --- c: ['id', 'name'] 或含 raw() 表达式；禁止普通数组作为原始 SQL ---
             for (const i of c) {
                 if (Array.isArray(i)) {
-                    // --- i: ['xx', ['x']] ---
-                    sql += this.field(i[0].replace(/\?/g, () => this._placeholder())) + ', ';
-                    this._data.push(...i[1]);
+                    this._setError('Invalid SQL SELECT column: use raw() for raw SQL');
+                    return this;
                 }
                 else if (this._isRaw(i)) {
                     const res = this._processValue(i);
@@ -627,7 +634,7 @@ export class Sql {
                 const obj = item as Record<string, kebab.Json>;
                 for (const key in obj) {
                     const res = this._processValue(obj[key], key, undefined, table);
-                    sql += `${this.field(key)} = ${res.sql}, `;
+                    sql += `${this._identField(key)} = ${res.sql}, `;
                     if (res.data !== undefined) {
                         this._data.push(...res.data);
                     }
@@ -892,12 +899,10 @@ export class Sql {
      * @returns 带尾随 AND 的 SQL 片段，校验失败返回空字符串
      */
     private _whereArrayItem(item: kebab.Json[], data: kebab.DbValue[]): string {
-        // --- 原始 SQL 条件及参数 ---
+        // --- 禁止普通 1/2 元素数组作为原始 SQL，须显式使用 raw() ---
         if (item.length < 3) {
-            if (item[1] !== undefined) {
-                data.push(...item[1]);
-            }
-            return `${this.field(item[0])} AND `;
+            this._setError('Invalid SQL WHERE condition: use raw() for raw SQL');
+            return '';
         }
         if (item[2] === undefined) {
             this._setError('Missing SQL WHERE operand');
@@ -1012,26 +1017,30 @@ export class Sql {
             }
             return `(${parts.join(sep)}) AND `;
         }
-        // --- 单字段条件 ---
+        // --- 单字段条件（对象键仅允许纯列标识，防止 JSON 键注入） ---
+        const colSql = this._identField(key);
+        if (!colSql) {
+            return '';
+        }
         if (val === null) {
-            return `${this.field(key)} IS NULL AND `;
+            return `${colSql} IS NULL AND `;
         }
         if (lSqlValue.isJson(val) || lSqlValue.isVector(val)) {
             const res = this._processValue(val);
             data.push(...res.data);
-            return `${this.field(key)} = ${res.sql} AND `;
+            return `${colSql} = ${res.sql} AND `;
         }
         if (this._isField(val)) {
-            return `${this.field(key)} = ${this.field(val.value)} AND `;
+            return `${colSql} = ${this._identField(val.value)} AND `;
         }
         if (val && typeof val === 'object' && val[whereSymbol] === true) {
             return this._whereArrayItem([key, val.operator, val.value], data);
         }
         if (Array.isArray(val) || val instanceof Set) {
-            return `${this._whereList(key, 'IN', val, data)} AND `;
+            return `${this._whereList(colSql, 'IN', val, data, true)} AND `;
         }
         data.push(val);
-        return `${this.field(key)} = ${this._placeholder()} AND `;
+        return `${colSql} = ${this._placeholder()} AND `;
     }
 
     /**
@@ -1094,20 +1103,22 @@ export class Sql {
      * @returns 集合比较 SQL 片段
      */
     private _whereList(
-        field: string | number | [string, string[]], operator: string,
+        field: string | number, operator: string,
         values: Array<kebab.DbValue | kebab.DbValue[]> | ReadonlySet<kebab.DbValue | kebab.DbValue[]>,
         data: kebab.DbValue[],
+        formatted: boolean = false,
     ): string {
+        const colSql = formatted ? String(field) : this.field(field);
         if (Array.isArray(values) ? values.length === 0 : values.size === 0) {
             if (operator === 'IN') {
-                return `${this.field(field)} IN (NULL)`;
+                return `${colSql} IN (NULL)`;
             }
             if (operator === 'NOT IN') {
                 return '1 = 1';
             }
         }
 
-        let sql = `${this.field(field)} ${operator} (`;
+        let sql = `${colSql} ${operator} (`;
         for (const value of values) {
             if (Array.isArray(value)) {
                 sql += '(';
@@ -1416,7 +1427,10 @@ export class Sql {
      * @param f 可为空，可设置新对象的 table 名变化
      */
     public copy(f?: string | string[], opt: {
+        /** --- 替换原有 WHERE 条件 --- */
         'where'?: string | kebab.Json;
+        /** --- 在现有 WHERE 基础上 AND 追加条件，保留原有租户/权限筛选 --- */
+        'andWhere'?: string | kebab.Json;
         /** --- false 时移除本查询的排序，不修改子查询 --- */
         'order'?: false;
         /** --- false 时移除本查询的 LIMIT/OFFSET，不修改子查询 --- */
@@ -1424,98 +1438,102 @@ export class Sql {
     } = {}): Sql {
         const sql: string[] = lCore.clone(this._sql);
         const data: any[] = lCore.clone(this._data);
-        if (opt.where !== undefined) {
-            let found = false;
-            if (typeof opt.where === 'string') {
-                // --- string ---
-                for (let i = 0; i < sql.length; ++i) {
-                    if (!sql[i].startsWith(' WHERE ')) {
-                        continue;
-                    }
-                    found = true;
-                    sql[i] = opt.where ? (' WHERE ' + opt.where) : '';
-                    data.splice(
-                        this._whereDataPosition[0],
-                        this._whereDataPosition[1] - this._whereDataPosition[0]
-                    );
-                    break;
-                }
-                if (!found && opt.where) {
-                    // --- 没找到原来的且现在要加（有可能 opt.where 是空字符串，所以这里必须判断一次） ---
-                    let index = sql.length;
-                    for (let i = 0; i < sql.length; ++i) {
-                        if (
-                            sql[i].startsWith(' ORDER BY ') ||
-                            sql[i].startsWith(' GROUP BY ') ||
-                            sql[i].startsWith(' LIMIT ') ||
-                            sql[i].startsWith(' FOR UPDATE')
-                        ) {
-                            index = i;
-                            break;
-                        }
-                    }
-                    sql.splice(index, 0, ' WHERE ' + opt.where);
+        let whereStart = this._whereDataPosition[0];
+        let whereEnd = this._whereDataPosition[1];
+        const prevError = this._error;
+        let copyError = this._error;
+
+        const countPlaceholders = (parts: string[]): number => {
+            const pattern = this._service === ESERVICE.PGSQL ? /\$\d+/g : /\?/g;
+            let count = 0;
+            for (const part of parts) {
+                const matches = part.match(pattern);
+                if (matches) {
+                    count += matches.length;
                 }
             }
-            else {
-                // --- array ---
-                let go: boolean = false;
-                if (Array.isArray(opt.where)) {
-                    if (opt.where.length) {
-                        go = true;
-                    }
+            return count;
+        };
+
+        const findWhereInsertIndex = (): number => {
+            for (let i = 0; i < sql.length; ++i) {
+                if (
+                    sql[i].startsWith(' ORDER BY ') ||
+                    sql[i].startsWith(' GROUP BY ') ||
+                    sql[i].startsWith(' HAVING ') ||
+                    sql[i].startsWith(' LIMIT ') ||
+                    sql[i].startsWith(' FOR UPDATE')
+                ) {
+                    return i;
+                }
+            }
+            return sql.length;
+        };
+
+        const buildWhereClause = (cond: string | kebab.Json, targetData: any[]): string => {
+            if (typeof cond === 'string') {
+                return cond.trim();
+            }
+            const hasCondition = Array.isArray(cond)
+                ? cond.length > 0
+                : Boolean(cond && typeof cond === 'object' && Object.keys(cond).length > 0);
+            if (!hasCondition) {
+                return '';
+            }
+            this._error = '';
+            const clause = this._whereSub(cond, targetData);
+            if (this._error && !copyError) {
+                copyError = this._error;
+            }
+            this._error = prevError;
+            return clause;
+        };
+
+        if (opt.where !== undefined) {
+            const d: any[] = [];
+            const clause = buildWhereClause(opt.where, d);
+            const existingIdx = sql.findIndex(item => item.startsWith(' WHERE '));
+            if (existingIdx !== -1) {
+                if (clause) {
+                    sql[existingIdx] = ' WHERE ' + clause;
+                    data.splice(whereStart, whereEnd - whereStart, ...d);
+                    whereEnd = whereStart + d.length;
                 }
                 else {
-                    if (Object.keys(opt.where).length) {
-                        go = true;
-                    }
+                    sql.splice(existingIdx, 1);
+                    data.splice(whereStart, whereEnd - whereStart);
+                    whereEnd = whereStart;
                 }
-                // --- 找到原来的 where ---
-                for (let i = 0; i < sql.length; ++i) {
-                    if (!sql[i].startsWith(' WHERE ')) {
-                        continue;
-                    }
-                    found = true;
-                    if (go) {
-                        // --- 修改 where ---
-                        const d: any[] = [];
-                        sql[i] = ' WHERE ' + this._whereSub(opt.where, d);
-                        data.splice(
-                            this._whereDataPosition[0],
-                            this._whereDataPosition[1] - this._whereDataPosition[0],
-                            ...d
-                        );
-                    }
-                    else {
-                        // --- 清除 where ---
-                        sql.splice(i, 1);
-                        data.splice(
-                            this._whereDataPosition[0],
-                            this._whereDataPosition[1] - this._whereDataPosition[0]
-                        );
-                    }
-                    break;
+            }
+            else if (clause) {
+                const index = findWhereInsertIndex();
+                whereStart = countPlaceholders(sql.slice(0, index));
+                sql.splice(index, 0, ' WHERE ' + clause);
+                data.splice(whereStart, 0, ...d);
+                whereEnd = whereStart + d.length;
+            }
+        }
+
+        if (opt.andWhere !== undefined) {
+            const d: any[] = [];
+            const clause = buildWhereClause(opt.andWhere, d);
+            if (clause) {
+                const existingIdx = sql.findIndex(item => item.startsWith(' WHERE '));
+                if (existingIdx !== -1) {
+                    sql[existingIdx] = ` WHERE (${sql[existingIdx].slice(7)}) AND (${clause})`;
+                    data.splice(whereEnd, 0, ...d);
+                    whereEnd += d.length;
                 }
-                if (!found && go) {
-                    // --- 没找到原来的且现在要加 ---
-                    let index = sql.length;
-                    for (let i = 0; i < sql.length; ++i) {
-                        if (
-                            sql[i].startsWith(' ORDER BY ') ||
-                            sql[i].startsWith(' GROUP BY ') ||
-                            sql[i].startsWith(' LIMIT ') ||
-                            sql[i].startsWith(' FOR UPDATE')
-                        ) {
-                            index = i;
-                            break;
-                        }
-                    }
-                    const d: any[] = [];
-                    sql.splice(index, 0, ' WHERE ' + this._whereSub(opt.where, d));
-                    data.push(...d);
+                else {
+                    const index = findWhereInsertIndex();
+                    whereStart = countPlaceholders(sql.slice(0, index));
+                    sql.splice(index, 0, ' WHERE ' + clause);
+                    data.splice(whereStart, 0, ...d);
+                    whereEnd = whereStart + d.length;
                 }
             }
         }
+
         // --- 替换表名 ---
         if (f && sql[0]) {
             let table = '';
@@ -1531,8 +1549,8 @@ export class Sql {
             }
             sql[0] = sql[0].replace(/FROM [`"\w., ]+/, 'FROM ' + table);
         }
-        // --- PGSQL: 修改 where 后重新编号 $N 占位符 ---
-        if (this._service === ESERVICE.PGSQL && opt.where !== undefined) {
+        // --- PGSQL: 修改或追加 where 后重新编号 $N 占位符 ---
+        if (this._service === ESERVICE.PGSQL && (opt.where !== undefined || opt.andWhere !== undefined)) {
             let counter = 1;
             for (let i = 0; i < sql.length; ++i) {
                 sql[i] = sql[i].replace(/\$\d+/g, () => `$${counter++}`);
@@ -1558,12 +1576,10 @@ export class Sql {
         if (this._hintError) {
             result._hintError = this._hintError;
         }
-        if (this._error) {
-            result._error = this._error;
+        if (copyError) {
+            result._error = copyError;
         }
-        if (opt.where === undefined) {
-            result._whereDataPosition = [...this._whereDataPosition];
-        }
+        result._whereDataPosition = [whereStart, whereEnd];
         return result;
     }
 
@@ -1630,29 +1646,91 @@ export class Sql {
     }
 
     /**
+     * --- 校验并剥离纯标识符段（如列名、表名、别名），禁止未闭合引号与内部引号逃逸 ---
+     * @param raw 原始标识符段
+     * @param q 当前数据库引号字符
+     * @param allowStar 是否允许 *
+     * @returns 剥去首尾成对引号后的标识符；非法返回 null
+     */
+    private _parseIdentifierPart(raw: string, q: string, allowStar: boolean = false): string | null {
+        if (allowStar && raw === '*') {
+            return '*';
+        }
+        let inner = raw;
+        if (inner.startsWith(q)) {
+            if (!inner.endsWith(q) || inner.length < 3) {
+                return null;
+            }
+            inner = inner.slice(1, -1);
+        }
+        else if (inner.endsWith(q)) {
+            return null;
+        }
+        if (!/^[a-zA-Z0-9_]+$/.test(inner)) {
+            return null;
+        }
+        return inner;
+    }
+
+    /**
+     * --- 严格校验纯列标识（用于 WHERE/UPDATE/INSERT 对象键等不可含表达式的上下文） ---
+     * @param name 字段名（允许 col 或 table.col，可带成对引号）
+     * @returns 格式化后的列标识；非法时记录构建错误并返回空字符串
+     */
+    private _identField(name: unknown): string {
+        if (typeof name !== 'string' && typeof name !== 'number') {
+            this._setError('Invalid SQL identifier');
+            return '';
+        }
+        const q = this._service === ESERVICE.MYSQL ? '`' : '"';
+        const trimmed = String(name).trim();
+        const parts = trimmed.split('.');
+        if (parts.length === 1) {
+            const col = this._parseIdentifierPart(parts[0], q);
+            if (!col) {
+                this._setError(`Invalid SQL identifier: ${trimmed}`);
+                return '';
+            }
+            return `${q}${col}${q}`;
+        }
+        if (parts.length === 2) {
+            const table = this._parseIdentifierPart(parts[0], q);
+            const col = this._parseIdentifierPart(parts[1], q);
+            if (!table || !col) {
+                this._setError(`Invalid SQL identifier: ${trimmed}`);
+                return '';
+            }
+            return this._service === ESERVICE.MYSQL
+                ? `\`${this._pre}${table}\`.\`${col}\``
+                : (this._pre ? `"${this._pre}".` : '') + `"${table}"."${col}"`;
+        }
+        this._setError(`Invalid SQL identifier: ${trimmed}`);
+        return '';
+    }
+
+    /**
      * --- 对字段进行包裹 ---
-     * @param str
+     * @param str 字段名或受限聚合/算术表达式（原始 SQL 表达式请使用 raw()）
      * @param pre MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅请在 field 表名时倒入前缀/Schema
      * @param suf 表后缀，仅请在 field 表名时倒入后缀，前面加 # 代表要强制 AS，可能是分表查询时用
      */
-    public field(str: string | number | [string, string[]], pre: string = '', suf: string = ''): string {
+    public field(str: string | number, pre: string = '', suf: string = ''): string {
         const q = this._service === ESERVICE.MYSQL ? '`' : '"';
-        if (Array.isArray(str)) {
-            this._data.push(...str[1]);
-            // --- PGSQL: 将 ? 占位符转换为 $N ---
-            if (this._service === ESERVICE.PGSQL) {
-                return this.field(str[0].replace(/\?/g, () => this._placeholder()));
-            }
-            return this.field(str[0]);
+        if (typeof str !== 'string' && typeof str !== 'number') {
+            this._setError('Invalid SQL field: use raw() for raw SQL');
+            return '';
         }
         if (typeof str === 'number') {
             str = str.toString();
         }
+        if (/[\0\r\n;]|--|\/\*|\*\//.test(str)) {
+            this._setError('Invalid SQL field');
+            return '';
+        }
         str = str.trim()                    // --- 去除前导尾随 ---
             .replace(/ {2,}/g, ' ')         // --- 去除多余的空格 ---
             .replace(/ +([),])/g, ' $1')
-            .replace(/([(,]) +/g, '$1 ')
-            .replace(/(\W)(JOIN|WHERE|UNION)(\W)/ig, '$1$3');
+            .replace(/([(,]) +/g, '$1 ');
         // --- 先判断 suf 强制性 AS ---
         const sufAs = suf.startsWith('#');
         if (sufAs) {
@@ -1682,20 +1760,28 @@ export class Sql {
         else {
             // --- 有 as ---
             left = str.slice(0, asPos);
-            right = str.slice(asPos + 4);
+            right = str.slice(asPos + 4).trim();
+            if (!right) {
+                this._setError('Invalid SQL alias');
+                return '';
+            }
         }
         if (right) {
-            // --- 处理右侧 ---
-            const hasQuote = right.startsWith(q);
+            // --- 处理右侧别名，严格校验为合法标识符防止引号逃逸 ---
+            const aliasName = this._parseIdentifierPart(right, q);
+            if (!aliasName) {
+                this._setError(`Invalid SQL alias: ${right}`);
+                return '';
+            }
             if (!left.includes('.')) {
                 // --- 存储表别名 ---
-                this._alias.push(hasQuote ? right.slice(1, -1) : right);
+                this._alias.push(aliasName);
             }
             if (this._service === ESERVICE.MYSQL) {
-                right = ' AS `' + pre + (hasQuote ? right.slice(1) : right + '`');
+                right = ' AS `' + pre + aliasName + '`';
             }
             else {
-                right = ' AS ' + (pre ? `"${pre}".` : '') + (hasQuote ? right : `"${right}"`);
+                right = ' AS ' + (pre ? `"${pre}".` : '') + `"${aliasName}"`;
             }
         }
         else if (sufAs) {
@@ -1703,7 +1789,7 @@ export class Sql {
             // --- 强制 AS ---
             if (!left.includes('.')) {
                 // --- 存储表别名 ---
-                this._alias.push(left.startsWith(q) ? left.slice(1, -1) : left);
+                this._alias.push(left.startsWith(q) && left.endsWith(q) ? left.slice(1, -1) : left);
             }
             right = ' AS ' + this.field(left, pre);
         }
@@ -1712,10 +1798,13 @@ export class Sql {
             // --- 简单字段或表名 ---
             /** --- 分左右 --- */
             const l = left.split('.');
-            if (l[0] === '*') {
+            if (l.length > 2) {
+                this._setError(`Invalid SQL identifier: ${left}`);
+                return '';
+            }
+            if (l[0] === '*' && l[1] === undefined) {
                 return '*' + right;
             }
-            l[0] = l[0].replace(this._service === ESERVICE.MYSQL ? /`/g : /"/g, '');
             if (l[1] === undefined) {
                 // --- xxx，代表无 . 右侧 ---
                 if (
@@ -1725,22 +1814,39 @@ export class Sql {
                     // --- 字符串，无需包裹 ---
                     return l[0] + right;
                 }
-                if (/^[A-Z0-9_]+$/.test(l[0])) {
+                const col = this._parseIdentifierPart(l[0], q);
+                if (!col) {
+                    this._setError(`Invalid SQL identifier: ${left}`);
+                    return '';
+                }
+                if (/^[A-Z0-9_]+$/.test(col)) {
                     // --- 纯大写是内置函数，不能加 `" ---
-                    return l[0] + right;
+                    return col + right;
                 }
                 return this._service === ESERVICE.MYSQL ?
-                    `\`${pre}${l[0]}${suf}\`${right}` :
-                    (pre ? `"${pre}".` : '') + `"${l[0]}${suf}"${right}`;
+                    `\`${pre}${col}${suf}\`${right}` :
+                    (pre ? `"${pre}".` : '') + `"${col}${suf}"${right}`;
             }
             // --- x.xxx ---
             // --- 只有在此模式才知道 . 前面的一定是表名，因此自动加 sql 级的 _pre ---
-            const w = l[1] === '*' ? '*' : q + (l[1].startsWith(q) ? l[1].slice(1, -1) : l[1]) + q;
+            const tablePart = this._parseIdentifierPart(l[0], q);
+            const colPart = this._parseIdentifierPart(l[1], q, true);
+            if (!tablePart || !colPart) {
+                this._setError(`Invalid SQL identifier: ${left}`);
+                return '';
+            }
+            const w = colPart === '*' ? '*' : `${q}${colPart}${q}`;
             return this._service === ESERVICE.MYSQL ?
-                `\`${this._pre}${l[0]}${suf}\`.${w}${right}` :
-                (this._pre ? `"${this._pre}".` : '') + `"${l[0]}${suf}".${w}${right}`;
+                `\`${this._pre}${tablePart}${suf}\`.${w}${right}` :
+                (this._pre ? `"${this._pre}".` : '') + `"${tablePart}${suf}".${w}${right}`;
         }
-        // --- 复杂字段或表达式 ---
+        // --- 复杂字段或表达式：仅允许聚合/算术函数表达式，禁止逻辑/比较/子查询注入，复杂 SQL 须用 raw() ---
+        const forbiddenKeywords = /\b(?:OR|AND|UNION|SELECT|WHERE|JOIN|HAVING|CASE|WHEN|THEN|ELSE|END)\b/i;
+        const forbiddenDml = /\b(?:DROP|DELETE|UPDATE|INSERT|INTO|EXEC|SLEEP|BENCHMARK)\b/i;
+        if (/[=<>!']/.test(left) || forbiddenKeywords.test(left) || forbiddenDml.test(left)) {
+            this._setError('Invalid SQL field expression: use raw() for raw SQL');
+            return '';
+        }
         return left.replace(
             /(^|[(, ])([a-zA-Z`"_][\w`"_.]*)(?=[), ]|$)/g,
             (t: string, t1: string, t2: string): string => t1 + this.field(t2, pre, suf)

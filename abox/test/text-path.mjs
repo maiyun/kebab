@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { queryParse, queryStringify, urlAtom, urlResolve } from '../../lib/text.js';
+import { isSameOrigin, queryParse, queryStringify, urlAtom, urlResolve } from '../../lib/text.js';
+import { urlWithinHttpBase } from '../../lib/text/path.js';
 
 test('normalizes path segments without changing other URL components', () => {
     const cases = [
@@ -63,4 +64,25 @@ test('parses form plus signs while preserving encoded plus and malformed escapes
     assert.deepEqual(result.__proto__, ['one', 'two']);
     assert.equal(result.constructor, 'ok');
     assert.equal(Object.getPrototypeOf(result), Object.prototype);
+});
+
+test('urlWithinHttpBase enforces path segment boundary and http(s) protocol', () => {
+    assert.equal(urlWithinHttpBase('https://example.com/api', 'https://example.com/api'), true);
+    assert.equal(urlWithinHttpBase('https://example.com/api', 'https://example.com/api/v1'), true);
+    assert.equal(urlWithinHttpBase('https://example.com/api/', 'https://example.com/api'), true);
+    assert.equal(urlWithinHttpBase('https://example.com/api/', 'https://example.com/api/v1'), true);
+    assert.equal(urlWithinHttpBase('https://example.com', 'https://example.com/anything'), true);
+    assert.equal(urlWithinHttpBase('https://example.com/', 'https://example.com/anything'), true);
+
+    assert.equal(urlWithinHttpBase('https://example.com/api', 'https://example.com/api-admin/secret'), false);
+    assert.equal(urlWithinHttpBase('https://example.com/api', 'https://example.com/ap'), false);
+    assert.equal(urlWithinHttpBase('https://example.com/api/', 'https://example.com/api-admin/secret'), false);
+    assert.equal(urlWithinHttpBase('https://example.com/api/', 'https://example.com/api/%2e%2e/admin'), false);
+    assert.equal(urlWithinHttpBase('https://example.com/api', 'http://example.com/api/v1'), false);
+    assert.equal(urlWithinHttpBase('file:///etc/a', 'file:///etc/a/b'), false);
+    assert.equal(urlWithinHttpBase('javascript:/a', 'javascript:/a/b'), false);
+
+    assert.equal(isSameOrigin('foo', 'bar'), false);
+    assert.equal(isSameOrigin('https://example.com/a', 'https://example.com:443/b'), true);
+    assert.equal(isSameOrigin('https://example.com/a', 'http://example.com/a'), false);
 });

@@ -289,8 +289,8 @@ export async function run(data: {
     if (path === '') {
         path = '@';
     }
-    /** --- 这些静态资源路径不自动跳转到语言页 --- */
-    const stcPaths = /^(stc\/.*|favicon.\w+?\??.*|apple[\w-]+?\.png\??.*|[\w-]+?\.(?:txt|html|xml)\??.*)/;
+    /** --- 这些静态资源路径不自动跳转到语言页，仅允许精确匹配的静态路径直出 --- */
+    const stcPaths = /^(?:stc\/.*|favicon\.\w+|apple[\w-]+?\.png|[\w-]+?\.(?:txt|html|xml))$/;
     // --- 检测是否托管语言页面 ---
     const param: string[] = [];
     if (config.lang && data.res && !stcPaths.test(path)) {
@@ -652,8 +652,10 @@ export async function run(data: {
 
             cctr.setPrototype('_cookie', cookies);
             if (!cctr.getPrototype('_sess') && middle.getPrototype('_sess')) {
+                const middleSess = middle.getPrototype('_sess')!;
                 cctr.setPrototype('_session', middle.getPrototype('_session'));
-                cctr.setPrototype('_sess', middle.getPrototype('_sess'));
+                cctr.setPrototype('_sess', middleSess);
+                middleSess.bindCtr(cctr);
             }
 
             cctr.setPrototype('_cacheTTL', middle.getPrototype('_cacheTTL'));

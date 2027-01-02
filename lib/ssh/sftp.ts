@@ -296,6 +296,11 @@ export class Connection {
      */
     public async rmdirDeep(path: string): Promise<boolean> {
         path = text.urlResolve(this._path, path);
+        // --- 去掉末尾斜线再用 lstat 检查，避免目录软链接被跟随删除外部目录 ---
+        const cleanPath = path.replace(/\/+$/, '') || path;
+        if (await this.isDir(cleanPath) === false) {
+            return true;
+        }
         if (!path.endsWith('/')) {
             path += '/';
         }
@@ -304,25 +309,26 @@ export class Connection {
             if (item.filename === '.' || item.filename === '..') {
                 continue;
             }
-            const stat = await this.stats(item.filename);
+            const target = path + item.filename;
+            const stat = await this.stats(target);
             if (!stat) {
                 return false;
             }
             if (stat.isDirectory()) {
                 // --- 目录 ---
-                const rtn = await this.rmdirDeep(path + item.filename);
+                const rtn = await this.rmdirDeep(target);
                 if (!rtn) {
                     return false;
                 }
             }
             else {
-                const rtn = await this.unlink(path + item.filename);
+                const rtn = await this.unlink(target);
                 if (!rtn) {
                     return false;
                 }
             }
         }
-        return this.rmdir(path);
+        return this.rmdir(cleanPath);
     }
 
     /**

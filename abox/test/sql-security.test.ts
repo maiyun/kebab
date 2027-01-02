@@ -215,7 +215,7 @@ await nodeTest.test('Sql.by, logical keys, operators, join, union, and hint fail
         '0': ['1=1 OR 2=2'],
     });
     assert.strictEqual(numericKeyWhere.getError(), '');
-    assert.strictEqual(numericKeyWhere.getSql(), 'SELECT * FROM "users" WHERE 0 IN ($1)');
+    assert.strictEqual(numericKeyWhere.getSql(), 'SELECT * FROM "users" WHERE "0" IN ($1)');
     assert.deepStrictEqual(numericKeyWhere.getData(), ['1=1 OR 2=2']);
 
     const numericKeyUpdate = lSql.get({ 'service': lSql.ESERVICE.PGSQL });
@@ -223,7 +223,7 @@ await nodeTest.test('Sql.by, logical keys, operators, join, union, and hint fail
         '0': ['score', '+', 1],
     }).where({ 'id': 1 });
     assert.strictEqual(numericKeyUpdate.getError(), '');
-    assert.strictEqual(numericKeyUpdate.getSql(), 'UPDATE "users" SET 0 = $1 WHERE "id" = $2');
+    assert.strictEqual(numericKeyUpdate.getSql(), 'UPDATE "users" SET "0" = $1 WHERE "id" = $2');
     assert.deepStrictEqual(numericKeyUpdate.getData(), [['score', '+', 1], 1]);
 
     const badJoin = lSql.get({ 'service': lSql.ESERVICE.MYSQL }).select('*', 'users').join('orders', [], 'INNER JOIN x --');

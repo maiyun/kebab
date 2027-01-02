@@ -11,10 +11,35 @@ import * as lText from '#kebab/lib/text.js';
 import * as sCtr from '#kebab/sys/ctr.js';
 import * as kebab from '#kebab/index.js';
 
+/** --- Mod 基类内部实例属性缓存（首次构造时动态采集，避免手写清单遗漏） --- */
+let modInternalKeys: ReadonlySet<string> | null = null;
+
+/** --- 原型敏感键，禁止写入模型实例 --- */
+const PROTOTYPE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/**
+ * --- 校验分表后缀仅含安全标识符字符，防止拼接表名导致 SQL 注入 ---
+ * @param index 待校验的分表后缀
+ * @returns 是否合法
+ */
+function isValidShardIndex(index: unknown): index is string {
+    return typeof index === 'string' && /^[a-zA-Z0-9_]+$/.test(index);
+}
+
 /** --- 只获取变量 --- */
 export type TOnlyProperties<T> = {
     [K in keyof T as T[K] extends (...args: any[]) => any ? never : K]: T[K]
 };
+
+/** --- 必包含记录补查配置（仅单表模式有效） --- */
+export interface IModContain {
+    /** --- 匹配字段名 --- */
+    'key': string;
+    /** --- 必须包含的字段值列表 --- */
+    'list': string[];
+    /** --- 可选，补查时的显式安全范围条件；省略时默认继承主查询全部 WHERE --- */
+    'where'?: string | kebab.Json;
+}
 
 /** --- 由 SELECT 决定字段的原生查询行 --- */
 export type TModRow = Record<string, kebab.Json>;
@@ -142,11 +167,11 @@ export default class Mod {
     /** --- 当前选择的分表 _ 后缀，多个代表联查 --- */
     protected _index: string[] | null = null;
 
+    /** --- 分表后缀是否非法，非法时阻断所有 SQL 构建与执行 --- */
+    private readonly _indexError: boolean = false;
+
     /** --- 必须追加的数据筛选 key 与 values，仅单表模式有效 --- */
-    protected _contain: {
-        'key': string;
-        'list': string[];
-    } | null = null;
+    protected _contain: IModContain | null = null;
 
     /** --- 已算出的 total --- */
     protected _total: number[] = [];
@@ -177,12 +202,9 @@ export default class Mod {
         'index'?: string | string[];
         'alias'?: string;
         'row'?: Record<string, any>;
-        'select'?: string | Array<string | lSql.IRawValue | any[]>;
+        'select'?: string | Array<string | lSql.IRawValue>;
         'where'?: string | kebab.Json;
-        'contain'?: {
-            'key': string;
-            'list': string[];
-        };
+        'contain'?: IModContain;
         /** --- MySQL 优化器 Hint，如 `INDEX(\`t\` \`idx_xx\`)`，注入到 SELECT 后 --- */
         'hint'?: string;
         /** --- MySQL 表前缀或 PostgreSQL Schema 名，优先级：选项 > 类属性 > 配置 --- */
@@ -206,11 +228,19 @@ export default class Mod {
             this._sql.hint(opt.hint);
         }
         if (opt.index) {
-            this._index = typeof opt.index === 'string' ? [opt.index] : [...new Set(opt.index)];
+            const list = typeof opt.index === 'string' ? [opt.index] : [...new Set(opt.index)];
+            if (list.length > 0 && list.every(isValidShardIndex)) {
+                this._index = list;
+            }
+            else {
+                this._indexError = true;
+            }
         }
         if (opt.contain) {
             this._contain = opt.contain;
         }
+        // --- 在合并业务行数据与子类字段初始化前采集 Mod 基类自有属性，防止 set() 覆写内部状态 ---
+        modInternalKeys ??= new Set(Object.getOwnPropertyNames(this));
         // --- 第三个参数用于内部数据导入，将 data 数据合并到本实例化类 ---
         if (opt.row) {
             const cstr = this.constructor as typeof Mod;
@@ -233,6 +263,9 @@ export default class Mod {
             table +
             (opt.alias ? ' ' + opt.alias : '')
         );
+        if (this._indexError) {
+            this._sql.setError('Invalid SQL shard index');
+        }
         if (opt.where !== undefined) {
             this._sql.where(opt.where);
         }
@@ -329,6 +362,9 @@ export default class Mod {
             'ignore'?: boolean;
         } = {}
     ): Promise<boolean | null | false> {
+        if (opt.index && !isValidShardIndex(opt.index)) {
+            return false;
+        }
         const sq = lSql.get({
             'service': db.getService() ?? lDb.ESERVICE.PGSQL,
             'ctr': opt.ctr,
@@ -436,6 +472,10 @@ export default class Mod {
             'ctr': opt.ctr,
             'pre': opt.pre ?? this._$pre,
         });
+        if (opt.index && !isValidShardIndex(opt.index)) {
+            sq.setError('Invalid SQL shard index');
+            return '';
+        }
         sq.insert(this._$table + (opt.index ? ('_' + opt.index) : ''), opt.ignore).values(cs, vs);
         return sq.format();
     }
@@ -459,6 +499,9 @@ export default class Mod {
         } = {}
     ): Promise<number | false | null> {
         const indexs = opt.index ? (typeof opt.index === 'string' ? [opt.index] : [...new Set(opt.index)]) : [''];
+        if (opt.index && !indexs.every(isValidShardIndex)) {
+            return false;
+        }
         let ar = 0;
         for (const index of indexs) {
             const sq = lSql.get({
@@ -510,6 +553,10 @@ export default class Mod {
             'ctr': opt.ctr,
             'pre': opt.pre ?? this._$pre,
         });
+        if (opt.index && !isValidShardIndex(opt.index)) {
+            sq.setError('Invalid SQL shard index');
+            return sq;
+        }
         sq.delete(this._$table + (opt.index ? ('_' + opt.index) : '')).where(where);
         if (opt.by) {
             sq.by(opt.by[0], opt.by[1]);
@@ -541,6 +588,9 @@ export default class Mod {
         } = {}
     ): Promise<number | false | null> {
         const indexs = opt.index ? (typeof opt.index === 'string' ? [opt.index] : [...new Set(opt.index)]) : [''];
+        if (opt.index && !indexs.every(isValidShardIndex)) {
+            return false;
+        }
         let ar = 0;
         for (const index of indexs) {
             const sq = lSql.get({
@@ -594,6 +644,10 @@ export default class Mod {
             'ctr': opt.ctr,
             'pre': opt.pre ?? this._$pre,
         });
+        if (opt.index && !isValidShardIndex(opt.index)) {
+            sq.setError('Invalid SQL shard index');
+            return sq;
+        }
         sq.update(this._$table + (opt.index ? ('_' + opt.index) : ''), data).where(where);
         if (opt.by) {
             sq.by(opt.by[0], opt.by[1]);
@@ -663,6 +717,9 @@ export default class Mod {
         }
 
         // --- 按组计算分批大小并逐批执行 UPDATE ---
+        if (opt.index && !isValidShardIndex(opt.index)) {
+            return false;
+        }
         const tableName = this._$table + (opt.index ? ('_' + opt.index) : '');
         for (const [, groupItems] of groups) {
             const cols = Object.keys(groupItems[0]).filter(k => k !== key).sort();
@@ -708,15 +765,12 @@ export default class Mod {
      */
     public static select<T extends Mod>(
         db: lDb.Pool | lDb.Transaction,
-        c: string | Array<string | lSql.IRawValue | any[]>,
+        c: string | Array<string | lSql.IRawValue>,
         opt: {
             'ctr'?: sCtr.Ctr;
             'pre'?: string;
             'index'?: string | string[]; 'alias'?: string;
-            'contain'?: {
-                'key': string;
-                'list': string[];
-            };
+            'contain'?: IModContain;
             'hint'?: string;
             'read'?: boolean;
         } = {}
@@ -747,10 +801,7 @@ export default class Mod {
             'ctr'?: sCtr.Ctr;
             'pre'?: string; 'index'?: string | string[];
             'alias'?: string;
-            'contain'?: {
-                'key': string;
-                'list': string[];
-            };
+            'contain'?: IModContain;
             'hint'?: string;
             'read'?: boolean;
         } = {}
@@ -926,6 +977,9 @@ export default class Mod {
         where: string | kebab.Json = '',
         opt: { 'ctr'?: sCtr.Ctr; 'pre'?: string; 'index'?: string; 'read'?: boolean; } = {}
     ): Promise<any[] | false> {
+        if (opt.index && !isValidShardIndex(opt.index)) {
+            return false;
+        }
         const sq = lSql.get({
             'service': db.getService() ?? lDb.ESERVICE.PGSQL,
             'ctr': opt.ctr,
@@ -1015,6 +1069,10 @@ export default class Mod {
      * @param value 字段值
      */
     private _setProperty(key: string, value: any): void {
+        // --- 禁止写入 Mod 内部状态、原型键或基类成员，防止绕过行身份锁定与原型污染 ---
+        if (modInternalKeys?.has(key) || PROTOTYPE_KEYS.has(key) || (key in Mod.prototype)) {
+            return;
+        }
         const cstr = this.constructor as typeof Mod;
         const isJson = lSqlValue.isJson(value);
         const isVector = lSqlValue.isVector(value) ||
@@ -1051,8 +1109,7 @@ export default class Mod {
     ): void {
         if (typeof n === 'object') {
             // --- { x: y } ---
-            for (const k in n) {
-                const v = n[k];
+            for (const [k, v] of Object.entries(n)) {
                 if (v === undefined) {
                     continue;
                 }
@@ -1109,6 +1166,9 @@ export default class Mod {
      * @return true-成功,false-错误或重试耗尽,null-其他唯一冲突；PGSQL 的 SQL 错误需要回滚事务
      */
     public async create(): Promise<boolean | null> {
+        if (this._indexError) {
+            return false;
+        }
         const cstr = this.constructor as any;
         const updates = this._getUpdates();
 
@@ -1312,6 +1372,9 @@ export default class Mod {
      * @returns true 成功，null 记录不存在，false 缺少定位字段或查询失败
      */
     public async refresh(lock: boolean = false): Promise<boolean | null> {
+        if (this._indexError) {
+            return false;
+        }
         const cstr = this.constructor as typeof Mod;
         const where = this._getIdentityWhere();
         if (where === false) {
@@ -1346,6 +1409,9 @@ export default class Mod {
      * @returns 是否成功，缺少默认定位字段或写入失败返回 false 并保留待写数据
      */
     public async save(where?: any): Promise<boolean> {
+        if (this._indexError) {
+            return false;
+        }
         if (Object.keys(this._updates).length === 0) {
             return true;
         }
@@ -1388,6 +1454,9 @@ export default class Mod {
      * @returns 是否成功，缺少定位字段、记录不存在或删除失败返回 false
      */
     public async remove(): Promise<boolean> {
+        if (this._indexError) {
+            return false;
+        }
         const cstr = this.constructor as typeof Mod;
         const where = this._getIdentityWhere();
         if (where === false) {
@@ -1582,7 +1651,11 @@ export default class Mod {
             for (let i = 0; i < this._index.length; ++i) {
                 // --- 先计算 total ---
                 if (i > 0) {
-                    sql = sql.replace(/(FROM [a-zA-Z0-9`"_.]+?_)[\w]+/, '$1' + this._index[i]);
+                    const shard = this._index[i];
+                    if (!isValidShardIndex(shard)) {
+                        return false;
+                    }
+                    sql = sql.replace(/(FROM [a-zA-Z0-9`"_.]+?_)[\w]+/, (_match, prefix: string) => prefix + shard);
                 }
                 const tsql = this._formatTotal(sql);
                 const tr = await this._db.query(tsql, this._sql.getData(), { 'read': this._read });
@@ -1670,15 +1743,7 @@ export default class Mod {
         }
         let cr: lDb.IData | null = null;
         if (this._contain && contain?.length) {
-            const csql = this._sql.copy(undefined, {
-                'where': {
-                    [this._getContainWhereKey()]: contain,
-                }
-            });
-            cr = await this._db.query(csql.getSql(), csql.getData(), { 'read': this._read });
-            if (cr.rows === null) {
-                lCore.log(this._ctr ?? {}, '[MOD][all] ' + (lText.stringifyJson(cr.    error?.message ?? '').slice(1, -1) + ' - ' + csql.format()).replaceAll('"', '""'), '-error');
-            }
+            cr = await this._queryContain(contain);
         }
         if (key) {
             const list: Record<string, this> = {};
@@ -1779,7 +1844,11 @@ export default class Mod {
             for (let i = 0; i < this._index.length; ++i) {
                 // --- 先计算 total ---
                 if (i > 0) {
-                    sql = sql.replace(/(FROM [a-zA-Z0-9`"_.]+?_)[\w]+/, '$1' + this._index[i]);
+                    const shard = this._index[i];
+                    if (!isValidShardIndex(shard)) {
+                        return false;
+                    }
+                    sql = sql.replace(/(FROM [a-zA-Z0-9`"_.]+?_)[\w]+/, (_match, prefix: string) => prefix + shard);
                 }
                 const tsql = this._formatTotal(sql);
                 const tr = await this._db.query(tsql, this._sql.getData(), { 'read': this._read });
@@ -1852,15 +1921,7 @@ export default class Mod {
         }
         let cr: lDb.IData | null = null;
         if (this._contain && contain?.length) {
-            const csql = this._sql.copy(undefined, {
-                'where': {
-                    [this._getContainWhereKey()]: contain,
-                }
-            });
-            cr = await this._db.query(csql.getSql(), csql.getData(), { 'read': this._read });
-            if (cr.rows === null) {
-                lCore.log(this._ctr ?? {}, '[MOD][allArray] ' + (lText.stringifyJson(cr.    error?.message ?? '').slice(1, -1) + ' - ' + csql.format()).replaceAll('"', '""'), '-error');
-            }
+            cr = await this._queryContain(contain);
         }
         if (key) {
             const list: Record<string, Record<string, any>> = {};
@@ -1915,6 +1976,53 @@ export default class Mod {
                 'scan': r.rows[0]['QUERY PLAN'],
                 'filter': r.rows[1]['QUERY PLAN'],
             };
+    }
+
+    /**
+     * --- 执行 contain 补查：默认继承主查询全部 WHERE 并去掉分页，传 contain.where 时按显式安全范围查询 ---
+     * @param contain 主查询未命中的必包含值列表
+     * @returns 查询结果；条件非法或无补查需求时返回 null
+     */
+    private async _queryContain(contain: string[]): Promise<lDb.IData | null> {
+        if (!this._contain || !contain.length) {
+            return null;
+        }
+        const key = this._getContainWhereKey();
+        let csql: lSql.Sql;
+        if (this._contain.where !== undefined) {
+            const customWhere = this._contain.where;
+            const hasWhere = typeof customWhere === 'string'
+                ? customWhere.trim().length > 0
+                : (Array.isArray(customWhere)
+                    ? customWhere.length > 0
+                    : Boolean(customWhere && typeof customWhere === 'object' && Object.keys(customWhere).length > 0));
+            if (!hasWhere) {
+                lCore.log(this._ctr ?? {}, '[MOD][contain] Empty contain.where is not allowed', '-error');
+                return null;
+            }
+            csql = this._sql.copy(undefined, {
+                'where': customWhere,
+                'andWhere': { [key]: contain },
+                'limit': false,
+            });
+        }
+        else {
+            csql = this._sql.copy(undefined, {
+                'andWhere': { [key]: contain },
+                'limit': false,
+            });
+        }
+        if (csql.getError()) {
+            lCore.log(this._ctr ?? {}, '[MOD][contain] ' + csql.getError(), '-error');
+            return null;
+        }
+        const cr = await this._db.query(csql.getSql(), csql.getData(), { 'read': this._read });
+        if (cr.rows === null) {
+            const msg = (lText.stringifyJson(cr.error?.message ?? '').slice(1, -1) + ' - ' + csql.format())
+                .replaceAll('"', '""');
+            lCore.log(this._ctr ?? {}, `[MOD][contain] ${msg}`, '-error');
+        }
+        return cr;
     }
 
     /** --- 获取 contain 补查时使用的 where key（联表且无前缀时自动补主表前缀） --- */
@@ -2355,6 +2463,9 @@ export default class Mod {
 
     /** --- 获取当前 SQL 构建错误，正常时为空字符串 --- */
     public getError(): string {
+        if (this._indexError) {
+            return 'Invalid SQL shard index';
+        }
         return this._sql.getError();
     }
 
@@ -2368,13 +2479,10 @@ export default class Mod {
     }
 
     /**
-     * --- 设置闭包含数据 ---
+     * --- 设置必包含数据 ---
      * @param contain 设置项
      */
-    public contain(contain: {
-        'key': string;
-        'list': string[];
-    } ): this {
+    public contain(contain: IModContain): this {
         this._contain = contain;
         return this;
     }

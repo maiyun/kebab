@@ -555,16 +555,27 @@ test('path resolution allows missing descendants but rejects traversal and symli
     assert.equal(await target.resolvePathInside(root, 'outside/new/file'), null);
 });
 
-test('path resolution only treats ENOENT as a missing path', async () => {
+test('path resolution only treats ENOENT as a missing path and rejects dangling symlinks', async t => {
     for (const code of ['ENOENT', 'EACCES', 'EIO', 'ENOTDIR']) {
         const error = Object.assign(new Error(code), { code });
-        const target = subject(undefined, { fs: { promises: { realpath: async value => {
-            if (value === '/fixture') return value;
-            throw error;
-        } } } });
+        const target = subject(undefined, { fs: { promises: {
+            realpath: async value => {
+                if (value === '/fixture') return value;
+                throw error;
+            },
+            lstat: async () => { throw error; },
+        } } });
         assert.equal(await target.resolvePathInside('/fixture', 'new/file'), code === 'ENOENT' ? '/fixture/new/file' : null);
         assert.equal(target.logs.length, code === 'ENOENT' ? 0 : 1);
     }
+    const base = fs.mkdtempSync(path.join(os.tmpdir(), 'kebab-master-dangling-'));
+    const root = path.join(base, 'root');
+    const outsideTarget = path.join(base, 'outside-new.js');
+    fs.mkdirSync(path.join(root, 'app'), { recursive: true });
+    fs.symlinkSync(outsideTarget, path.join(root, 'app', 'dangling.js'));
+    t.after(() => fs.rmSync(base, { recursive: true, force: true }));
+    const target = subject();
+    assert.equal(await target.resolvePathInside(root, 'app/dangling.js'), null);
 });
 
 test('archive normalization has one validation boundary for safe relative paths', () => {
@@ -1196,4 +1207,34 @@ test('code sync blocks symlinks inside sync directories while keeping overlay be
     assert.equal(await target.read('app/ctr/main.js'), 'new');
     assert.equal(await target.read('shared/extra.js'), 'new');
     assert.equal(await target.read('shared/keep.js'), 'old');
+});
+
+test('code upload enforces root-relative exclusion, conf protection, and project whitelist across subdirectory targets', async t => {
+    const target = await codeSyncSubject(t);
+    await target.put('conf/config.json', '{"rpcSecret":"keep"}');
+    await target.put('www/app/kebab.json', '{}');
+
+    // 1. Subdirectory target "conf" must not overwrite conf/config.json
+    assert.equal(await target.deploy(['config.json'], undefined, 'conf'), 'Done');
+    assert.equal(await target.read('conf/config.json'), '{"rpcSecret":"keep"}');
+
+    // 2. Subdirectory target inside excluded directory (.git/hooks, www/app/abox) must not write files
+    assert.equal(await target.deploy(['pre-commit'], undefined, '.git/hooks'), 'Done');
+    assert.equal(await target.read('.git/hooks/pre-commit'), null);
+    assert.equal(await target.deploy(['evil.js'], undefined, 'www/app/abox'), 'Done');
+    assert.equal(await target.read('www/app/abox/evil.js'), null);
+
+    // 3. Subdirectory target inside a Kebab project must still respect ancestor kebab.json whitelist
+    assert.equal(await target.deploy(['evil.js'], undefined, 'www/app/unlisted'), 'Done');
+    assert.equal(await target.read('www/app/unlisted/evil.js'), null);
+    assert.equal(await target.deploy(['ok.js'], undefined, 'www/app/ctr'), 'Done');
+    assert.equal(await target.read('www/app/ctr/ok.js'), 'new');
+
+    // 4. Dangling symlink pointing outside ROOT_CWD must be rejected
+    const outsideBase = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'kebab-code-outside-'));
+    const outsideFile = path.join(outsideBase, 'escaped.js');
+    t.after(() => fs.promises.rm(outsideBase, { recursive: true, force: true }));
+    await fs.promises.symlink(outsideFile, path.join(target.root, 'www/app/ctr/dangling.js'));
+    assert.equal(await target.deploy(['dangling.js'], undefined, 'www/app/ctr'), 'Invalid archive file');
+    await assert.rejects(fs.promises.lstat(outsideFile), { code: 'ENOENT' });
 });

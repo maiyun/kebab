@@ -4155,20 +4155,20 @@ Result:<pre id="result">Nothing.</pre>`);
 <b>format() :</b> ${sql.format(s, sd)}<hr>`);
 
                 s = sql.select(['id', 'name',
-                    [
+                    lSql.raw(
                         '(6371 * ACOS(COS(RADIANS(?)) * COS(RADIANS(`lat`)) * COS(RADIANS(`lng`) - RADIANS(?)) + SIN(RADIANS(?)) * SIN(RADIANS(`lat`)))) AS distance',
                         ['31.239845', '121.499662', '31.239845']
-                    ]
+                    )
                 ], 'location').having([
                     ['distance', '<', '2']
                 ]).getSql();
                 sd = sql.getData();
                 echo.push(`<pre>sql.select(['id', 'name',
-    [
+    lSql.raw(
         '(6371 * ACOS(COS(RADIANS(?)) * COS(RADIANS(\`lat\`)) * COS(RADIANS(\`lng\`) - RADIANS(?)) + SIN(RADIANS(?)) * SIN(RADIANS(\`lat\`)))) AS distance',
         ['31.239845', '121.499662', '31.239845']
-    ]
-], 'location')->having([
+    )
+], 'location').having([
     ['distance', '<', '2']
 ]);</pre>
 <b>getSql() :</b> ${s}<br>

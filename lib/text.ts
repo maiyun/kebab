@@ -218,6 +218,9 @@ export function parseUrl(url: string): kebab.IUrlParse {
 export function isSameOrigin(from: string, to: string): boolean {
     const fromUri = parseUrl(from);
     const toUri = parseUrl(to);
+    if (!fromUri.protocol || !fromUri.hostname || !toUri.protocol || !toUri.hostname) {
+        return false;
+    }
     const getPort = (uri: kebab.IUrlParse): string => {
         if (uri.port) {
             return uri.port;

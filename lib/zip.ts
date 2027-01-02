@@ -30,8 +30,8 @@ export class Zip {
      */
     public async getContent<T extends TZipOutputType>(path: string, type: T = 'string' as T): Promise<IZipOutputByType[T] | string | null> {
         path = lText.urlResolve(this._path, path);
-        const f = this._zip.file(path.slice(1));
-        if (!f) {
+        const f = this._entries.get(path) ?? this._zip.file(path.slice(1));
+        if (!f || f.dir) {
             return null;
         }
         if (type === 'string') {
@@ -287,35 +287,49 @@ export class Zip {
     /** --- 目录列表缓存 --- */
     private _list: Record<string, Record<string, IZipItem>> = {};
 
+    /** --- 规范化全路径到原始 JSZipObject 的映射 --- */
+    private _entries: Map<string, jszip.JSZipObject> = new Map();
+
     /**
-     * --- 重建目录列表缓存 ---
+     * --- 重建目录列表缓存，统一反斜杠分隔符并剔除目录穿越或盘符条目 ---
      */
     private _refreshList(): void {
         const list: Record<string, Record<string, IZipItem>> = Object.create(null);
+        const entries = new Map<string, jszip.JSZipObject>();
         // eslint-disable-next-line @litert/disable-for-each-method
         this._zip.forEach(function(relativePath: string, item: jszip.JSZipObject) {
-            if (relativePath.startsWith('/')) {
-                relativePath = relativePath.slice(1);
+            const normalizedSlashes = relativePath.replace(/\\/g, '/').replace(/^\/+/, '');
+            const isDir = item.dir || normalizedSlashes.endsWith('/');
+            const trimmed = isDir ? normalizedSlashes.replace(/\/+$/, '') : normalizedSlashes;
+            if (!trimmed || trimmed.includes('\0') || /^[a-zA-Z]:/.test(trimmed)) {
+                return;
             }
-            let parentPath = '/';
-            let name = '';
-            let s: number;
-            if (item.dir) {
-                s = relativePath.slice(0, -1).lastIndexOf('/');
+            const segments = trimmed.split('/');
+            if (segments.some(part => !part || part === '.' || part === '..')) {
+                return;
             }
-            else {
-                s = relativePath.lastIndexOf('/');
+            // --- 补齐中间父目录，兼容仅含反斜杠路径文件的压缩包 ---
+            let ancestorPath = '/';
+            for (let i = 0; i < segments.length - 1; ++i) {
+                const dirName = segments[i];
+                if (!Object.hasOwn(list, ancestorPath)) {
+                    list[ancestorPath] = Object.create(null);
+                }
+                if (!Object.hasOwn(list[ancestorPath], dirName)) {
+                    list[ancestorPath][dirName] = {
+                        'name': dirName,
+                        'compressedSize': 0,
+                        'uncompressedSize': 0,
+                        'date': item.date,
+                        'isFile': false,
+                        'isDirectory': true,
+                        'path': ancestorPath,
+                    };
+                }
+                ancestorPath += dirName + '/';
             }
-            if (s !== -1) {
-                parentPath = '/' + relativePath.slice(0, s + 1);
-                name = relativePath.slice(s + 1);
-            }
-            else {
-                name = relativePath;
-            }
-            if (item.dir) {
-                name = name.slice(0, -1);
-            }
+            const name = segments[segments.length - 1];
+            const parentPath = ancestorPath;
             if (!Object.hasOwn(list, parentPath)) {
                 list[parentPath] = Object.create(null);
             }
@@ -324,12 +338,16 @@ export class Zip {
                 'compressedSize': (item as any)._data.compressedSize ?? 0,
                 'uncompressedSize': (item as any)._data.uncompressedSize ?? 0,
                 'date': item.date,
-                'isFile': !item.dir,
-                'isDirectory': item.dir,
+                'isFile': !isDir,
+                'isDirectory': isDir,
                 'path': parentPath
             };
+            if (!isDir) {
+                entries.set(parentPath + name, item);
+            }
         });
         this._list = list;
+        this._entries = entries;
     }
 
     /**
@@ -398,7 +416,9 @@ export class Zip {
                 const fullPath = file.path + file.name;
                 const mim = mime.getData(file.name);
                 const isText = ['txt', 'json', 'js', 'css', 'xml', 'html'].includes(mim.extension);
-                const zipObj = this._zip.file(fullPath.slice(1)) ?? this._zip.file(fullPath);
+                const zipObj = this._entries.get(fullPath)
+                    ?? this._zip.file(fullPath.slice(1))
+                    ?? this._zip.file(fullPath);
                 const task = zipObj
                     ? zipObj.async(isText ? 'string' : 'nodebuffer')
                     : this.getContent(fullPath, isText ? 'string' : 'nodebuffer');

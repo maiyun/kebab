@@ -118,8 +118,8 @@ export async function buildCookieObject(
                 continue;
             }
             const parseDomain: lText.IDomain = await lText.parseDomain(domainN);
-            if (parseDomain.tld === domainN) {
-                // --- 不能给 tld 设置 cookie ---
+            if (!parseDomain.domain || !parseDomain.sld) {
+                // --- 必须为有效的可注册域名，禁止给单标签 TLD 或公共后缀设置 cookie ---
                 continue;
             }
             // --- 判断访问路径 (uri['host']) 是不是设置域名 (domain) 的孩子，domain 必须是 uriHost 的同级或者父辈 ---

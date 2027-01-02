@@ -133,6 +133,17 @@ async function resolvePathInside(rootPath: string, inputPath: string): Promise<s
                 lCore.display('[master] [resolvePathInside]', e);
                 return null;
             }
+            // --- realpath 报 ENOENT 时用 lstat 排除悬空软链接，防止指向根目录外 ---
+            try {
+                await fs.promises.lstat(existingPath);
+                return null;
+            }
+            catch (lstatErr: unknown) {
+                if ((lstatErr as NodeJS.ErrnoException).code !== 'ENOENT') {
+                    lCore.display('[master] [resolvePathInside]', lstatErr);
+                    return null;
+                }
+            }
             const parent = path.dirname(existingPath);
             if (parent === existingPath) {
                 return null;
@@ -757,15 +768,18 @@ function createRpcListener(): void {
                             res.end('Invalid path');
                             return;
                         }
+                        const rootReal = await fs.promises.realpath(kebab.ROOT_CWD);
+                        const baseRelRaw = path.relative(rootReal, targetPath).replace(/\\/g, '/');
+                        /** --- targetPath 相对运行根目录的前缀（根目录为空串，子目录以 / 结尾） --- */
+                        const baseRel = baseRelRaw ? `${baseRelRaw}/` : '';
                         let syncDirs: string[] = [];
                         if (msg.fullDirs !== undefined) {
-                            const root = await fs.promises.realpath(kebab.ROOT_CWD);
-                            const requested = path.resolve(root, inputPath.replace(/\\/g, '/').replace(/^\/+/, ''));
+                            const requested = path.resolve(rootReal, inputPath.replace(/\\/g, '/').replace(/^\/+/, ''));
                             if (requested !== targetPath) {
                                 res.end('Invalid code sync target');
                                 return;
                             }
-                            const dirs = await getCodeSyncDirs(root, targetPath, msg.fullDirs);
+                            const dirs = await getCodeSyncDirs(rootReal, targetPath, msg.fullDirs);
                             if (!dirs) {
                                 res.end('Invalid code sync directories');
                                 return;
@@ -809,16 +823,16 @@ function createRpcListener(): void {
                             }
                             ls[normalizedPath] = rawList[archivePath];
                         }
-                        // --- 预扫描：定位包内和目标上的 Kebab 子项目 ---
-                        /** --- .cga 锁定的目录集合，格式如 "www/pika/" --- */
+                        // --- 预扫描：统一按相对运行根目录的路径定位包内和磁盘上的 Kebab 子项目 ---
+                        /** --- .cga 锁定的目录集合（相对运行根目录），格式如 "www/pika/" --- */
                         const cgaLockedDirs = new Set<string>();
-                        /** --- 含有 kebab.json 的目录集合，格式如 "www/pika/"，根目录为空字符串 --- */
+                        /** --- 含有 kebab.json 的目录集合（相对运行根目录），格式如 "www/pika/"，根目录为空字符串 --- */
                         const kebabProjectDirs = new Set<string>();
-                        /** --- 本次部署涉及的目录集合 --- */
+                        /** --- 本次部署涉及的目录集合（相对运行根目录） --- */
                         const touchedDirs = new Set<string>();
                         for (const scanPath in ls) {
                             const scanLio = scanPath.lastIndexOf('/');
-                            const scanPat = scanPath.slice(1, scanLio + 1);
+                            const scanPat = `${baseRel}${scanPath.slice(1, scanLio + 1)}`;
                             // --- 排除目录里的 kebab.json 和 CGA 也不参与本次部署 ---
                             if (scanPat.toLowerCase().split('/').some(part => CODE_UPLOAD_RULES.excluded.has(part))) {
                                 continue;
@@ -830,7 +844,7 @@ function createRpcListener(): void {
                             }
                         }
 
-                        // --- 补充扫描目标目录中现存的 kebab.json，兼容压缩包未携带 kebab.json 的情况 ---
+                        // --- 补充扫描目标目录直至运行根目录的现存 kebab.json，防止通过子目录 path 绕过项目白名单 ---
                         for (const dir of touchedDirs) {
                             const dirs = dir ? dir.split('/').filter(Boolean) : [];
                             for (let i = dirs.length; i >= 0; --i) {
@@ -838,7 +852,7 @@ function createRpcListener(): void {
                                 if (kebabProjectDirs.has(currentDir)) {
                                     break;
                                 }
-                                if (await lFs.isFile(`${to}${currentDir}kebab.json`)) {
+                                if (await lFs.isFile(path.join(rootReal, currentDir, 'kebab.json'))) {
                                     kebabProjectDirs.add(currentDir);
                                     break;
                                 }
@@ -850,23 +864,24 @@ function createRpcListener(): void {
                             if (!archivePath.toLowerCase().endsWith('.cga')) {
                                 continue;
                             }
-                            const directory = archivePath.slice(1, archivePath.lastIndexOf('/') + 1);
+                            const directory = `${baseRel}${archivePath.slice(1, archivePath.lastIndexOf('/') + 1)}`;
                             if (!isCodeUploadDirExcluded(directory, cgaLockedDirs, kebabProjectDirs)) {
-                                cgaLockedDirs.add(archivePath.slice(1, -4).toLowerCase() + '/');
+                                cgaLockedDirs.add(`${baseRel}${archivePath.slice(1, -4)}`.toLowerCase() + '/');
                             }
                         }
 
-                        // --- 按安全与过滤规则筛选可部署文件 ---
+                        // --- 按安全与过滤规则筛选可部署文件（全部按相对运行根目录判定，防止子目录 path 绕过） ---
                         const files = new Set<string>();
                         for (const archivePath in ls) {
                             const slash = archivePath.lastIndexOf('/');
-                            const directory = archivePath.slice(1, slash + 1);
+                            const directory = `${baseRel}${archivePath.slice(1, slash + 1)}`;
+                            const rootArchivePath = `${baseRel}${archivePath.slice(1)}`;
                             const name = archivePath.slice(slash + 1);
                             const lower = name.toLowerCase();
                             if (
                                 CODE_UPLOAD_RULES.files.has(lower) ||
                                 CODE_UPLOAD_RULES.suffixes.some(suffix => lower.endsWith(suffix)) ||
-                                CODE_UPLOAD_RULES.paths.has(archivePath.slice(1).toLowerCase()) ||
+                                CODE_UPLOAD_RULES.paths.has(rootArchivePath.toLowerCase()) ||
                                 isCodeUploadDirExcluded(directory, cgaLockedDirs, kebabProjectDirs)
                             ) {
                                 continue;
@@ -907,7 +922,7 @@ function createRpcListener(): void {
                                     res.end('Invalid archive directory');
                                     return;
                                 }
-                                const directory = `${normalized.slice(1)}/`;
+                                const directory = `${baseRel}${normalized.slice(1)}/`;
                                 if (!isCodeUploadDirExcluded(directory, cgaLockedDirs, kebabProjectDirs)) {
                                     archiveDirs.add(`${normalized}/`);
                                 }
@@ -989,7 +1004,7 @@ function createRpcListener(): void {
                             /** --- 本次部署要更新的静态版本号 --- */
                             const staticVer = lTime.format(null, 'YmdHis');
                             for (const kdir of kebabProjectDirs) {
-                                const projectFile = `${to}${kdir}kebab.json`;
+                                const projectFile = path.join(rootReal, kdir, 'kebab.json');
                                 if (!await lFs.isFile(projectFile)) {
                                     continue;
                                 }

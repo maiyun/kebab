@@ -853,6 +853,7 @@ async function getVhostByHostname(hostname: string): Promise<kebab.IVhost & {
     /** --- 真实路径，以 / 结尾 --- */
     'real': string;
 } | null> {
+    const targetHost = hostname.toLowerCase();
     /** --- 全局泛匹配（*）的对象 --- */
     let vGlobal: kebab.IVhost | null = null;
     /** --- 全局泛匹配（*）的真实路径，例如 /www/wwwroot/ --- */
@@ -861,19 +862,15 @@ async function getVhostByHostname(hostname: string): Promise<kebab.IVhost & {
     let vSub: kebab.IVhost | null = null;
     /** --- 通配符匹配（*.abc.com）的真实路径，例如 /www/wwwroot/abc/ --- */
     let vSubReal = '';
-    /** --- 条目循环标签 --- */
-    vhostLoop: for (const vhost of vhosts) {
-        for (let domain of vhost.domains) {
-            if (domain === hostname) {
+    for (const vhost of vhosts) {
+        for (const rawDomain of vhost.domains) {
+            const domain = rawDomain.toLowerCase();
+            if (domain === targetHost) {
                 // --- 完全匹配 ---
                 const real = getVhostReal(vhost.root);
                 if (await lFs.isDir(real)) {
                     return { ...vhost, 'real': real };
                 }
-            }
-            if (vSub && vGlobal) {
-                // --- 已同时找到通配符与全局匹配，跳过剩余遍历 ---
-                break vhostLoop;
             }
             if (domain === '*') {
                 // --- 全局泛匹配 ---
@@ -891,8 +888,10 @@ async function getVhostByHostname(hostname: string): Promise<kebab.IVhost & {
                 if (vSub) {
                     continue;
                 }
-                const pattern = domain.replace(/\./g, '\\.').replace(/\*/g, '[\\w-]+?');
-                if (new RegExp(`^${pattern}$`).test(hostname)) {
+                const pattern = domain
+                    .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+                    .replace(/\*/g, '[\\w-]+?');
+                if (new RegExp(`^${pattern}$`).test(targetHost)) {
                     const real = getVhostReal(vhost.root);
                     if (await lFs.isDir(real)) {
                         vSub = vhost;

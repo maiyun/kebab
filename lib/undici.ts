@@ -10,6 +10,7 @@ import * as undici from 'undici';
 import * as kebab from '#kebab/index.js';
 import * as lFs from '#kebab/lib/fs.js';
 import * as lText from '#kebab/lib/text.js';
+import * as lTextPath from '#kebab/lib/text/path.js';
 import * as lCrypto from '#kebab/lib/crypto.js';
 import * as lCore from '#kebab/lib/core.js';
 import * as lCookie from '#kebab/lib/cookie.js';
@@ -92,30 +93,28 @@ function getAgent(opt: IRequestOptions = {}): undici.Agent | undici.ProxyAgent {
     const keepAliveTimeout = normalizeAgentTimeout(opt.keepAliveTimeout);
     const reuseTimeout = normalizeAgentTimeout(opt.reuseTimeout);
     const family = (opt.family === 4 || opt.family === 6) ? opt.family : undefined;
-    if (k === 'default') {
-        // --- hosts/local/family/keep/连接时长均会影响 agent 行为，需生成独立的 key ---
-        const features: string[] = [];
-        if (opt.hosts) {
-            features.push(`h:${lCrypto.hashHmac('md5', lText.stringifyJson(opt.hosts))}`);
-        }
-        if (opt.local) {
-            features.push(`l:${opt.local}`);
-        }
-        if (family !== undefined) {
-            features.push(`f:${family}`);
-        }
-        if (opt.keep === false) {
-            features.push('k:0');
-        }
-        if (keepAliveTimeout !== undefined) {
-            features.push(`ka:${keepAliveTimeout}`);
-        }
-        if (reuseTimeout !== undefined) {
-            features.push(`rt:${reuseTimeout}`);
-        }
-        if (features.length > 0) {
-            k = features.join('|');
-        }
+    // --- hosts/local/family/keep/连接时长均会影响 agent 行为，默认与命名池均需隔离 key ---
+    const features: string[] = [];
+    if (opt.hosts) {
+        features.push(`h:${lCrypto.hashHmac('md5', lText.stringifyJson(opt.hosts))}`);
+    }
+    if (opt.local) {
+        features.push(`l:${opt.local}`);
+    }
+    if (family !== undefined) {
+        features.push(`f:${family}`);
+    }
+    if (opt.keep === false) {
+        features.push('k:0');
+    }
+    if (keepAliveTimeout !== undefined) {
+        features.push(`ka:${keepAliveTimeout}`);
+    }
+    if (reuseTimeout !== undefined) {
+        features.push(`rt:${reuseTimeout}`);
+    }
+    if (features.length > 0) {
+        k = k === 'default' ? features.join('|') : `${k}|${features.join('|')}`;
     }
     if (!agents.has(k)) {
         agents.set(k, new undici.Agent({
@@ -719,6 +718,7 @@ export async function request(
     let nextMethod = method;
     let nextData = data;
     let nextHosts = hosts;
+    let nextMproxy = opt.mproxy;
     if (sameOrigin) {
         headers['referer'] = u;
     }
@@ -729,6 +729,10 @@ export async function request(
         delete headers['cookie'];
         delete headers['referer'];
         nextHosts = {};
+        if (nextMproxy?.hosts !== undefined) {
+            nextMproxy = { ...nextMproxy };
+            delete nextMproxy.hosts;
+        }
         if (nextMethod !== 'GET') {
             delete headers['content-type'];
             delete headers['content-length'];
@@ -754,6 +758,7 @@ export async function request(
         'timeout': timeout,
         'follow': follow - 1,
         'hosts': nextHosts,
+        'mproxy': nextMproxy,
         'headers': headers,
     });
 }
@@ -908,9 +913,16 @@ export async function rproxy(
     const req = ctr.getPrototype('_req');
     const res = ctr.getPrototype('_res');
     const config = ctr.getPrototype('_config');
-    const path = config.const.path + (config.const.qs ? '?' + config.const.qs : '');
+    const rawPath = config.const.path;
+    const path = rawPath + (config.const.qs ? '?' + config.const.qs : '');
     for (const key in route) {
-        if (!path.startsWith(key)) {
+        if (key !== '' && !key.endsWith('/') && !key.includes('?')) {
+            // --- 未以 / 结尾的路由前缀按路径段边界匹配，避免 api/public 命中 api/public-admin ---
+            if (rawPath !== key && !rawPath.startsWith(key + '/')) {
+                continue;
+            }
+        }
+        else if (!path.startsWith(key)) {
             continue;
         }
         // --- 找到了，做转发 ---
@@ -936,15 +948,8 @@ export async function rproxy(
                 : parsed.pathname;
             proxyUrl = prefix + (newQueryStr ? '?' + newQueryStr : '') + (parsed.hash ? '#' + parsed.hash : '');
         }
-        // --- 路径和查询参数不能改变配置的代理目标 ---
-        try {
-            const target = new URL(route[key]);
-            const result = new URL(proxyUrl);
-            if ((target.protocol !== 'http:' && target.protocol !== 'https:') || result.origin !== target.origin) {
-                return false;
-            }
-        }
-        catch {
+        // --- 路径和查询参数不能改变配置的代理目标源或逃出基准路径（含 %2e%2e 规范化） ---
+        if (!lTextPath.urlWithinHttpBase(route[key], proxyUrl)) {
             return false;
         }
         // --- 发起请求（opt.body 优先于原始 req 流；反代强制不自动跨源跟随重定向，防止上游 302 SSRF） ---
