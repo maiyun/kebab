@@ -8,4 +8,4 @@
 
 > **TZipInputFileFormat** = [`IZipInputByType`](../interfaces/IZipInputByType.md)\[keyof [`IZipInputByType`](../interfaces/IZipInputByType.md)\]
 
-Defined in: [lib/zip.ts:492](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L492)
+Defined in: [lib/zip.ts:512](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L512)

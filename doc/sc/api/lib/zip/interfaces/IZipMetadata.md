@@ -6,7 +6,7 @@
 
 # Interface: IZipMetadata
 
-Defined in: [lib/zip.ts:494](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L494)
+Defined in: [lib/zip.ts:514](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L514)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [lib/zip.ts:494](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **currentFile**: `string` \| `null`
 
-Defined in: [lib/zip.ts:496](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L496)
+Defined in: [lib/zip.ts:516](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L516)
 
 ***
 
@@ -22,4 +22,4 @@ Defined in: [lib/zip.ts:496](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **percent**: `number`
 
-Defined in: [lib/zip.ts:495](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L495)
+Defined in: [lib/zip.ts:515](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L515)

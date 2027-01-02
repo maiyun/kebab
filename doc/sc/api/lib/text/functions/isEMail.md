@@ -8,7 +8,7 @@
 
 > **isEMail**(`email`): `boolean`
 
-Defined in: [lib/text.ts:343](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L343)
+Defined in: [lib/text.ts:346](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L346)
 
 是否是邮件地址
 

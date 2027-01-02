@@ -8,7 +8,7 @@
 
 > **nlReplace**(`str`, `to?`): `string`
 
-Defined in: [lib/text.ts:391](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L391)
+Defined in: [lib/text.ts:394](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L394)
 
 换行替换为别的
 

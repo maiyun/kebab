@@ -8,7 +8,7 @@
 
 > **get**(`u`, `opt?`): `Promise`\<[`Response`](../response/classes/Response.md)\>
 
-Defined in: [lib/undici.ts:178](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L178)
+Defined in: [lib/undici.ts:177](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L177)
 
 发起一个 get 请求
 

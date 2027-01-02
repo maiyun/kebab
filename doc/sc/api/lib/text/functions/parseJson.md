@@ -10,7 +10,7 @@
 
 > **parseJson**(`str`): `any`
 
-Defined in: [lib/text.ts:747](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L747)
+Defined in: [lib/text.ts:750](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L750)
 
 解析 JSON，未指定类型时返回动态值
 
@@ -32,7 +32,7 @@ Defined in: [lib/text.ts:747](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **parseJson**\<`T`\>(`str`): `false` \| `T`
 
-Defined in: [lib/text.ts:754](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L754)
+Defined in: [lib/text.ts:757](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L757)
 
 解析 JSON，按调用方指定的类型返回结果
 

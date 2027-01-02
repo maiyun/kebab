@@ -8,7 +8,7 @@
 
 > **htmlescape**(`html`): `string`
 
-Defined in: [lib/text.ts:584](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L584)
+Defined in: [lib/text.ts:587](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L587)
 
 HTML 特殊字符转换为实体字符
 

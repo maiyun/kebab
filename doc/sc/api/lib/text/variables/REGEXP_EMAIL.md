@@ -8,4 +8,4 @@
 
 > `const` **REGEXP\_EMAIL**: `RegExp`
 
-Defined in: [lib/text.ts:337](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L337)
+Defined in: [lib/text.ts:340](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L340)

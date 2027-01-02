@@ -56,7 +56,7 @@ Defined in: [lib/sql.ts:263](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **append**(`sql`): `this`
 
-Defined in: [lib/sql.ts:1627](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1627)
+Defined in: [lib/sql.ts:1643](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1643)
 
 在 sql 最后追加字符串
 
@@ -76,7 +76,7 @@ Defined in: [lib/sql.ts:1627](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **by**(`c`, `d?`): `this`
 
-Defined in: [lib/sql.ts:1133](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1133)
+Defined in: [lib/sql.ts:1144](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1144)
 
 ORDER BY
 
@@ -104,7 +104,7 @@ ORDER BY
 
 > **copy**(`f?`, `opt?`): `Sql`
 
-Defined in: [lib/sql.ts:1418](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1418)
+Defined in: [lib/sql.ts:1429](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1429)
 
 创建一个本对象的一个新的 sql 对象拷贝
 
@@ -117,6 +117,12 @@ Defined in: [lib/sql.ts:1418](https://github.com/maiyunnet/kebab/blob/master/lib
 可为空，可设置新对象的 table 名变化
 
 ##### opt?
+
+###### andWhere?
+
+`any`
+
+在现有 WHERE 基础上 AND 追加条件，保留原有租户/权限筛选
 
 ###### limit?
 
@@ -134,6 +140,8 @@ false 时移除本查询的排序，不修改子查询
 
 `any`
 
+替换原有 WHERE 条件
+
 #### Returns
 
 `Sql`
@@ -144,7 +152,7 @@ false 时移除本查询的排序，不修改子查询
 
 > **crossJoin**(`f`, `s?`, `suf?`, `pre?`): `this`
 
-Defined in: [lib/sql.ts:780](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L780)
+Defined in: [lib/sql.ts:787](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L787)
 
 cross join 方法
 
@@ -184,7 +192,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅在 join 非默认前�
 
 > **delete**(`f`): `this`
 
-Defined in: [lib/sql.ts:645](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L645)
+Defined in: [lib/sql.ts:652](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L652)
 
 'xx'
 
@@ -206,7 +214,7 @@ Defined in: [lib/sql.ts:645](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **field**(`str`, `pre?`, `suf?`): `string`
 
-Defined in: [lib/sql.ts:1638](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1638)
+Defined in: [lib/sql.ts:1717](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1717)
 
 对字段进行包裹
 
@@ -214,7 +222,9 @@ Defined in: [lib/sql.ts:1638](https://github.com/maiyunnet/kebab/blob/master/lib
 
 ##### str
 
-`string` \| `number` \| \[`string`, `string`[]\]
+`string` \| `number`
+
+字段名或受限聚合/算术表达式（原始 SQL 表达式请使用 raw()）
 
 ##### pre?
 
@@ -238,7 +248,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅请在 field 表名时
 
 > **format**(`sql?`, `data?`): `string`
 
-Defined in: [lib/sql.ts:1617](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1617)
+Defined in: [lib/sql.ts:1633](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1633)
 
 获取带 data 的 sql 语句
 
@@ -262,7 +272,7 @@ Defined in: [lib/sql.ts:1617](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **fullJoin**(`f`, `s?`, `suf?`, `pre?`): `this`
 
-Defined in: [lib/sql.ts:769](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L769)
+Defined in: [lib/sql.ts:776](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L776)
 
 full join 方法
 
@@ -302,7 +312,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅在 join 非默认前�
 
 > **getData**(): [`DbValue`](../../../index/type-aliases/DbValue.md)[]
 
-Defined in: [lib/sql.ts:1598](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1598)
+Defined in: [lib/sql.ts:1614](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1614)
 
 获取全部 data；存在构建错误时返回空数组
 
@@ -330,7 +340,7 @@ Defined in: [lib/sql.ts:296](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **getPre**(): `string`
 
-Defined in: [lib/sql.ts:1608](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1608)
+Defined in: [lib/sql.ts:1624](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1624)
 
 获取定义的 pre
 
@@ -344,7 +354,7 @@ Defined in: [lib/sql.ts:1608](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **getSql**(): `string`
 
-Defined in: [lib/sql.ts:1575](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1575)
+Defined in: [lib/sql.ts:1591](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1591)
 
 获取 sql 语句；存在构建错误时返回空字符串
 
@@ -358,7 +368,7 @@ Defined in: [lib/sql.ts:1575](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **group**(`c`): `this`
 
-Defined in: [lib/sql.ts:1348](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1348)
+Defined in: [lib/sql.ts:1359](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1359)
 
 GROUP BY
 
@@ -380,7 +390,7 @@ GROUP BY
 
 > **having**(`s?`): `this`
 
-Defined in: [lib/sql.ts:787](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L787)
+Defined in: [lib/sql.ts:794](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L794)
 
 having 后置筛选器，用法类似 where
 
@@ -400,7 +410,7 @@ having 后置筛选器，用法类似 where
 
 > **hint**(`h`): `this`
 
-Defined in: [lib/sql.ts:323](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L323)
+Defined in: [lib/sql.ts:331](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L331)
 
 设置 MySQL 优化器 Hint
 会以 Optimizer Hint 注释语法注入到 SELECT 关键字后
@@ -445,7 +455,7 @@ INDEX(`t1` `idx_a`) JOIN_INDEX(`t2` `idx_b`)
 
 > **innerJoin**(`f`, `s?`, `suf?`, `pre?`): `this`
 
-Defined in: [lib/sql.ts:758](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L758)
+Defined in: [lib/sql.ts:765](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L765)
 
 inner join 方法
 
@@ -485,7 +495,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅在 join 非默认前�
 
 > **insert**(`table`, `ignore?`): `this`
 
-Defined in: [lib/sql.ts:342](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L342)
+Defined in: [lib/sql.ts:350](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L350)
 
 插入数据前导
 
@@ -513,7 +523,7 @@ Defined in: [lib/sql.ts:342](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **join**(`f`, `s?`, `type?`, `suf?`, `pre?`): `this`
 
-Defined in: [lib/sql.ts:701](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L701)
+Defined in: [lib/sql.ts:708](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L708)
 
 join 方法
 
@@ -559,7 +569,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅在 join 非默认前�
 
 > **leftJoin**(`f`, `s?`, `suf?`, `pre?`): `this`
 
-Defined in: [lib/sql.ts:736](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L736)
+Defined in: [lib/sql.ts:743](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L743)
 
 left join 方法
 
@@ -599,7 +609,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅在 join 非默认前�
 
 > **limit**(`a`, `b?`): `this`
 
-Defined in: [lib/sql.ts:1388](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1388)
+Defined in: [lib/sql.ts:1399](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1399)
 
 LIMIT（limit、offset, limit）
 
@@ -627,7 +637,7 @@ LIMIT（limit、offset, limit）
 
 > **lock**(): `this`
 
-Defined in: [lib/sql.ts:1409](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1409)
+Defined in: [lib/sql.ts:1420](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1420)
 
 追加消极锁，通常不建议使用
 
@@ -641,7 +651,7 @@ Defined in: [lib/sql.ts:1409](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **near**(`field`, `vec`, `opt?`): `this`
 
-Defined in: [lib/sql.ts:1269](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1269)
+Defined in: [lib/sql.ts:1280](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1280)
 
 结构化 pgvector 向量相似度检索：自动追加距离列、可选距离阈值筛选及 ORDER BY 排序
 仅支持 PGSQL，且多个子句复用同一个 $N::vector 占位符，避免重复传输大向量
@@ -678,7 +688,7 @@ Defined in: [lib/sql.ts:1269](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **rightJoin**(`f`, `s?`, `suf?`, `pre?`): `this`
 
-Defined in: [lib/sql.ts:747](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L747)
+Defined in: [lib/sql.ts:754](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L754)
 
 right join 方法
 
@@ -718,7 +728,7 @@ MySQL 时为表前缀，PostgreSQL 时为 Schema 名，仅在 join 非默认前�
 
 > **seek**(`c`, `values?`, `d?`): `this`
 
-Defined in: [lib/sql.ts:1211](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1211)
+Defined in: [lib/sql.ts:1222](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1222)
 
 按非空、同向排序字段定位游标并设置排序；字段组合须唯一且有匹配索引
 使用行比较，让 PostgreSQL 可以从复合索引边界开始扫描
@@ -755,7 +765,7 @@ Defined in: [lib/sql.ts:1211](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **select**(`c`, `f`): `this`
 
-Defined in: [lib/sql.ts:520](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L520)
+Defined in: [lib/sql.ts:528](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L528)
 
 '*', 'xx'
 
@@ -763,7 +773,7 @@ Defined in: [lib/sql.ts:520](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 ##### c
 
-`string` \| (`string` \| `any`[] \| [`IRawValue`](../interfaces/IRawValue.md))[]
+`string` \| (`string` \| [`IRawValue`](../interfaces/IRawValue.md))[]
 
 字段字符串或字段数组
 
@@ -779,11 +789,33 @@ Defined in: [lib/sql.ts:520](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 ***
 
+### setError()
+
+> **setError**(`msg`): `void`
+
+Defined in: [lib/sql.ts:304](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L304)
+
+由模型层记录构建错误（保持首个错误不被覆盖）
+
+#### Parameters
+
+##### msg
+
+`string`
+
+错误描述
+
+#### Returns
+
+`void`
+
+***
+
 ### union()
 
 > **union**(`lsql`, `type?`): `this`
 
-Defined in: [lib/sql.ts:658](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L658)
+Defined in: [lib/sql.ts:665](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L665)
 
 联查另一个 sql 对象
 
@@ -811,7 +843,7 @@ sql 对象
 
 > **unionAll**(`lsql`): `this`
 
-Defined in: [lib/sql.ts:689](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L689)
+Defined in: [lib/sql.ts:696](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L696)
 
 所有联查另一个 sql 对象
 
@@ -833,7 +865,7 @@ sql 对象
 
 > **update**(`f`, `s`): `this`
 
-Defined in: [lib/sql.ts:567](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L567)
+Defined in: [lib/sql.ts:574](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L574)
 
 UPDATE SQL 方法
 
@@ -861,7 +893,7 @@ UPDATE SQL 方法
 
 > **updateByValues**(`table`, `key`, `cols`, `rows`): `this`
 
-Defined in: [lib/sql.ts:461](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L461)
+Defined in: [lib/sql.ts:469](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L469)
 
 批量 UPDATE，以子查询作为数据源，纯更新语义（不会插入新行）
 MySQL: UPDATE t INNER JOIN (SELECT col AS alias ... UNION ALL SELECT ...) AS tmp ON t.key=tmp.key SET t.c=tmp.c
@@ -904,7 +936,7 @@ PostgreSQL: UPDATE t SET c=tmp.c FROM (VALUES (typed nulls), ($1,...)) AS tmp(co
 
 > **upsert**(`data`, `conflict?`): `this`
 
-Defined in: [lib/sql.ts:422](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L422)
+Defined in: [lib/sql.ts:430](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L430)
 
 如果存在则更新不存在则插入（UPSERT）
 
@@ -932,7 +964,7 @@ Defined in: [lib/sql.ts:422](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **values**(`cs`, `vs?`): `this`
 
-Defined in: [lib/sql.ts:362](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L362)
+Defined in: [lib/sql.ts:370](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L370)
 
 实际插入数据的数据
 
@@ -960,7 +992,7 @@ Defined in: [lib/sql.ts:362](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **where**(`s`): `this`
 
-Defined in: [lib/sql.ts:823](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L823)
+Defined in: [lib/sql.ts:830](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L830)
 
 筛选器
 等值条件：'city': 'bj'；字符串、数字、布尔值、bigint、Date 和 Buffer 均作为单个参数

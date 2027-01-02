@@ -8,7 +8,7 @@
 
 > **urlAtom**(`url`): `string`
 
-Defined in: [lib/text.ts:333](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L333)
+Defined in: [lib/text.ts:336](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L336)
 
 将路径中的 ../ ./ 都按规范妥善处理
 

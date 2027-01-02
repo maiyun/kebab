@@ -8,7 +8,7 @@
 
 > **postJson**(`u`, `data`, `opt?`): `Promise`\<[`Response`](../response/classes/Response.md)\>
 
-Defined in: [lib/undici.ts:202](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L202)
+Defined in: [lib/undici.ts:201](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L201)
 
 发起 JSON 请求
 

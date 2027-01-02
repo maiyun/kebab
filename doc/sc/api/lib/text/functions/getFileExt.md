@@ -8,7 +8,7 @@
 
 > **getFileExt**(`path`): `string`
 
-Defined in: [lib/text.ts:671](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L671)
+Defined in: [lib/text.ts:674](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L674)
 
 获取文件后缀
 

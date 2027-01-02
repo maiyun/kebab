@@ -6,7 +6,7 @@
 
 # Interface: IModOneOptions
 
-Defined in: [sys/mod.ts:23](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L23)
+Defined in: [sys/mod.ts:48](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L48)
 
 按条件查询单条记录的选项
 
@@ -16,7 +16,7 @@ Defined in: [sys/mod.ts:23](https://github.com/maiyunnet/kebab/blob/master/sys/m
 
 > `optional` **by?**: \[`string` \| `string`[], `"ASC"` \| `"DESC"`\]
 
-Defined in: [sys/mod.ts:35](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L35)
+Defined in: [sys/mod.ts:60](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L60)
 
 排序字段与方向
 
@@ -26,7 +26,7 @@ Defined in: [sys/mod.ts:35](https://github.com/maiyunnet/kebab/blob/master/sys/m
 
 > `optional` **ctr?**: [`Ctr`](../../ctr/classes/Ctr.md)
 
-Defined in: [sys/mod.ts:25](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L25)
+Defined in: [sys/mod.ts:50](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L50)
 
 所属控制器，用于错误日志
 
@@ -36,7 +36,7 @@ Defined in: [sys/mod.ts:25](https://github.com/maiyunnet/kebab/blob/master/sys/m
 
 > `optional` **hint?**: `string`
 
-Defined in: [sys/mod.ts:37](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L37)
+Defined in: [sys/mod.ts:62](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L62)
 
 SQL 优化提示
 
@@ -46,7 +46,7 @@ SQL 优化提示
 
 > `optional` **index?**: `string` \| `string`[]
 
-Defined in: [sys/mod.ts:31](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L31)
+Defined in: [sys/mod.ts:56](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L56)
 
 分表后缀
 
@@ -56,7 +56,7 @@ Defined in: [sys/mod.ts:31](https://github.com/maiyunnet/kebab/blob/master/sys/m
 
 > `optional` **lock?**: `boolean`
 
-Defined in: [sys/mod.ts:27](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L27)
+Defined in: [sys/mod.ts:52](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L52)
 
 加锁时确保 WHERE 条件命中索引，以免锁定过多记录
 
@@ -66,7 +66,7 @@ Defined in: [sys/mod.ts:27](https://github.com/maiyunnet/kebab/blob/master/sys/m
 
 > `optional` **pre?**: `string`
 
-Defined in: [sys/mod.ts:29](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L29)
+Defined in: [sys/mod.ts:54](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L54)
 
 MySQL 表前缀或 PostgreSQL Schema 名
 
@@ -76,7 +76,7 @@ MySQL 表前缀或 PostgreSQL Schema 名
 
 > `optional` **read?**: `boolean`
 
-Defined in: [sys/mod.ts:39](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L39)
+Defined in: [sys/mod.ts:64](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L64)
 
 是否优先使用只读从库，默认 false（走主库）；加锁或事务内仍走主库
 
@@ -86,6 +86,6 @@ Defined in: [sys/mod.ts:39](https://github.com/maiyunnet/kebab/blob/master/sys/m
 
 > `optional` **select?**: `string` \| `string`[]
 
-Defined in: [sys/mod.ts:33](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L33)
+Defined in: [sys/mod.ts:58](https://github.com/maiyunnet/kebab/blob/master/sys/mod.ts#L58)
 
 指定查询字段

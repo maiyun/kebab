@@ -8,7 +8,7 @@
 
 > **stringifyJson**(`obj`, `space?`): `string`
 
-Defined in: [lib/text.ts:782](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L782)
+Defined in: [lib/text.ts:785](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L785)
 
 将对象转换为 JSON 字符串，BigInt 输出为整数字面量
 

@@ -8,7 +8,7 @@
 
 > **isTruthy**\<`T`\>(`val`): `val is Exclude<T, TFalsy>`
 
-Defined in: [lib/text.ts:874](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L874)
+Defined in: [lib/text.ts:877](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L877)
 
 判断一个值是否是真实的（不为 null/undefined/空字符串/false/0）
 

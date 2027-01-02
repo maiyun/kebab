@@ -14,6 +14,7 @@
 ## Interfaces
 
 - [ICursorPage](interfaces/ICursorPage.md)
+- [IModContain](interfaces/IModContain.md)
 - [IModOneOptions](interfaces/IModOneOptions.md)
 - [IModUnionItem](interfaces/IModUnionItem.md)
 - [IRows](interfaces/IRows.md)

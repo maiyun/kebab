@@ -8,6 +8,6 @@
 
 > `const` **REGEXP\_ASCII**: `RegExp`
 
-Defined in: [lib/text.ts:376](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L376)
+Defined in: [lib/text.ts:379](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L379)
 
 可打印的 ascii 字符集

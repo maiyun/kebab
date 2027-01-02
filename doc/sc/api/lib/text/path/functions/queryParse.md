@@ -8,7 +8,7 @@
 
 > **queryParse**(`query`): `Record`\<`string`, `string` \| `string`[]\>
 
-Defined in: [lib/text/path.ts:76](https://github.com/maiyunnet/kebab/blob/master/lib/text/path.ts#L76)
+Defined in: [lib/text/path.ts:80](https://github.com/maiyunnet/kebab/blob/master/lib/text/path.ts#L80)
 
 解析 URL 查询字符串，重复键合并为数组，避免原型污染
 

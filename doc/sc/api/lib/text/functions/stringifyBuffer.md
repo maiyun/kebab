@@ -8,7 +8,7 @@
 
 > **stringifyBuffer**(`buf`): `string`
 
-Defined in: [lib/text.ts:814](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L814)
+Defined in: [lib/text.ts:817](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L817)
 
 输出文本格式的 buffer
 

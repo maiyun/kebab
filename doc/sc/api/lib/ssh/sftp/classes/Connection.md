@@ -36,7 +36,7 @@ Defined in: [lib/ssh/sftp.ts:20](https://github.com/maiyunnet/kebab/blob/master/
 
 > **cd**(`dir`): `string`
 
-Defined in: [lib/ssh/sftp.ts:489](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L489)
+Defined in: [lib/ssh/sftp.ts:495](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L495)
 
 进入一个目录（不存在也能进入，需要自行判断）
 返回进入后的路径值
@@ -59,7 +59,7 @@ Defined in: [lib/ssh/sftp.ts:489](https://github.com/maiyunnet/kebab/blob/master
 
 > **chmod**(`path`, `mode`): `Promise`\<`boolean`\>
 
-Defined in: [lib/ssh/sftp.ts:333](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L333)
+Defined in: [lib/ssh/sftp.ts:339](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L339)
 
 修改权限
 
@@ -87,7 +87,7 @@ Defined in: [lib/ssh/sftp.ts:333](https://github.com/maiyunnet/kebab/blob/master
 
 > **close**(): `void`
 
-Defined in: [lib/ssh/sftp.ts:500](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L500)
+Defined in: [lib/ssh/sftp.ts:506](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L506)
 
 关闭当前频道
 
@@ -101,7 +101,7 @@ Defined in: [lib/ssh/sftp.ts:500](https://github.com/maiyunnet/kebab/blob/master
 
 > **createReadStream**(`path`, `options?`): `Readable`
 
-Defined in: [lib/ssh/sftp.ts:389](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L389)
+Defined in: [lib/ssh/sftp.ts:395](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L395)
 
 读取文件流
 
@@ -127,7 +127,7 @@ Defined in: [lib/ssh/sftp.ts:389](https://github.com/maiyunnet/kebab/blob/master
 
 > **createWriteStream**(`path`, `options?`): `Writable`
 
-Defined in: [lib/ssh/sftp.ts:418](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L418)
+Defined in: [lib/ssh/sftp.ts:424](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L424)
 
 创建写入文件的流
 
@@ -155,7 +155,7 @@ Defined in: [lib/ssh/sftp.ts:418](https://github.com/maiyunnet/kebab/blob/master
 
 > **downloadFile**(`remoteFile`, `localFile`, `options?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/ssh/sftp.ts:442](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L442)
+Defined in: [lib/ssh/sftp.ts:448](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L448)
 
 下载文件到本地
 
@@ -325,7 +325,7 @@ Defined in: [lib/ssh/sftp.ts:242](https://github.com/maiyunnet/kebab/blob/master
 
 > **pipe**\<`T`\>(`path`, `destination`, `options?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/ssh/sftp.ts:400](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L400)
+Defined in: [lib/ssh/sftp.ts:406](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L406)
 
 读取文件写入到流，并等待写入完成
 
@@ -401,7 +401,7 @@ Defined in: [lib/ssh/sftp.ts:109](https://github.com/maiyunnet/kebab/blob/master
 
 > **pwd**(): `string`
 
-Defined in: [lib/ssh/sftp.ts:432](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L432)
+Defined in: [lib/ssh/sftp.ts:438](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L438)
 
 获取当前目录，末尾不带 /
 
@@ -417,7 +417,7 @@ string
 
 > **readDir**(`path`): `Promise`\<`FileEntry`[]\>
 
-Defined in: [lib/ssh/sftp.ts:371](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L371)
+Defined in: [lib/ssh/sftp.ts:377](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L377)
 
 获取文件夹下文件列表
 
@@ -461,7 +461,7 @@ Defined in: [lib/ssh/sftp.ts:131](https://github.com/maiyunnet/kebab/blob/master
 
 > **rename**(`oldPath`, `newPath`): `Promise`\<`boolean`\>
 
-Defined in: [lib/ssh/sftp.ts:352](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L352)
+Defined in: [lib/ssh/sftp.ts:358](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L358)
 
 重命名/移动 文件文件夹
 
@@ -605,7 +605,7 @@ Defined in: [lib/ssh/sftp.ts:169](https://github.com/maiyunnet/kebab/blob/master
 
 > **uploadFile**(`localFile`, `remoteFile`, `options?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/ssh/sftp.ts:466](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L466)
+Defined in: [lib/ssh/sftp.ts:472](https://github.com/maiyunnet/kebab/blob/master/lib/ssh/sftp.ts#L472)
 
 上传本地文件到远程
 

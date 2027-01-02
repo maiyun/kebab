@@ -8,7 +8,7 @@
 
 > **sanitizeSvg**(`raw`): `string` \| `null`
 
-Defined in: [lib/text.ts:968](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L968)
+Defined in: [lib/text.ts:971](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L971)
 
 清洗 SVG 文本，剥离脚本、事件属性、外链与危险标签并保留矢量图形与内部引用
 

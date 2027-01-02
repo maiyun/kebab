@@ -8,7 +8,7 @@
 
 > **parseCsvLine**(`line`): `string`[]
 
-Defined in: [lib/text.ts:607](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L607)
+Defined in: [lib/text.ts:610](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L610)
 
 解析一行 CSV，保留空字段，并处理字段里的逗号和双引号转义
 

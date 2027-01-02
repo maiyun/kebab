@@ -8,7 +8,7 @@
 
 > **queryParse**(`query`): `Record`\<`string`, `string` \| `string`[]\>
 
-Defined in: [lib/text.ts:576](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L576)
+Defined in: [lib/text.ts:579](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L579)
 
 将 query string 转换为对象
 

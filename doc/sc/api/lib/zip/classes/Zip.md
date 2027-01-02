@@ -34,7 +34,7 @@ Defined in: [lib/zip.ts:17](https://github.com/maiyunnet/kebab/blob/master/lib/z
 
 > **cd**(`dir`): `string`
 
-Defined in: [lib/zip.ts:348](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L348)
+Defined in: [lib/zip.ts:366](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L366)
 
 进入一个目录（不存在也能进入，需要自行判断）
 返回进入后的路径值
@@ -57,7 +57,7 @@ Defined in: [lib/zip.ts:348](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **generate**\<`T`\>(`options?`): `Promise`\<[`IZipOutputByType`](../interfaces/IZipOutputByType.md)\[`T`\]\>
 
-Defined in: [lib/zip.ts:360](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L360)
+Defined in: [lib/zip.ts:378](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L378)
 
 打包 zip
 
@@ -155,7 +155,7 @@ Defined in: [lib/zip.ts:23](https://github.com/maiyunnet/kebab/blob/master/lib/z
 
 > **getList**(): `Promise`\<`Record`\<`string`, `string` \| `Buffer`\<`ArrayBufferLike`\>\>\>
 
-Defined in: [lib/zip.ts:385](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L385)
+Defined in: [lib/zip.ts:403](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L403)
 
 获取 path 和 string/Buffer 对应的文件列表
 
@@ -263,7 +263,7 @@ Defined in: [lib/zip.ts:51](https://github.com/maiyunnet/kebab/blob/master/lib/z
 
 > **pwd**(): `string`
 
-Defined in: [lib/zip.ts:339](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L339)
+Defined in: [lib/zip.ts:357](https://github.com/maiyunnet/kebab/blob/master/lib/zip.ts#L357)
 
 获取当前目录，末尾不带 /
 

@@ -20,11 +20,33 @@ Defined in: [lib/session.ts:61](https://github.com/maiyunnet/kebab/blob/master/l
 
 ## Methods
 
+### bindCtr()
+
+> **bindCtr**(`ctr`): `void`
+
+Defined in: [lib/session.ts:282](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L282)
+
+绑定后续接管请求的控制器，确保轮换会话与结束写回与当前控制器保持同步
+
+#### Parameters
+
+##### ctr
+
+[`Ctr`](../../../sys/ctr/classes/Ctr.md)
+
+业务控制器实例
+
+#### Returns
+
+`void`
+
+***
+
 ### getName()
 
 > **getName**(): `string`
 
-Defined in: [lib/session.ts:347](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L347)
+Defined in: [lib/session.ts:363](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L363)
 
 获取当前的 cookie 的 name 值
 
@@ -38,7 +60,7 @@ Defined in: [lib/session.ts:347](https://github.com/maiyunnet/kebab/blob/master/
 
 > **getToken**(): `string`
 
-Defined in: [lib/session.ts:340](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L340)
+Defined in: [lib/session.ts:356](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L356)
 
 获取当前的 token 值
 
@@ -52,7 +74,7 @@ Defined in: [lib/session.ts:340](https://github.com/maiyunnet/kebab/blob/master/
 
 > **init**(`ctr`, `link`, `auth?`, `opt?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/session.ts:101](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L101)
+Defined in: [lib/session.ts:104](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L104)
 
 初始化函数，相当于 construct
 
@@ -94,7 +116,7 @@ false 表示系统错误
 
 > **regenerate**(`opt?`): `Promise`\<`boolean`\>
 
-Defined in: [lib/session.ts:243](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L243)
+Defined in: [lib/session.ts:248](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L248)
 
 轮换当前 Session ID，写入新存储并作废旧 token；用于登录、提权、改密后防会话固定
 
@@ -120,7 +142,7 @@ Defined in: [lib/session.ts:243](https://github.com/maiyunnet/kebab/blob/master/
 
 > **update**(): `Promise`\<`void`\>
 
-Defined in: [lib/session.ts:354](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L354)
+Defined in: [lib/session.ts:370](https://github.com/maiyunnet/kebab/blob/master/lib/session.ts#L370)
 
 页面整体结束时，要写入到 Kv 或 数据库
 

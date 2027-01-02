@@ -8,7 +8,7 @@
 
 > **fetch**(`input`, `init?`): `Promise`\<`Response`\>
 
-Defined in: [lib/undici.ts:333](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L333)
+Defined in: [lib/undici.ts:332](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L332)
 
 发起一个完全兼容 fetch 的请求
 

@@ -6,7 +6,7 @@
 
 # Interface: IDomain
 
-Defined in: [lib/text.ts:403](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L403)
+Defined in: [lib/text.ts:406](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L406)
 
 解析后的 domain
 
@@ -16,7 +16,7 @@ Defined in: [lib/text.ts:403](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **domain**: `string` \| `null`
 
-Defined in: [lib/text.ts:409](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L409)
+Defined in: [lib/text.ts:412](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L412)
 
 主域名（sld.tld）
 
@@ -26,7 +26,7 @@ Defined in: [lib/text.ts:409](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **sld**: `string` \| `null`
 
-Defined in: [lib/text.ts:407](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L407)
+Defined in: [lib/text.ts:410](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L410)
 
 二级域名主体
 
@@ -36,7 +36,7 @@ Defined in: [lib/text.ts:407](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **sub**: `string` \| `null`
 
-Defined in: [lib/text.ts:411](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L411)
+Defined in: [lib/text.ts:414](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L414)
 
 子域名前缀
 
@@ -46,6 +46,6 @@ Defined in: [lib/text.ts:411](https://github.com/maiyunnet/kebab/blob/master/lib
 
 > **tld**: `string` \| `null`
 
-Defined in: [lib/text.ts:405](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L405)
+Defined in: [lib/text.ts:408](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L408)
 
 顶级域名，如 com、co.uk

@@ -8,7 +8,7 @@
 
 > **redact**(`value`, `secrets`, `options?`): `string`
 
-Defined in: [lib/text.ts:956](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L956)
+Defined in: [lib/text.ts:959](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L959)
 
 将文本中的指定敏感字符串替换为占位文本
 

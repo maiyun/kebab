@@ -8,7 +8,7 @@
 
 > **getProxyAgent**(`url`): `ProxyAgent`
 
-Defined in: [lib/undici.ts:25](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L25)
+Defined in: [lib/undici.ts:26](https://github.com/maiyunnet/kebab/blob/master/lib/undici.ts#L26)
 
 获取代理 agent
 

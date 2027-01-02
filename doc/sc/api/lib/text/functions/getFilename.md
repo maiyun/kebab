@@ -8,7 +8,7 @@
 
 > **getFilename**(`path`, `ext?`): `string`
 
-Defined in: [lib/text.ts:651](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L651)
+Defined in: [lib/text.ts:654](https://github.com/maiyunnet/kebab/blob/master/lib/text.ts#L654)
 
 获取文件名
 
