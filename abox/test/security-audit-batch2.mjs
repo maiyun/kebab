@@ -535,13 +535,51 @@ test('Sql rejects plain-array raw SQL and field/alias/object-key injection while
             assert.equal(bad.getSql(), '');
         }
 
-        // 2. Legitimate aggregate/arithmetic expressions and explicit raw() continue working
+        // 2. Legitimate aggregate/arithmetic/IFNULL/COALESCE expressions and explicit raw() continue working
         const okAgg = lSql.get({ service })
-            .select(['COUNT(c.uid) AS total', 'MAX(s.time_add) max_t', lSql.raw('CASE WHEN id > ? THEN 1 ELSE 0 END AS flag', [5])], 'orders o')
+            .select([
+                'COUNT(c.uid) AS total',
+                'MAX(s.time_add) max_t',
+                `IFNULL(c.name_sc, '') category_name`,
+                'COALESCE(a.realname, \'\') account_name',
+                'COUNT(*) OVER()::int total_cnt',
+                ...(service === lDb.ESERVICE.MYSQL ? ['IFNULL(w.name, "") ware_name', 'GROUP_CONCAT(`uid` SEPARATOR ",") uids'] : []),
+                lSql.raw('CASE WHEN id > ? THEN 1 ELSE 0 END AS flag', [5]),
+            ], 'orders o')
             .where([['o.time_out + r.time_clean * 60', '>', 100], lSql.raw('JSON_LENGTH(cls_uid) = 0')])
             .by(['MAX(s.time_add)', 'COUNT(s.uid)'], 'DESC');
         assert.equal(okAgg.getError(), '');
-        assert.ok(okAgg.getSql().includes('COUNT('));
+        assert.ok(okAgg.getSql().includes('IFNULL('));
+        assert.ok(okAgg.getSql().includes('COALESCE('));
         assert.deepEqual(okAgg.getData(), [5, 100]);
+
+        // Unclosed quote injection in field expression is still rejected
+        const badQuote = lSql.get({ service }).select(`IFNULL(c.name, '' OR 1=1)`, 'orders');
+        assert.ok(badQuote.getError());
+        assert.equal(badQuote.getSql(), '');
     }
+});
+
+test('Mod.total with table alias and prefix does not re-prefix registered join aliases', async () => {
+    const queries = [];
+    const db = {
+        getService: () => lDb.ESERVICE.MYSQL,
+        query: async (sql, data) => {
+            queries.push({ sql, data });
+            return { rows: [{ count: 3 }], error: null };
+        },
+    };
+    class SkuMod extends Mod {
+        static _$table = 'sku';
+        static _$primary = 'id';
+        static _$pre = 'ocs_';
+    }
+    const total = await SkuMod.select(db, ['m.uid'], { alias: 's' })
+        .innerJoin('sku m', { 'm.uid': SkuMod.column('s.bind') })
+        .where({ 's.time_remove': 0 })
+        .total('DISTINCT(m.uid)');
+    assert.equal(total, 3);
+    assert.equal(queries.length, 1);
+    assert.ok(!queries[0].sql.includes('ocs_m'), `unexpected prefixed alias in ${queries[0].sql}`);
+    assert.ok(queries[0].sql.includes('COUNT(DISTINCT(`m`.`uid`))'));
 });

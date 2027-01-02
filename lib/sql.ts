@@ -1700,9 +1700,10 @@ export class Sql {
                 this._setError(`Invalid SQL identifier: ${trimmed}`);
                 return '';
             }
+            const tablePre = this._pre && !this._alias.includes(table) ? this._pre : '';
             return this._service === ESERVICE.MYSQL
-                ? `\`${this._pre}${table}\`.\`${col}\``
-                : (this._pre ? `"${this._pre}".` : '') + `"${table}"."${col}"`;
+                ? `\`${tablePre}${table}\`.\`${col}\``
+                : (tablePre ? `"${tablePre}".` : '') + `"${table}"."${col}"`;
         }
         this._setError(`Invalid SQL identifier: ${trimmed}`);
         return '';
@@ -1828,22 +1829,35 @@ export class Sql {
                     (pre ? `"${pre}".` : '') + `"${col}${suf}"${right}`;
             }
             // --- x.xxx ---
-            // --- 只有在此模式才知道 . 前面的一定是表名，因此自动加 sql 级的 _pre ---
+            // --- 只有在此模式才知道 . 前面的一定是表名；已登记的表别名不加 sql 级 _pre ---
             const tablePart = this._parseIdentifierPart(l[0], q);
             const colPart = this._parseIdentifierPart(l[1], q, true);
             if (!tablePart || !colPart) {
                 this._setError(`Invalid SQL identifier: ${left}`);
                 return '';
             }
+            const tablePre = this._pre && !this._alias.includes(tablePart) ? this._pre : '';
             const w = colPart === '*' ? '*' : `${q}${colPart}${q}`;
             return this._service === ESERVICE.MYSQL ?
-                `\`${this._pre}${tablePart}${suf}\`.${w}${right}` :
-                (this._pre ? `"${this._pre}".` : '') + `"${tablePart}${suf}".${w}${right}`;
+                `\`${tablePre}${tablePart}${suf}\`.${w}${right}` :
+                (tablePre ? `"${tablePre}".` : '') + `"${tablePart}${suf}".${w}${right}`;
         }
-        // --- 复杂字段或表达式：仅允许聚合/算术函数表达式，禁止逻辑/比较/子查询注入，复杂 SQL 须用 raw() ---
+        // --- 复杂字段或表达式：允许成对字符串字面量（如 IFNULL(col, '')），剥离字面量后校验注入 ---
+        let strippedLeft = left.replace(/'(?:''|[^'])*'/g, '');
+        if (strippedLeft.includes('\'')) {
+            this._setError('Invalid SQL field expression: use raw() for raw SQL');
+            return '';
+        }
+        if (this._service === ESERVICE.MYSQL) {
+            strippedLeft = strippedLeft.replace(/"(?:""|[^"])*"/g, '');
+            if (strippedLeft.includes('"')) {
+                this._setError('Invalid SQL field expression: use raw() for raw SQL');
+                return '';
+            }
+        }
         const forbiddenKeywords = /\b(?:OR|AND|UNION|SELECT|WHERE|JOIN|HAVING|CASE|WHEN|THEN|ELSE|END)\b/i;
         const forbiddenDml = /\b(?:DROP|DELETE|UPDATE|INSERT|INTO|EXEC|SLEEP|BENCHMARK)\b/i;
-        if (/[=<>!']/.test(left) || forbiddenKeywords.test(left) || forbiddenDml.test(left)) {
+        if (/[=<>!]/.test(strippedLeft) || forbiddenKeywords.test(strippedLeft) || forbiddenDml.test(strippedLeft)) {
             this._setError('Invalid SQL field expression: use raw() for raw SQL');
             return '';
         }
