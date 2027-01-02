@@ -2077,7 +2077,7 @@ index/variables/VER.md
 
 # Variable: VER
 
-> `const` **VER**: `"11.14.4"` = `'11.14.4'`
+> `const` **VER**: `"11.14.5"` = `'11.14.5'`
 
 Defined in: [index.ts:10](https://github.com/maiyunnet/kebab/blob/master/index.ts#L10)
 
@@ -127541,7 +127541,7 @@ Defined in: [lib/sql.ts:652](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **field**(`str`, `pre?`, `suf?`): `string`
 
-Defined in: [lib/sql.ts:1717](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1717)
+Defined in: [lib/sql.ts:1718](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1718)
 
 对字段进行包裹
 
@@ -128518,7 +128518,7 @@ lib/sql/functions/aoMix.md
 
 > **aoMix**(`arr`): `Record`\<`string`, `string` \| `number` \| [`Json`](../../../index/type-aliases/Json.md)\>
 
-Defined in: [lib/sql.ts:2161](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2161)
+Defined in: [lib/sql.ts:2175](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2175)
 
 将数组兑换为组合的对象（Array/Object mix）
 
@@ -128547,7 +128547,7 @@ lib/sql/functions/column.md
 
 > **column**(`field`): `object`
 
-Defined in: [lib/sql.ts:2182](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2182)
+Defined in: [lib/sql.ts:2196](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2196)
 
 创建字段对象
 
@@ -128586,7 +128586,7 @@ lib/sql/functions/format.md
 
 > **format**(`sql`, `data`, `service?`): `string`
 
-Defined in: [lib/sql.ts:2120](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2120)
+Defined in: [lib/sql.ts:2134](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2134)
 
 返回代入后的完整 SQL 字符串，这并不安全不能直接执行，只是用来调试打印 sql 语句
 
@@ -128627,7 +128627,7 @@ lib/sql/functions/get.md
 
 > **get**(`opt`): [`Sql`](../classes/Sql.md)
 
-Defined in: [lib/sql.ts:2092](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2092)
+Defined in: [lib/sql.ts:2106](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2106)
 
 创建 sql 对象
 
@@ -128680,7 +128680,7 @@ lib/sql/functions/json.md
 
 > **json**\<`T`\>(`obj`): `T`
 
-Defined in: [lib/sql.ts:2231](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2231)
+Defined in: [lib/sql.ts:2245](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2245)
 
 标记需要写入 JSON/jsonb 字段的值；实际序列化延迟到数据库边界
 
@@ -128717,7 +128717,7 @@ lib/sql/functions/op.md
 
 > **op**(`operator`, `value`): [`IWhereValue`](../interfaces/IWhereValue.md)
 
-Defined in: [lib/sql.ts:2259](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2259)
+Defined in: [lib/sql.ts:2273](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2273)
 
 创建对象筛选条件的显式操作符值，如 { 'price': op('<', 0) }
 
@@ -128754,7 +128754,7 @@ lib/sql/functions/parseVector.md
 
 > **parseVector**(`val`): `number`[] \| `null`
 
-Defined in: [lib/sql.ts:2249](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2249)
+Defined in: [lib/sql.ts:2263](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2263)
 
 将 pgvector 文本格式或数值数组解析为 number[]
 
@@ -128785,7 +128785,7 @@ lib/sql/functions/raw.md
 
 > **raw**(`sql`, `params?`): [`IRawValue`](../interfaces/IRawValue.md)
 
-Defined in: [lib/sql.ts:2274](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2274)
+Defined in: [lib/sql.ts:2288](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2288)
 
 创建显式 SQL 表达式值，用于 INSERT / UPDATE 写入原生 SQL 函数或 CASE 表达式
 使用内部私有 Symbol 标记，外部 JSON 无法伪造；普通数组不再自动识别为 SQL 表达式
@@ -128823,7 +128823,7 @@ lib/sql/functions/value.md
 
 > **value**(`val`): `object`
 
-Defined in: [lib/sql.ts:2206](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2206)
+Defined in: [lib/sql.ts:2220](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2220)
 
 创建字面量值对象，用于 where 条件中 v[0] 需要是值而非字段名的场景
 例：[value('hello'), 'IN', column('tags')]
@@ -128863,7 +128863,7 @@ lib/sql/functions/vector.md
 
 > **vector**(`vec`): `number`[]
 
-Defined in: [lib/sql.ts:2240](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2240)
+Defined in: [lib/sql.ts:2254](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2254)
 
 标记需要写入 pgvector 向量字段的值；实际序列化延迟到数据库边界
 

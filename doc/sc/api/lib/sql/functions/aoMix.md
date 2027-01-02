@@ -8,7 +8,7 @@
 
 > **aoMix**(`arr`): `Record`\<`string`, `string` \| `number` \| [`Json`](../../../index/type-aliases/Json.md)\>
 
-Defined in: [lib/sql.ts:2161](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2161)
+Defined in: [lib/sql.ts:2175](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2175)
 
 将数组兑换为组合的对象（Array/Object mix）
 

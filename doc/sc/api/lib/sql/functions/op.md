@@ -8,7 +8,7 @@
 
 > **op**(`operator`, `value`): [`IWhereValue`](../interfaces/IWhereValue.md)
 
-Defined in: [lib/sql.ts:2259](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2259)
+Defined in: [lib/sql.ts:2273](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2273)
 
 创建对象筛选条件的显式操作符值，如 { 'price': op('<', 0) }
 

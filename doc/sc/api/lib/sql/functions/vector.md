@@ -8,7 +8,7 @@
 
 > **vector**(`vec`): `number`[]
 
-Defined in: [lib/sql.ts:2240](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2240)
+Defined in: [lib/sql.ts:2254](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L2254)
 
 标记需要写入 pgvector 向量字段的值；实际序列化延迟到数据库边界
 

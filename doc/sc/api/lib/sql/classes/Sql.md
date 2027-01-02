@@ -214,7 +214,7 @@ Defined in: [lib/sql.ts:652](https://github.com/maiyunnet/kebab/blob/master/lib/
 
 > **field**(`str`, `pre?`, `suf?`): `string`
 
-Defined in: [lib/sql.ts:1717](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1717)
+Defined in: [lib/sql.ts:1718](https://github.com/maiyunnet/kebab/blob/master/lib/sql.ts#L1718)
 
 对字段进行包裹
 
